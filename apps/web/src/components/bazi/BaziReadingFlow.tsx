@@ -149,7 +149,7 @@ export function BaziReadingFlow() {
             }
             proContent={
               <div className="space-y-4">
-                <MockNotice message="专业命盘:四柱/五行/十神为真实计算;文字解读仍为演示占位。" />
+                <MockNotice message="专业命盘:四柱/五行/十神/大运为真实计算;文字解读仍为演示占位。" />
                 <section className="ink-panel p-5">
                   <h3 className="font-serif text-heading-sm font-semibold text-text-primary">十神</h3>
                   <p className="mt-2 text-body text-text-secondary">
@@ -161,9 +161,37 @@ export function BaziReadingFlow() {
                 </section>
                 <section className="ink-panel p-5">
                   <h3 className="font-serif text-heading-sm font-semibold text-text-primary">大运</h3>
-                  <p className="mt-2 text-body-sm text-text-muted">
-                    大运将在 Stage 3-B 接入,当前暂无数据。
-                  </p>
+                  {chart.chart.dayun ? (
+                    <>
+                      <p className="mt-2 text-body-sm text-text-secondary">
+                        {chart.chart.dayun.direction === 'forward' ? '顺排' : '逆排'} · 起运{' '}
+                        {chart.chart.dayun.startAge} 岁(虚岁)· {chart.chart.dayun.startDate} 起
+                      </p>
+                      <ul className="mt-3 space-y-1.5">
+                        {chart.chart.dayun.cycles.map((c) => (
+                          <li
+                            key={c.startYear}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-raised px-3 py-1.5 text-body-sm"
+                          >
+                            <span className="font-serif text-body font-semibold text-text-primary">
+                              {c.stem}
+                              {c.branch}
+                            </span>
+                            <span className="text-text-muted">
+                              {c.startAge}–{c.endAge} 岁 · {c.startYear}–{c.endYear}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 text-caption text-text-muted">
+                        大运为确定性计算(顺排/逆排/起运);吉凶解释属于后续 AI 解读阶段。
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-2 text-body-sm text-text-muted">
+                      需提供性别;当前未提供(或为其他),暂不计算大运。
+                    </p>
+                  )}
                 </section>
                 <section className="ink-panel p-5">
                   <h3 className="font-serif text-heading-sm font-semibold text-text-primary">依据</h3>
