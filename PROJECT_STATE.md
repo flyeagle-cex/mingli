@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 3-A — Bazi Real Calculator Integration(已完成,待 checkpoint)**
+**Stage 3-B — Bazi Verification + Convention Freeze + Dayun Extension(已完成,待 checkpoint)**
 
 ## Stage 2 进度
 
@@ -35,6 +35,17 @@
 - [x] Golden Cases 审查:bazi 0 例已核验(GAP 记录,模板 golden-001 UNVERIFIED/PLACEHOLDER;不伪造 Ground Truth)
 - [x] 验证:lint 0/0 / typecheck / build / verify-skeleton 7/7 / verify-schema-gate 6/6 / diff-check 全部 PASS
 - [x] SCHEMA_REVIEW_GATE_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE3)
+
+## Stage 3-B 进度
+
+- [x] **独立 Golden Ground Truth(第一优先级)**:56 例 VERIFIED(≥2 独立实现/独立规则一致,非自生成)——solarlunar@3.1.0(独立历法库,dev-only)+ 儒略日日柱公式 + 五鼠遁时柱规则实时复核;分类 NORMAL 15/LICHUN 7/JIEQI 12/MIDNIGHT 8/YEAR 5/LEAP 4/SHICHEN 5;0 FAIL
+- [x] Golden runner 扩展:VERIFIED 实时独立复核 + 7 类输出;UNVERIFIED SKIP;VERIFIED 失败=阻塞
+- [x] **晚子时/日界流派冻结(ADR-010)**:日柱 00:00 换日;子时 23:00–00:59;23:00–23:59 日柱当天、时干按次日日干;V1 单一口径,不 patch 库;与 solarlunar 按日/按时刻切差异记录为 convention difference
+- [x] 边界探针:立春/惊蛰 ±1min、22:59/23:00/23:59/00:00/00:59/01:00 行为记录(符合 ADR-010)
+- [x] **大运(Dayun)**:lunar-javascript Yun/DaYun API 实证;schema 最小扩展(BaziDayun/BaziDayunCycle,schemas@0.3.0);direction(阳男阴女顺/阴男阳女逆)+ 起运(节气距离,3天=1年)+ 每步十年(虚岁);gender 缺失/other → 省略 + warning
+- [x] UI:专业命盘新增大运区块(保持 Stage 2 视觉);解读/对话仍 Mock;API 向后兼容
+- [x] verify-bazi-dayun.mjs 14/14(结构/方向/虚岁/性别);verify-bazi-calculator 18/18(新增十神 100 组合全表);golden 130 PASS/0 FAIL
+- [x] STAGE3_B_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE4;Four Pillars=VERIFIED,Dayun=IMPLEMENTED)
 
 ## Stage 3-A 进度
 
@@ -94,9 +105,10 @@
 - **沙箱限制**:① npm 安装需 `--ignore-scripts`;② vitest 无法在沙箱内运行(spawn EPERM),用 `scripts/verify-skeleton.mjs` 替代;③ **Next.js 标准 `next build` 的静态导出(generate)阶段在沙箱内失败**(spawn EPERM / workerThreads DataCloneError),`apps/web` build script 采用 `--experimental-build-mode compile`(已验证 exit 0,完整编译+页面生成),`build:full` 保留标准 build 供正常环境/CI;④ 调研子代理无法直连 GitHub API,registry 部分字段为估计/unknown,需联网复核。
 - 大六壬月将/贵人规则流派分歧需在后续阶段冻结为 ADR(ADR-008)。
 - ~~CR-001(Schema MethodId 扩展)~~ 已于 Schema Review Gate 解决(APPROVED,见 ADR-009);coming-soon 方法(xiaoliuren/taiyi/qizheng/lenormand/numerology)不在 Schema MethodId 中,如未来进入 Active 需新 CR。
-- **Golden Case GAP**:bazi 外部对拍 Verified = 0(Stage 3-A;回归 74 例自一致性已 PASS),Stage 3-B 须以 ≥50 例权威万年历对拍后方可标 VERIFIED。
-- **晚子时流派口径未冻结**:当前沿用 lunar-javascript sect=2(23:00–23:59 日柱不换日、时干按次日日干),已 warning 明示,待后续 ADR。
-- **真太阳时未实现**:true 被明确拒绝(契约合规);Stage 3-B 如实现需补 Golden Cases。
+- **Four Pillars = VERIFIED(56 例独立对拍,0 FAIL)**;Dayun = IMPLEMENTED(起运/大运干支独立数值对拍待补)。
+- **晚子时/日界流派已冻结(ADR-010)**:日柱 00:00 换日;23:00–23:59 日柱当天、时干按次日日干;V1 单一口径。
+- **真太阳时未实现**:true 被明确拒绝(契约合规);后置阶段再评估。
+- **convention difference(非 bug)**:solarlunar(独立验证库)按节气日切年/月 vs 本项目按交节时刻切;Golden 对拍已排除冲突格。
 - npm audit 8 项漏洞(3 moderate/4 high/1 critical)为既有 dev 工具链(vitest/vite/esbuild/postcss/sharp/next-dev),lunar-javascript 未新增;沙箱内 dev server 无法启动(spawn EPERM),API 联调需正常环境。
 - 塔罗 Tarotoo 数据集字段结构需下载核实。
 - **Stage 2 浏览器视觉验收后补**(沙箱无浏览器;远山/星野/动效观感需正常环境 375/768/1440 实测)。
@@ -108,14 +120,15 @@
 3. ~~Stage 1-C 八字 UX Prototype~~(✅ `stage1c-pass`)
 4. ~~Stage 2 水墨视觉强化~~(✅ `stage2-pass`)
 5. ~~Schema Review Gate~~(✅ `schema-gate-pass`)
-6. ~~Stage 3-A Bazi 真实 Calculator~~(✅ 已完成,待 checkpoint tag `stage3a-pass`)
-7. 提交 Stage 3-A 并打 checkpoint tag,等待评审。
-8. **Stage 3-B**(待指令):大运/起运/顺逆排/更多时间边界/Golden Cases 扩充(≥50 例权威万年历对拍 → VERIFIED)+ Calculator 验证。
-9. (保留 warning)正常环境补验:API 路由 curl/浏览器联调、`build:full`、视觉验收(含 reduced-motion)。
-10. (保留 warning)Vitest 环境恢复或 CI 后补单元测试(组件/Bazi Flow;Calculator 断言已由 verify-bazi-* 承担)。
-11. 晚子时/子时流派口径冻结(后续 ADR;当前沿用 lunar-javascript sect=2 并 warning 明示)。
-12. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(mingyu LICENSE 优先)。
-13. 大六壬算法流派口径冻结(ADR-008)。
+6. ~~Stage 3-A Bazi 真实 Calculator~~(✅ `stage3a-pass`)
+7. ~~Stage 3-B 验证 + 口径冻结 + 大运~~(✅ 已完成,待 checkpoint tag `stage3b-pass`)
+8. 提交 Stage 3-B 并打 checkpoint tag,等待评审。
+9. **Stage 4**(待指令):Knowledge / RAG / Skill / Evidence Layer(核心前提:Calculator 基础可信 — Four Pillars VERIFIED,Dayun IMPLEMENTED)。
+10. Dayun 独立数值对拍(起运/大运干支外部基准)→ Dayun 可升 PARTIALLY_VERIFIED/VERIFIED。
+11. (保留 warning)正常环境补验:API 路由 curl/浏览器联调、`build:full`、视觉验收(含 reduced-motion)。
+12. (保留 warning)Vitest 环境恢复或 CI 后补单元测试(组件/Bazi Flow;Calculator 断言已由 verify-bazi-* 承担)。
+13. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(mingyu LICENSE 优先)。
+14. 大六壬算法流派口径冻结(ADR-008)。
 
 ## Architecture Decisions
 
@@ -126,3 +139,4 @@
 - 2026-08-14 **ADR-007 执行路线重排**:权威执行路线 = Stage 1-A/B/C 后产品路线;ADR-005 正式 supersede;Stage 3 首个真实 Calculator = `bazi`;V1 产品方法清单以 `apps/web/src/config/methods.ts` 为准,liuren 保持 Coming Soon。
 - 2026-08-14 **Schema Review Gate / CR-001 APPROVED**:核心 Schema `MethodId` 扩展至 8 个成员(ziwei/liuyao/qimen + 保留 liuren/meihua),schemas@0.2.0;`schemaSupported` 语义澄清 = Schema 表达力。**ADR-009 Method Identity 三层概念与 Stage 3 Bazi Calculator 契约**:Schema Method / Product Method / Calculator Capability 分离;Input(useTrueSolarTime 默认 false)/Output(FortuneChart<BaziChartData>)/BaziChartData(Stage 3A:四柱+五行+十神;大运 3B)契约冻结;CalculatorTool 契约落码。
 - 2026-08-14 **Stage 3-A**:首个真实 Calculator = bazi 接入(lunar-javascript@1.7.7,MIT,零依赖,精确锁定)。历法口径实证:年=立春/月=节气(节)/日=子正换日/晚子时(23:00–23:59 日柱不换日、时干按次日日干,sect=2)/时=五鼠遁。method-core/src/bazi + POST /api/calculators/bazi + BaziChart UX 接入;解读/对话保持 Mock 并明确标注;Real 失败不回退 Mock。状态 **IMPLEMENTED**(Verified Golden = 0)。
+- 2026-08-14 **Stage 3-B**:四柱 **VERIFIED**(56 例独立 Golden:solarlunar@3.1.0 独立历法库(dev-only)+ 儒略日日柱公式 + 五鼠遁时柱规则实时复核,0 FAIL)。**ADR-010 冻结日界/晚子时流派**(00:00 换日/23:00–00:59 子时/晚子时日柱当天·时干按次日日干/V1 单一口径)。**大运实现**(lunar-javascript Yun:阳男阴女顺/阴男阳女逆;起运按节气距离 3天=1年;每步十年虚岁;schema 最小扩展 BaziDayun,0.3.0)→ Dayun = IMPLEMENTED(独立数值对拍待补)。
