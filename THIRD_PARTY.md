@@ -11,7 +11,7 @@
 
 | 依赖 | 用途 | 许可证 | 版本 | 状态 | 备注 |
 |---|---|---|---|---|---|
-| lunar-javascript | 农历/节气/干支/八字基础 | MIT(待最终确认) | 待定 | 候选 | REPOSITORY_REGISTRY.csv bazi 候选 |
+| lunar-javascript | 八字 Calculator 历法/干支/节气(Stage 3-A 已安装) | MIT ✅ | 1.7.7(精确锁定) | **已安装**(runtime,method-core) | 见 §lunar-javascript Admission;仓库 6tail/lunar-javascript;2025-11 仍在维护 |
 | lunar-typescript | 同上(TS 版) | MIT(待确认) | 待定 | 候选 | 若 JS 版不可用再评估 |
 | astronomia | 星历/天文计算 | MIT | 待定 | 候选 | astrology 主候选,无授权风险 |
 | Swiss Ephemeris | 高精度星历 | AGPL-3.0 / 商业双轨 | 待定 | 谨慎 | 商用需购买 Astrodienst 商业授权或法务确认 |
@@ -45,3 +45,14 @@
 - MIT / CC Skill
 - 自行整理知识
 - 仅供研究的版权不明确资料(不可进生产)
+## lunar-javascript Admission(Stage 3-A,2026-08-14)
+
+| 项 | 值 |
+|---|---|
+| Name | lunar-javascript |
+| Repository | https://github.com/6tail/lunar-javascript |
+| Version | 1.7.7(package-lock 精确锁定,--save-exact) |
+| License | MIT(npm 元数据 + 仓库 LICENSE 已确认) |
+| Purpose | 八字四柱/干支/节气/农历的确定性计算(Calculator 层) |
+| Modified? | 否(未修改,仅经 Adapter 映射) |
+| Notes | 零第三方依赖;ESM 具名导入可用;历法口径见 STAGE3_A_REPORT.md §Calendar Convention;npm audit 未引入新漏洞 |
