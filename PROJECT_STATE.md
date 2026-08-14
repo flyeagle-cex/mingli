@@ -4,20 +4,21 @@
 
 ## Current Stage
 
-**Stage 1-B — Product Landing + Method Halls(已完成,待 checkpoint)**
+**Stage 1-C — 八字完整 UX Prototype(Mock Only)(已完成,待 checkpoint)**
 
-## Stage 1-B 进度
+## Stage 1-C 进度
 
-- [x] Product Method Configuration 单一真源(`apps/web/src/config/methods.ts`):6 Active + 7 Coming Soon
-- [x] 产品首页 `/`:Hero + 东西方双入口 + 六种探索方式 + 平台工作方式 + 文化声明
-- [x] Design Preview 迁移至 `/dev/design-system`
-- [x] 东方大厅 `/east`(4 Active + 5 Coming Soon)
-- [x] 西方大厅 `/west`(2 Active + 2 Coming Soon)
-- [x] `/method/[slug]` Placeholder(6 active;liuren 等 coming-soon 显示探索中;未知 404)
-- [x] 新增通用组件:PageHero / SectionHeading / MethodStatusBadge / MethodGrid / MethodHall
-- [x] Product Config 测试已写(`methods.test.ts`,8 用例;沙箱 vitest 不可用,CI 跑)
+- [x] `/method/bazi` 从 Placeholder 升级为完整 UX Prototype(Mock Only)
+- [x] Bazi 方法介绍页(Hero/简介/适合探索/原理/文化提示)
+- [x] `BirthInputForm`(可复用:日期/时间/地点必填 + 校验 + aria 关联 + 高级设置折叠)
+- [x] Reading Flow 状态机(idle → loading → result,React local state)
+- [x] Bazi Mock 数据(严格遵循冻结 Schema,calculationConfidence=0)
+- [x] BaziChartMock(四柱 + 五行,全部 MOCK)
+- [x] 轻解读 / 专业命盘 Tabs + Evidence 占位
+- [x] FollowUpChat(Mock Conversation,固定回复)
+- [x] 重新填写流程
 - [x] 验证:lint / typecheck / build / verify-skeleton / diff-check 全部 PASS
-- [x] STAGE1_B_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE_1C)
+- [x] STAGE1_C_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE2)
 
 ## Stage 1-A 进度
 
@@ -53,16 +54,17 @@
 
 ## Next Tasks
 
-1. ~~Stage 1-A~~(已完成:`stage1a-pass`)
-2. ~~Stage 1-B:方法大厅与产品首页~~(已完成,待 checkpoint tag)
-3. 提交 Stage 1-B 并打 checkpoint tag(如 `stage1b-pass`),等待评审。
-4. Stage 1-C:单个方法详情页 + 输入表单 + 结果展示(Mock)(在 Stage 1-B 报告通过后)。
-5. (保留 warning)正常环境补验 `build:full`(标准 next build 静态导出)。
-6. (保留 warning)Vitest 环境恢复或 CI 后补组件单元测试与 Product Config 测试。
-7. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(mingyu LICENSE 优先)。
-8. 大六壬算法流派口径冻结(ADR-007)。
-9. Golden Cases 回填(expected 由手排/双源对拍)。
-10. CR-001:Schema MethodId 扩展(ziwei/liuyao/qimen),Stage 3 引擎接入前解决。
+1. ~~Stage 1-A~~(✅ `stage1a-pass`)
+2. ~~Stage 1-B~~(✅ `stage1b-pass`)
+3. ~~Stage 1-C 八字 UX Prototype~~(✅ 已完成,待 checkpoint tag)
+4. 提交 Stage 1-C 并打 checkpoint tag(如 `stage1c-pass`),等待评审。
+5. Stage 2:正式水墨视觉强化(在 Stage 1-C 报告通过后)。
+6. (保留 warning)正常环境补验 `build:full`。
+7. (保留 warning)Vitest 环境恢复或 CI 后补单元测试(组件/Product Config/Bazi Flow)。
+8. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(mingyu LICENSE 优先)。
+9. 大六壬算法流派口径冻结(ADR-007)。
+10. Golden Cases 回填。
+11. CR-001:Schema MethodId 扩展,Stage 3 前解决。
 
 ## Architecture Decisions
 

@@ -2,20 +2,19 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Button, Container, Section } from '@fate-platform/ui';
 import { getProductMethod } from '@/config/methods';
+import { BaziMethodPage } from '@/components/bazi/BaziMethodPage';
 
 interface MethodPlaceholderPageProps {
   params: Promise<{ slug: string }>;
 }
 
 /**
- * /method/[slug] — 方法详情占位页(Stage 1-C Placeholder)
+ * /method/[slug] — 方法详情页
  *
- * 行为:
- * - active 方法:显示"完整体验将在 Stage 1-C 开发"占位
- * - coming-soon 方法(如 liuren):显示"探索中",不提供任何 CTA 进入正式流程
+ * - bazi:完整 UX Prototype(Stage 1-C,见 BaziMethodPage)
+ * - 其他 active 方法:Placeholder(Stage 1-C 占位,后续逐个升级)
+ * - coming-soon 方法(如 liuren):显示"探索中",不提供 CTA 进入正式流程
  * - 未知 slug:404
- *
- * 不开发:出生表单 / 命盘 / Chat / Interpretation / Reading(Stage 1-C 范围)。
  */
 export async function generateMetadata({
   params,
@@ -23,20 +22,31 @@ export async function generateMetadata({
   const { slug } = await params;
   const method = getProductMethod(slug);
   if (!method) return { title: '未找到方法' };
+
+  if (slug === 'bazi') {
+    return {
+      title: '八字 · 四柱',
+      description: method.description,
+    };
+  }
+
   return {
     title: `${method.name} — ${method.status === 'active' ? '探索' : '探索中'}`,
     description: method.description,
   };
 }
 
-export default async function MethodPlaceholderPage({
-  params,
-}: MethodPlaceholderPageProps) {
+export default async function MethodPage({ params }: MethodPlaceholderPageProps) {
   const { slug } = await params;
   const method = getProductMethod(slug);
 
   if (!method) {
     notFound();
+  }
+
+  // 八字完整 UX Prototype(Stage 1-C)
+  if (slug === 'bazi') {
+    return <BaziMethodPage />;
   }
 
   const isActive = method.status === 'active';
@@ -56,7 +66,7 @@ export default async function MethodPlaceholderPage({
             <p className="mt-4 text-body-lg text-text-secondary">{method.description}</p>
             <div className="mt-8 rounded-xl border border-border bg-surface-raised p-6">
               <p className="text-body text-text-primary">
-                完整方法探索体验将在 Stage 1-C 开发。
+                完整方法探索体验将在后续阶段开发。
               </p>
               <p className="mt-2 text-body-sm text-text-muted">
                 当前阶段仅提供产品导航与信息架构占位,不含排盘与解读。
