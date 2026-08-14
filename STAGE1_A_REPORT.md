@@ -264,9 +264,11 @@ git status / git diff --check / git diff --stat
 
 ## 15. Known Warnings
 
-1. **标准 `next build` 的静态导出阶段受沙箱限制**(见 §13),`build:full` 需在正常环境/CI 验证。
-2. **系统字体栈**为 Stage 1-A 方案;如后续引入 Web 字体,必须确认 OFL 等公开授权。
-3. **组件测试未建立**(Vitest 沙箱不可用);Stage 1-A 以 typecheck + build + lint 为质量门,组件单元测试计划随 Vitest 环境恢复或 CI 补上。
+> 以下 warning **本阶段不解决**,保留作为已知项进入 Stage 1-B(见 VERDICT)。
+
+1. **标准 `next build` 静态导出阶段受沙箱限制** —— `apps/web` build script 使用 `--experimental-build-mode compile`(已验证 exit 0);`build:full`(标准 next build)留待正常环境/CI 补验。详见 ADR-006。
+2. **组件单元测试未建立** —— Vitest 在沙箱内不可用(spawn EPERM);组件质量门暂以 typecheck + build + lint 覆盖,单元测试随 Vitest 环境恢复或 CI 补齐。
+3. **系统字体栈**为 Stage 1-A 方案;如后续引入 Web 字体,必须确认 OFL 等公开授权。
 4. `packages/ui` 的 Dialog 为自研最小实现(非 Radix),已覆盖 ESC/焦点管理;复杂场景(焦点陷阱强化)留待后续增强。
 5. registry 中部分字段仍为"估/待核实"(Stage 0 遗留,不属本阶段范围)。
 
@@ -281,14 +283,18 @@ git status / git diff --check / git diff --stat
 ## 17. Recommended Stage 1-B Entry Conditions
 
 1. ✅ Stage 1-A 验证通过(lint/typecheck/build/skeleton 全 PASS)。
-2. ✅ 提交 Stage 1-A 到 `stage1-ui-prototype` 分支。
-3. ⚠️ 建议:在正常环境运行一次 `build:full`(标准 next build)确认静态导出,作为沙箱限制的补验。
+2. ✅ 提交 Stage 1-A 到 `stage1-ui-prototype` 分支,并固定 `stage1a-pass` checkpoint。
+3. ⚠️ 保留 warning(不阻塞 Stage 1-B,见 §15):① 标准 `next build` 静态导出阶段的沙箱限制(`build:full` 留待正常环境/CI 验证);② 组件单元测试待 Vitest 环境恢复或 CI 补齐。
 4. ⏳ Stage 1-B 范围:方法大厅(东方/西方)+ 产品首页,继续使用 Design System 与 Mock 数据,不接真实计算。
 
 ---
 
-# STAGE 1-A VERDICT:**PASS**
+# STAGE 1-A VERDICT:**PASS_WITH_WARNINGS** / **READY_FOR_STAGE_1B**
 
-> 依据:全部 4 项验证 PASS、Scope Check 全部合规、无 Schema 阻塞、lint 真实生效(修复 Stage 0 遗留 no-op)。沙箱限制(标准 build 静态导出)已通过 ADR-006 记录并有 `build:full` 兜底,不阻塞本阶段验收。
-
-**完成后停止。不得自动开始 Stage 1-B。**
+> 依据:lint / typecheck / build(compile 模式)/ verify-skeleton 全部 PASS;Scope Check 全部合规;无 Schema 阻塞;lint 真实生效(修复 Stage 0 遗留 no-op);Mock 严格遵循冻结 Schema。
+>
+> 保留 warning(本阶段不解决,作为已知项进入 Stage 1-B):
+> 1. 标准 `next build`(含静态导出 generate 阶段)受 DSH 沙箱 spawn 限制,`apps/web` build script 使用 `--experimental-build-mode compile`(已验证 exit 0),`build:full` 供正常环境/CI 补验 —— 详见 ADR-006。
+> 2. 组件单元测试未建立(Vitest 在沙箱内不可用),组件质量门暂以 typecheck + build + lint 覆盖,单元测试随 Vitest 环境恢复或 CI 补齐。
+>
+> 以上 warning 不影响 Stage 1-B 启动条件。**Stage 1-A 完成,不得自动开始 Stage 1-B。**
