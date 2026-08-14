@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Schema Review Gate — Stage 3 前架构与 Schema 准入审查(已完成,待 checkpoint)**
+**Stage 3-A — Bazi Real Calculator Integration(已完成,待 checkpoint)**
 
 ## Stage 2 进度
 
@@ -35,6 +35,17 @@
 - [x] Golden Cases 审查:bazi 0 例已核验(GAP 记录,模板 golden-001 UNVERIFIED/PLACEHOLDER;不伪造 Ground Truth)
 - [x] 验证:lint 0/0 / typecheck / build / verify-skeleton 7/7 / verify-schema-gate 6/6 / diff-check 全部 PASS
 - [x] SCHEMA_REVIEW_GATE_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE3)
+
+## Stage 3-A 进度
+
+- [x] 依赖准入:lunar-javascript@1.7.7(MIT,2025-11 维护中,零依赖;与 TIME_ENGINE_SPEC 候选一致)安装并锁定,--ignore-scripts
+- [x] 历法口径实证(库源码 + 运行时):年=立春;月=节气(节);日=子正换日;晚子时 23:00–23:59 日柱不换日、时干按次日日干(流派待冻结 ADR);时=五鼠遁;时区=钟表时间语义
+- [x] method-core/src/bazi 实现:normalize-input / calculator(lunar-javascript)/ mapper(五行·十神)/ warnings / evidence / adapter / fortune-chart 组装;Adapter 注册进 Method Router
+- [x] 最小 API:POST /api/calculators/bazi(server-side;BAZI_CALCULATOR_MODE=mock|real,.env.example 同步)
+- [x] Web UX 接入:BaziChartMock→BaziChart、真实数据渲染、idle/loading/success/error、真太阳时拒绝提示、解读/对话仍 Mock 且明确标注、Real 失败不回退 Mock
+- [x] 验证:verify-bazi-calculator 17/17 + verify-bazi-golden(74 回归 PASS/0 FAIL)+ 全量 lint/typecheck/build/skeleton/schema-gate 全 PASS;npm audit 无新增
+- [x] Golden Cases:pipeline 就绪(regression.json 74 例,自一致性非 Ground Truth);**Verified = 0**(外部对拍待补)→ Calculator 状态 IMPLEMENTED
+- [x] STAGE3_A_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE3_B / IMPLEMENTED)
 
 ## Stage 1-C 进度
 
@@ -83,7 +94,10 @@
 - **沙箱限制**:① npm 安装需 `--ignore-scripts`;② vitest 无法在沙箱内运行(spawn EPERM),用 `scripts/verify-skeleton.mjs` 替代;③ **Next.js 标准 `next build` 的静态导出(generate)阶段在沙箱内失败**(spawn EPERM / workerThreads DataCloneError),`apps/web` build script 采用 `--experimental-build-mode compile`(已验证 exit 0,完整编译+页面生成),`build:full` 保留标准 build 供正常环境/CI;④ 调研子代理无法直连 GitHub API,registry 部分字段为估计/unknown,需联网复核。
 - 大六壬月将/贵人规则流派分歧需在后续阶段冻结为 ADR(ADR-008)。
 - ~~CR-001(Schema MethodId 扩展)~~ 已于 Schema Review Gate 解决(APPROVED,见 ADR-009);coming-soon 方法(xiaoliuren/taiyi/qizheng/lenormand/numerology)不在 Schema MethodId 中,如未来进入 Active 需新 CR。
-- **Golden Case GAP**:bazi 已核验 0 例(模板已冻结),Stage 3 最终"Calculator verified"前必须与万年历对拍 ≥50 例;npm audit 8 项漏洞为既有依赖告警,非本 Gate 引入。
+- **Golden Case GAP**:bazi 外部对拍 Verified = 0(Stage 3-A;回归 74 例自一致性已 PASS),Stage 3-B 须以 ≥50 例权威万年历对拍后方可标 VERIFIED。
+- **晚子时流派口径未冻结**:当前沿用 lunar-javascript sect=2(23:00–23:59 日柱不换日、时干按次日日干),已 warning 明示,待后续 ADR。
+- **真太阳时未实现**:true 被明确拒绝(契约合规);Stage 3-B 如实现需补 Golden Cases。
+- npm audit 8 项漏洞(3 moderate/4 high/1 critical)为既有 dev 工具链(vitest/vite/esbuild/postcss/sharp/next-dev),lunar-javascript 未新增;沙箱内 dev server 无法启动(spawn EPERM),API 联调需正常环境。
 - 塔罗 Tarotoo 数据集字段结构需下载核实。
 - **Stage 2 浏览器视觉验收后补**(沙箱无浏览器;远山/星野/动效观感需正常环境 375/768/1440 实测)。
 
@@ -93,14 +107,15 @@
 2. ~~Stage 1-B~~(✅ `stage1b-pass`)
 3. ~~Stage 1-C 八字 UX Prototype~~(✅ `stage1c-pass`)
 4. ~~Stage 2 水墨视觉强化~~(✅ `stage2-pass`)
-5. ~~Schema Review Gate~~(✅ 已完成,待 checkpoint tag `schema-gate-pass`)
-6. 提交 Schema Review Gate 并打 checkpoint tag,等待评审。
-7. (ADR-007/ADR-009 已记录)Stage 3:首个真实 Calculator = bazi(基于 lunar-javascript,遵循冻结 Input/Output/BaziChartData/Calculator 契约)+ Golden Cases 对拍(≥50 例,当前 GAP)+ 首个垂直切片 Skill 链路;liuren 延后并保持 Coming Soon。
-8. (保留 warning)正常环境补验 `build:full` + 浏览器视觉验收(首页/双大厅/八字,含 reduced-motion)。
-9. (保留 warning)Vitest 环境恢复或 CI 后补单元测试(组件/Product Config/Bazi Flow;类型断言已由 tsc type-tests 承担)。
-10. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(mingyu LICENSE 优先)。
-11. 大六壬算法流派口径冻结(ADR-008)。
-12. Golden Cases 回填(bazi 优先:万年历对拍 ≥50 例;liuren/tarot 结构已冻结)。
+5. ~~Schema Review Gate~~(✅ `schema-gate-pass`)
+6. ~~Stage 3-A Bazi 真实 Calculator~~(✅ 已完成,待 checkpoint tag `stage3a-pass`)
+7. 提交 Stage 3-A 并打 checkpoint tag,等待评审。
+8. **Stage 3-B**(待指令):大运/起运/顺逆排/更多时间边界/Golden Cases 扩充(≥50 例权威万年历对拍 → VERIFIED)+ Calculator 验证。
+9. (保留 warning)正常环境补验:API 路由 curl/浏览器联调、`build:full`、视觉验收(含 reduced-motion)。
+10. (保留 warning)Vitest 环境恢复或 CI 后补单元测试(组件/Bazi Flow;Calculator 断言已由 verify-bazi-* 承担)。
+11. 晚子时/子时流派口径冻结(后续 ADR;当前沿用 lunar-javascript sect=2 并 warning 明示)。
+12. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(mingyu LICENSE 优先)。
+13. 大六壬算法流派口径冻结(ADR-008)。
 
 ## Architecture Decisions
 
@@ -110,3 +125,4 @@
 
 - 2026-08-14 **ADR-007 执行路线重排**:权威执行路线 = Stage 1-A/B/C 后产品路线;ADR-005 正式 supersede;Stage 3 首个真实 Calculator = `bazi`;V1 产品方法清单以 `apps/web/src/config/methods.ts` 为准,liuren 保持 Coming Soon。
 - 2026-08-14 **Schema Review Gate / CR-001 APPROVED**:核心 Schema `MethodId` 扩展至 8 个成员(ziwei/liuyao/qimen + 保留 liuren/meihua),schemas@0.2.0;`schemaSupported` 语义澄清 = Schema 表达力。**ADR-009 Method Identity 三层概念与 Stage 3 Bazi Calculator 契约**:Schema Method / Product Method / Calculator Capability 分离;Input(useTrueSolarTime 默认 false)/Output(FortuneChart<BaziChartData>)/BaziChartData(Stage 3A:四柱+五行+十神;大运 3B)契约冻结;CalculatorTool 契约落码。
+- 2026-08-14 **Stage 3-A**:首个真实 Calculator = bazi 接入(lunar-javascript@1.7.7,MIT,零依赖,精确锁定)。历法口径实证:年=立春/月=节气(节)/日=子正换日/晚子时(23:00–23:59 日柱不换日、时干按次日日干,sect=2)/时=五鼠遁。method-core/src/bazi + POST /api/calculators/bazi + BaziChart UX 接入;解读/对话保持 Mock 并明确标注;Real 失败不回退 Mock。状态 **IMPLEMENTED**(Verified Golden = 0)。
