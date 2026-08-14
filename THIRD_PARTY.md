@@ -57,3 +57,8 @@
 | Purpose | 八字四柱/干支/节气/农历的确定性计算(Calculator 层) |
 | Modified? | 否(未修改,仅经 Adapter 映射) |
 | Notes | 零第三方依赖;ESM 具名导入可用;历法口径见 STAGE3_A_REPORT.md §Calendar Convention;npm audit 未引入新漏洞 |
+## 知识来源(Stage 4)
+
+- 知识层来源许可逐条登记于 `knowledge/bazi/SOURCES.md`(APPROVED / RESEARCH_ONLY / BLOCKED / UNKNOWN)。
+- jinchenma94/bazi-skill、dzcmemory-web/bazi-ziwei-skill 许可证未能在沙箱核验 → **RESEARCH_ONLY**,未复制任何内容(仅架构/规则参考)。
+- 公版古籍(渊海子平/三命通会/滴天髓 等)仅以自写结构化摘要引用,无原文摘录、不保存整书、不使用现代点校/译文文本。
