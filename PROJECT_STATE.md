@@ -4,7 +4,20 @@
 
 ## Current Stage
 
-**Stage 1-A — Frontend Foundation & Design System(已完成,checkpoint: `stage1a-pass`)**
+**Stage 1-B — Product Landing + Method Halls(已完成,待 checkpoint)**
+
+## Stage 1-B 进度
+
+- [x] Product Method Configuration 单一真源(`apps/web/src/config/methods.ts`):6 Active + 7 Coming Soon
+- [x] 产品首页 `/`:Hero + 东西方双入口 + 六种探索方式 + 平台工作方式 + 文化声明
+- [x] Design Preview 迁移至 `/dev/design-system`
+- [x] 东方大厅 `/east`(4 Active + 5 Coming Soon)
+- [x] 西方大厅 `/west`(2 Active + 2 Coming Soon)
+- [x] `/method/[slug]` Placeholder(6 active;liuren 等 coming-soon 显示探索中;未知 404)
+- [x] 新增通用组件:PageHero / SectionHeading / MethodStatusBadge / MethodGrid / MethodHall
+- [x] Product Config 测试已写(`methods.test.ts`,8 用例;沙箱 vitest 不可用,CI 跑)
+- [x] 验证:lint / typecheck / build / verify-skeleton / diff-check 全部 PASS
+- [x] STAGE1_B_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE_1C)
 
 ## Stage 1-A 进度
 
@@ -40,14 +53,16 @@
 
 ## Next Tasks
 
-1. ~~生成 STAGE1_A_REPORT.md 并给出 VERDICT~~(已完成:PASS_WITH_WARNINGS / READY_FOR_STAGE_1B)
-2. ~~提交 Stage 1-A 到 `stage1-ui-prototype` 分支并打 tag~~(已完成:`stage1a-pass`)
-3. Stage 1-B:方法大厅与产品首页(在 Stage 1-A 报告通过后)。
-4. (保留 warning)正常环境补验 `build:full`(标准 next build 静态导出)。
-5. (保留 warning)Vitest 环境恢复或 CI 后补组件单元测试。
-6. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(mingyu LICENSE 优先)。
-7. 大六壬算法流派口径冻结(ADR-007)。
-8. Golden Cases 回填(expected 由手排/双源对拍)。
+1. ~~Stage 1-A~~(已完成:`stage1a-pass`)
+2. ~~Stage 1-B:方法大厅与产品首页~~(已完成,待 checkpoint tag)
+3. 提交 Stage 1-B 并打 checkpoint tag(如 `stage1b-pass`),等待评审。
+4. Stage 1-C:单个方法详情页 + 输入表单 + 结果展示(Mock)(在 Stage 1-B 报告通过后)。
+5. (保留 warning)正常环境补验 `build:full`(标准 next build 静态导出)。
+6. (保留 warning)Vitest 环境恢复或 CI 后补组件单元测试与 Product Config 测试。
+7. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(mingyu LICENSE 优先)。
+8. 大六壬算法流派口径冻结(ADR-007)。
+9. Golden Cases 回填(expected 由手排/双源对拍)。
+10. CR-001:Schema MethodId 扩展(ziwei/liuyao/qimen),Stage 3 引擎接入前解决。
 
 ## Architecture Decisions
 

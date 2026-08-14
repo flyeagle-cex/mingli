@@ -1,0 +1,96 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Button, Container, Section } from '@fate-platform/ui';
+import { getProductMethod } from '@/config/methods';
+
+interface MethodPlaceholderPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+/**
+ * /method/[slug] — 方法详情占位页(Stage 1-C Placeholder)
+ *
+ * 行为:
+ * - active 方法:显示"完整体验将在 Stage 1-C 开发"占位
+ * - coming-soon 方法(如 liuren):显示"探索中",不提供任何 CTA 进入正式流程
+ * - 未知 slug:404
+ *
+ * 不开发:出生表单 / 命盘 / Chat / Interpretation / Reading(Stage 1-C 范围)。
+ */
+export async function generateMetadata({
+  params,
+}: MethodPlaceholderPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const method = getProductMethod(slug);
+  if (!method) return { title: '未找到方法' };
+  return {
+    title: `${method.name} — ${method.status === 'active' ? '探索' : '探索中'}`,
+    description: method.description,
+  };
+}
+
+export default async function MethodPlaceholderPage({
+  params,
+}: MethodPlaceholderPageProps) {
+  const { slug } = await params;
+  const method = getProductMethod(slug);
+
+  if (!method) {
+    notFound();
+  }
+
+  const isActive = method.status === 'active';
+
+  return (
+    <Section spacing="lg">
+      <Container size="md">
+        <p className="text-label font-medium uppercase tracking-widest text-text-muted">
+          {method.side === 'east' ? '东方 · 术数' : '西方 · 星辰'}
+        </p>
+        <h1 className="mt-3 font-serif text-display-sm font-semibold text-text-primary">
+          {method.name}
+        </h1>
+
+        {isActive ? (
+          <>
+            <p className="mt-4 text-body-lg text-text-secondary">{method.description}</p>
+            <div className="mt-8 rounded-xl border border-border bg-surface-raised p-6">
+              <p className="text-body text-text-primary">
+                完整方法探索体验将在 Stage 1-C 开发。
+              </p>
+              <p className="mt-2 text-body-sm text-text-muted">
+                当前阶段仅提供产品导航与信息架构占位,不含排盘与解读。
+              </p>
+            </div>
+            {method.suitableFor.length > 0 ? (
+              <div className="mt-6">
+                <p className="text-label font-medium text-text-secondary">适合探索</p>
+                <p className="mt-2 text-body text-text-primary">
+                  {method.suitableFor.join(' · ')}
+                </p>
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <div className="mt-8 rounded-xl border border-dashed border-border-strong bg-surface-raised p-6">
+            <p className="text-body text-text-primary">
+              「{method.name}」正在探索中。
+            </p>
+            <p className="mt-2 text-body-sm text-text-muted">
+              该体系尚未开放,敬请期待。
+            </p>
+          </div>
+        )}
+
+        <div className="mt-10">
+          <Button
+            href={method.side === 'east' ? '/east' : '/west'}
+            variant="ghost"
+          >
+            ← 返回{method.side === 'east' ? '东方' : '西方'}体系
+          </Button>
+        </div>
+      </Container>
+    </Section>
+  );
+}
