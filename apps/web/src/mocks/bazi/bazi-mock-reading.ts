@@ -8,13 +8,36 @@
  * (Schema Review Gate:类型已统一为正式 BaziChartData,标记全部保留。)
  */
 
-import type { BaziChartData, Reading } from '@fate-platform/schemas';
+import type { BaziChartData, Interpretation, Reading } from '@fate-platform/schemas';
 
 export const MOCK_ONLY = true;
 export const NOT_REAL_CALCULATION = true;
 
 export const MOCK_INTERPRETATION_NOTE =
   '以下内容为界面演示文字,不代表真实命理分析。';
+
+/**
+ * Mock 解读(Stage 3-A:命盘已真实,解读仍为演示 — Calculator 真实 ≠ Interpretation 真实)
+ * 命盘由真实 Calculator 提供;本函数只生成"演示解读",UI 必须明确标注。
+ */
+export function createMockBaziInterpretation(): Interpretation {
+  return {
+    headline: '(演示) 你的整体结构呈现出较强的目标驱动倾向。',
+    overview:
+      '(演示解读) 真实解读将在 AI 解读接入(Stage 5)后生成;当前为界面演示内容。',
+    sections: [
+      { key: 'core', title: '核心特征', summary: '(演示) 演示文字,仅用于展示版式。', evidence: ['mock'] },
+      { key: 'study', title: '学习方式', summary: '(演示) 演示文字,仅用于展示版式。', evidence: ['mock'] },
+      { key: 'relationship', title: '人际关系', summary: '(演示) 演示文字,仅用于展示版式。', evidence: ['mock'] },
+      { key: 'career', title: '职业倾向', summary: '(演示) 演示文字,仅用于展示版式。', evidence: ['mock'] },
+      { key: 'stage', title: '当前阶段', summary: '(演示) 演示文字,仅用于展示版式。', evidence: ['mock'] },
+      { key: 'actions', title: '行动建议', summary: '(演示) 演示文字,仅用于展示版式。', evidence: ['mock'] },
+    ],
+    actions: ['(演示) 等待 AI 解读接入'],
+    cautions: ['本结果仅用于文化探索与娱乐,不代替专业意见。'],
+    followUpQuestions: ['学习', '职业', '人际关系', '当前阶段', '详细解释'],
+  };
+}
 
 export function createBaziMockReading(
   chart: BaziChartData,

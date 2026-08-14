@@ -1,6 +1,6 @@
 import type { BaziChartData } from '@fate-platform/schemas';
 
-export interface BaziChartMockProps {
+export interface BaziChartProps {
   chart: BaziChartData;
   className?: string;
 }
@@ -21,12 +21,13 @@ const WUXING_LABELS = [
 ] as const;
 
 /**
- * BaziChartMock — 八字命盘原型(八字专属,Stage 2 视觉精修;Schema Review Gate 类型统一)
- * 四柱结构(天干在上/地支在下)+ 五行分布,遵循正式 BaziChartData 契约。
- * 日柱以朱砂淡墨强调(传统命盘习惯:日主为自我)。
- * 移动端 2×2,桌面 4 列。
+ * BaziChart — 八字命盘(四柱 + 五行分布)
+ * 同时渲染 Real / Mock 两种 Provider 的数据(均为正式 BaziChartData 结构):
+ * - Real:真实 Calculator 输出(排盘引擎 Beta);
+ * - Mock:占位数据(由外围 Mock 标记/提示区分,本组件不伪造真实感)。
+ * 日柱以朱砂淡墨强调(传统命盘习惯:日主为自我)。移动端 2×2,桌面 4 列。
  */
-export function BaziChartMock({ chart, className }: BaziChartMockProps) {
+export function BaziChart({ chart, className }: BaziChartProps) {
   return (
     <div className={className}>
       {/* 四柱 */}
@@ -84,6 +85,9 @@ export function BaziChartMock({ chart, className }: BaziChartMockProps) {
             </li>
           ))}
         </ul>
+        <p className="mt-2 text-caption text-text-muted">
+          五行分布为四柱八字显式干支计数(天干×4 + 地支本气×4)。
+        </p>
       </div>
     </div>
   );

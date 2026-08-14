@@ -1,84 +1,104 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, LoadingState, Section, Container } from '@fate-platform/ui';
-import type { BaziChartData, FortuneChart, Reading } from '@fate-platform/schemas';
-import { createBaziMockChart } from '@/mocks/bazi/bazi-mock-chart';
-import { createBaziMockReading, MOCK_INTERPRETATION_NOTE } from '@/mocks/bazi/bazi-mock-reading';
+import { Button, Container, ErrorState, LoadingState, Section } from '@fate-platform/ui';
+import type {
+  BaziChartData,
+  FortuneChart,
+  Interpretation,
+} from '@fate-platform/schemas';
 import { BirthInputForm, type BirthInput } from '@/components/forms/BirthInputForm';
-import { BaziChartMock } from '@/components/bazi/BaziChartMock';
+import { BaziChart } from '@/components/bazi/BaziChart';
 import { InterpretationTabs } from '@/components/reading/InterpretationTabs';
 import { FollowUpChat } from '@/components/reading/FollowUpChat';
 import { MockNotice } from '@/components/reading/MockNotice';
+import { createMockBaziInterpretation } from '@/mocks/bazi/bazi-mock-reading';
 
-export type ReadingFlowState = 'idle' | 'loading' | 'result';
+export type ReadingFlowState = 'idle' | 'loading' | 'success' | 'error';
 
-const LOADING_STEPS = [
-  '正在整理出生信息……',
-  '正在生成命盘原型……',
-  '正在准备解读……',
-] as const;
+type Provider = 'real' | 'mock';
 
 /**
- * BaziReadingFlow — 八字 Reading 流程状态机
+ * BaziReadingFlow — 八字 Reading 流程(Stage 3-A:真实 Calculator 接入)
  *
- * idle → loading → result
- * 仅使用 React local state,不引入 Redux/Zustand。
- * 提交有效输入 → 极短 Mock 延迟 → Mock Reading。
+ * idle → loading → success / error
+ * - 提交 → POST /api/calculators/bazi(服务端确定性排盘);
+ * - Loading 绑定真实请求生命周期(无人为 Mock delay);
+ * - 命盘 = 真实 Calculator(排盘引擎 Beta);解读/对话仍为演示 Mock,UI 明确标注。
+ * - Real 失败 → ErrorState,不静默回退 Mock(§72/§73)。
  */
 export function BaziReadingFlow() {
   const [state, setState] = useState<ReadingFlowState>('idle');
-  const [loadingStep, setLoadingStep] = useState(0);
   const [chart, setChart] = useState<FortuneChart<BaziChartData> | null>(null);
-  const [reading, setReading] = useState<Reading<BaziChartData> | null>(null);
+  const [provider, setProvider] = useState<Provider | null>(null);
+  const [interpretation, setInterpretation] = useState<Interpretation | null>(null);
   const [lastInput, setLastInput] = useState<BirthInput | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  function handleSubmit(input: BirthInput) {
+  async function handleSubmit(input: BirthInput) {
     setLastInput(input);
+    setErrorMsg(null);
     setState('loading');
-    setLoadingStep(0);
 
-    // 极短的 Mock 延迟(仅演示状态切换,不制造 5-10 秒延迟)
-    let step = 0;
-    const interval = window.setInterval(() => {
-      step += 1;
-      if (step < LOADING_STEPS.length) {
-        setLoadingStep(step);
-      }
-    }, 350);
-
-    window.setTimeout(() => {
-      window.clearInterval(interval);
-      const mockChart = createBaziMockChart({
-        birthDate: input.birthDate,
-        birthTime: input.birthTime,
-        birthPlace: input.birthPlace,
-        gender: input.gender,
-        timezone: input.timezone,
-        useTrueSolarTime: input.useTrueSolarTime,
+    try {
+      const res = await fetch('/api/calculators/bazi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
       });
-      const mockReading = createBaziMockReading(mockChart.chart, mockChart.id);
-      setChart(mockChart);
-      setReading(mockReading);
-      setState('result');
-    }, 1100);
+      const data = (await res.json()) as
+        | { provider: Provider; chart: FortuneChart<BaziChartData> }
+        | { error: { code: string; message: string } };
+
+      if (!res.ok || !('chart' in data)) {
+        const message = 'error' in data ? data.error.message : '排盘失败,请稍后重试。';
+        throw new Error(message);
+      }
+
+      setChart(data.chart);
+      setProvider(data.provider);
+      setInterpretation(createMockBaziInterpretation());
+      setState('success');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : '排盘失败,请稍后重试。');
+      setState('error');
+    }
   }
 
   function handleReset() {
     setState('idle');
     setChart(null);
-    setReading(null);
+    setProvider(null);
+    setInterpretation(null);
+    setErrorMsg(null);
   }
 
   if (state === 'loading') {
     return (
       <Container size="md">
-        <LoadingState label={LOADING_STEPS[loadingStep]} />
+        <LoadingState label="正在排盘…" />
       </Container>
     );
   }
 
-  if (state === 'result' && chart && reading) {
+  if (state === 'error') {
+    return (
+      <Container size="md">
+        <ErrorState
+          title="排盘失败"
+          message={errorMsg ?? '发生了一个意外错误,请稍后重试。'}
+          action={
+            <Button variant="ghost" size="sm" onClick={handleReset}>
+              返回重新填写
+            </Button>
+          }
+        />
+      </Container>
+    );
+  }
+
+  if (state === 'success' && chart) {
+    const isReal = provider === 'real';
     return (
       <Container size="lg">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -88,11 +108,20 @@ export function BaziReadingFlow() {
               {lastInput
                 ? `${lastInput.birthDate} · ${lastInput.birthTime} · ${lastInput.birthPlace}`
                 : ''}
-              {lastInput?.gender ? ` · ${lastInput.gender === 'male' ? '男' : lastInput.gender === 'female' ? '女' : '其他'}` : ''}
+              {lastInput?.gender
+                ? ` · ${lastInput.gender === 'male' ? '男' : lastInput.gender === 'female' ? '女' : '其他'}`
+                : ''}
+            </p>
+            <p className="mt-1 text-caption text-text-muted">
+              命盘:{isReal ? '真实 Calculator(排盘引擎 Beta)' : '演示模式(Mock)'} · 解读/对话:演示内容(尚未接入 AI)
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <MockNotice />
+            {isReal ? (
+              <MockNotice message="排盘引擎 Beta · 真实确定性计算,Golden Cases 对拍待完成" />
+            ) : (
+              <MockNotice />
+            )}
             <Button variant="ghost" size="sm" onClick={handleReset}>
               重新填写
             </Button>
@@ -100,15 +129,15 @@ export function BaziReadingFlow() {
         </div>
 
         <div className="ink-panel mt-6 p-5 md:p-6">
-          <BaziChartMock chart={chart.chart} />
+          <BaziChart chart={chart.chart} />
         </div>
 
         <div className="mt-8">
           <InterpretationTabs
             lightContent={
               <div className="space-y-4">
-                <MockNotice message={MOCK_INTERPRETATION_NOTE} />
-                {reading.interpretation?.sections.map((section) => (
+                <MockNotice message="演示解读 · 尚未接入 AI" />
+                {interpretation?.sections.map((section) => (
                   <section key={section.key} className="ink-panel p-5">
                     <h3 className="font-serif text-heading-sm font-semibold text-text-primary">
                       {section.title}
@@ -120,25 +149,43 @@ export function BaziReadingFlow() {
             }
             proContent={
               <div className="space-y-4">
-                <MockNotice message="专业命盘数据亦为演示占位。" />
+                <MockNotice message="专业命盘:四柱/五行/十神为真实计算;文字解读仍为演示占位。" />
                 <section className="ink-panel p-5">
                   <h3 className="font-serif text-heading-sm font-semibold text-text-primary">十神</h3>
                   <p className="mt-2 text-body text-text-secondary">
                     {chart.chart.tenGods?.join(' · ') ?? '暂无数据(演示占位)'}
                   </p>
+                  <p className="mt-1 text-caption text-text-muted">
+                    十神 = 四柱天干对日主的映射(确定性计算;含义解释属于后续 AI 阶段)。
+                  </p>
                 </section>
                 <section className="ink-panel p-5">
                   <h3 className="font-serif text-heading-sm font-semibold text-text-primary">大运</h3>
                   <p className="mt-2 text-body-sm text-text-muted">
-                    大运时间轴为 Stage 1-C 占位,真实计算将在引擎接入后提供。
+                    大运将在 Stage 3-B 接入,当前暂无数据。
                   </p>
                 </section>
                 <section className="ink-panel p-5">
                   <h3 className="font-serif text-heading-sm font-semibold text-text-primary">依据</h3>
-                  <p className="mt-2 text-body-sm text-text-muted">
-                    暂无真实规则依据。Stage 1-C 使用 Mock Data,Stage 3/4 后由真实 Calculator
-                    与 Knowledge Layer 提供。
-                  </p>
+                  {chart.evidence && chart.evidence.length > 0 ? (
+                    <ul className="mt-2 space-y-2">
+                      {chart.evidence.map((e, i) => (
+                        <li key={i} className="text-body-sm text-text-secondary">
+                          <span className="font-medium text-text-primary">· </span>
+                          {e.rule}
+                          {e.source ? (
+                            <span className="mt-0.5 block text-caption text-text-muted">
+                              来源:{e.source}
+                            </span>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-body-sm text-text-muted">
+                      暂无规则依据(演示占位)。
+                    </p>
+                  )}
                 </section>
               </div>
             }
@@ -146,7 +193,7 @@ export function BaziReadingFlow() {
         </div>
 
         <div className="mt-10 border-t border-border pt-8">
-          <FollowUpChat quickQuestions={reading.interpretation?.followUpQuestions} />
+          <FollowUpChat quickQuestions={interpretation?.followUpQuestions} />
         </div>
       </Container>
     );

@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fate-platform/method-core": "*",
     "@fate-platform/schemas": "*",
     "@fate-platform/ui": "*",
     "next": "^15.1.6",

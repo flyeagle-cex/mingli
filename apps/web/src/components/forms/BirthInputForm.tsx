@@ -174,7 +174,7 @@ export function BirthInputForm({ onSubmit, disabled = false, className }: BirthI
               使用真太阳时
             </label>
             <p className="text-caption text-text-muted">
-              当前为界面原型,真太阳时暂不参与真实计算。
+              真太阳时在 Stage 3-A 暂未实现:启用后提交将被拒绝,请保持关闭。
             </p>
           </div>
         ) : null}
