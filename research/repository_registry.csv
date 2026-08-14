@@ -9,6 +9,10 @@ china-testing/bazi,https://github.com/china-testing/bazi,bazi,Python,"≈500(估
 khzhg/bazi,https://github.com/khzhg/bazi,bazi,Python,"≈200(估)",unknown,unknown,yes(排盘+教程),fair,unknown,52,no,"偏教学,维护与许可证不明"
 alvamind/bazi-calculator-by-alvamind,https://github.com/alvamind/bazi-calculator-by-alvamind,bazi,TypeScript,"≈100(估)",2024-2025,"MIT(推定)",yes(TS 排盘库),fair-good,unknown,61,no,"规模小,完整度低于 6tail 系"
 skydancep/sxtwl,https://github.com/skydancep/sxtwl,bazi,Python(核心 C++),“≈500(估)”,2024-2025,"MIT(推定,需核实)",partial(历法/节气/农历核心强,十神/大运需自建),fair,yes,65,yes,"历法底座备选;只解决排盘下半段"
+richard3153/bazi-calculator,https://github.com/richard3153/bazi-calculator,bazi,unknown(有 npm bazi-calculator),少量(估),unknown,unknown,yes(集成渊海子平/子平真诠/三命通会/滴天髓),fair,unknown,52,no,"宣称整合古籍的综合计算器,活跃度与许可证未核实"
+nihe0909/xuziping-bazi,https://github.com/nihe0909/xuziping-bazi,bazi,JS/TS+AI,少量(估),2025(新),unknown,yes(先排盘再开口,排盘为算法),fair,unknown,47,no,"面向 AI 对话,分析依赖 LLM;许可证不明"
+yuhr123/bazi,https://github.com/yuhr123/bazi,bazi,JS,少量(估),2025(新),unknown,yes(生成 JSON 八字排盘,面向 AI),fair,unknown,44,no,"定位给 AI 喂 JSON,功能面窄;许可证不明"
+
 astronomia,https://github.com/commenthol/astronomia,astrology,JavaScript,≈1.5k(估),活跃,MIT,yes(VSOP87/ELP2000 星历,Placidus/Campanus/Regiomontanus/Equal 宫位),good,yes,75,yes,"astrology V1 首选,零授权风险;短板:无相位/整宫模块需自建,精度角分级"
 swisseph,https://github.com/aloistr/swisseph,astrology,C/多语言,≈1k(估),活跃,"AGPL-3.0 / 商业双轨",yes(行业标准星历,角秒级精度),excellent,yes,80,conditional,"精度碾压但需法务介入;V2 精度需求时引入,或购买 Astrodienst 商业授权"
 flatlib,https://github.com/flatangle/flatlib,astrology,Python,≈500(估),活跃,MIT,yes(相位/宫位/上升/中天齐全),good,yes,72,no,"授权风险:运行时依赖 AGPL 的 pyswisseph,传染"
