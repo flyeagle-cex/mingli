@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 3-B — Bazi Verification + Convention Freeze + Dayun Extension(已完成,待 checkpoint)**
+**Stage 4 — Bazi Knowledge / Skill / Evidence Layer(已完成,待 checkpoint)**
 
 ## Stage 2 进度
 
@@ -35,6 +35,18 @@
 - [x] Golden Cases 审查:bazi 0 例已核验(GAP 记录,模板 golden-001 UNVERIFIED/PLACEHOLDER;不伪造 Ground Truth)
 - [x] 验证:lint 0/0 / typecheck / build / verify-skeleton 7/7 / verify-schema-gate 6/6 / diff-check 全部 PASS
 - [x] SCHEMA_REVIEW_GATE_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE3)
+
+## Stage 4 进度
+
+- [x] Knowledge Source Registry(knowledge/bazi/SOURCES.md):7 来源(APPROVED 5 / RESEARCH_ONLY 2);bazi-skill/bazi-ziwei-skill 许可证未核验 → RESEARCH_ONLY,不复制;公版古籍仅自写摘要
+- [x] 规范知识条目 **63 条(52 VERIFIED + 11 REVIEWED)**:basics 8/stems 10/branches 12/wuxing 5/shishen 10/relations 9/calendar 4/dayun 5;Markdown+frontmatter,Light+Professional+rules+cautions,来源可追溯,无伪造引文,无决定论表达
+- [x] packages/knowledge-core(纯 TS,零 React/Next/数据库):frontmatter 解析/loader/index/确定性检索(by id/topic/tags/method)/bazi mapping(reason 可解释)/KnowledgeContext(默认排除 DRAFT,entries≤12)/coverage
+- [x] Calculator→Knowledge 映射:fourPillars/fiveElements/tenGods/dayun→KnowledgeId[];未知值非致命+warning;UI 不硬编码 KnowledgeId
+- [x] API:POST /api/knowledge/bazi/context(知识失败不影响盘面)
+- [x] UI:专业命盘「依据」分区(Calculator Evidence + 知识条目可展开);轻解读/对话仍 Mock
+- [x] Skill 准备:skills/bazi/core-reading/SKILL.md(流程定义,无 LLM)→ .dsh/skills/core-reading
+- [x] 验证:verify-bazi-knowledge 16/16;Stage 3-A/B 回归全绿(calculator 18/18、golden 130 PASS/0 FAIL、dayun 14/14);lint/typecheck/build 全 PASS
+- [x] STAGE4_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE5)
 
 ## Stage 3-B 进度
 
@@ -109,6 +121,7 @@
 - **晚子时/日界流派已冻结(ADR-010)**:日柱 00:00 换日;23:00–23:59 日柱当天、时干按次日日干;V1 单一口径。
 - **真太阳时未实现**:true 被明确拒绝(契约合规);后置阶段再评估。
 - **convention difference(非 bug)**:solarlunar(独立验证库)按节气日切年/月 vs 本项目按交节时刻切;Golden 对拍已排除冲突格。
+- **知识层(Stage 4)**:63 条规范条目(52 VERIFIED/11 REVIEWED),来源 Registry 7 个(5 APPROVED/2 RESEARCH_ONLY);知识原文核验与 REVIEWED→VERIFIED 升级待后续;relations 类知识 Calculator 尚未计算(仅知识存在)。
 - npm audit 8 项漏洞(3 moderate/4 high/1 critical)为既有 dev 工具链(vitest/vite/esbuild/postcss/sharp/next-dev),lunar-javascript 未新增;沙箱内 dev server 无法启动(spawn EPERM),API 联调需正常环境。
 - 塔罗 Tarotoo 数据集字段结构需下载核实。
 - **Stage 2 浏览器视觉验收后补**(沙箱无浏览器;远山/星野/动效观感需正常环境 375/768/1440 实测)。
@@ -121,14 +134,16 @@
 4. ~~Stage 2 水墨视觉强化~~(✅ `stage2-pass`)
 5. ~~Schema Review Gate~~(✅ `schema-gate-pass`)
 6. ~~Stage 3-A Bazi 真实 Calculator~~(✅ `stage3a-pass`)
-7. ~~Stage 3-B 验证 + 口径冻结 + 大运~~(✅ 已完成,待 checkpoint tag `stage3b-pass`)
-8. 提交 Stage 3-B 并打 checkpoint tag,等待评审。
-9. **Stage 4**(待指令):Knowledge / RAG / Skill / Evidence Layer(核心前提:Calculator 基础可信 — Four Pillars VERIFIED,Dayun IMPLEMENTED)。
-10. Dayun 独立数值对拍(起运/大运干支外部基准)→ Dayun 可升 PARTIALLY_VERIFIED/VERIFIED。
-11. (保留 warning)正常环境补验:API 路由 curl/浏览器联调、`build:full`、视觉验收(含 reduced-motion)。
-12. (保留 warning)Vitest 环境恢复或 CI 后补单元测试(组件/Bazi Flow;Calculator 断言已由 verify-bazi-* 承担)。
-13. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(mingyu LICENSE 优先)。
-14. 大六壬算法流派口径冻结(ADR-008)。
+7. ~~Stage 3-B 验证 + 口径冻结 + 大运~~(✅ `stage3b-pass`)
+8. ~~Stage 4 知识层~~(✅ 已完成,待 checkpoint tag `stage4-pass`)
+9. 提交 Stage 4 并打 checkpoint tag,等待评审。
+10. **Stage 5**(待指令):LLM Provider / Prompt Architecture / 基于 KnowledgeContext 的结构化 Interpretation / 引用校验 / 追问 Chat。
+11. Dayun 独立数值对拍(起运/大运干支外部基准)→ Dayun 可升 PARTIALLY_VERIFIED/VERIFIED。
+12. 知识条目多源复核与原文核验(REVIEWED 11 条 → VERIFIED;公版古籍引文核验)。
+13. (保留 warning)正常环境补验:API 路由 curl/浏览器联调、`build:full`、视觉验收(含 reduced-motion)。
+14. (保留 warning)Vitest 环境恢复或 CI 后补单元测试。
+15. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(含 bazi-skill/bazi-ziwei-skill license 复核)。
+16. 大六壬算法流派口径冻结(ADR-008)。
 
 ## Architecture Decisions
 
@@ -140,3 +155,4 @@
 - 2026-08-14 **Schema Review Gate / CR-001 APPROVED**:核心 Schema `MethodId` 扩展至 8 个成员(ziwei/liuyao/qimen + 保留 liuren/meihua),schemas@0.2.0;`schemaSupported` 语义澄清 = Schema 表达力。**ADR-009 Method Identity 三层概念与 Stage 3 Bazi Calculator 契约**:Schema Method / Product Method / Calculator Capability 分离;Input(useTrueSolarTime 默认 false)/Output(FortuneChart<BaziChartData>)/BaziChartData(Stage 3A:四柱+五行+十神;大运 3B)契约冻结;CalculatorTool 契约落码。
 - 2026-08-14 **Stage 3-A**:首个真实 Calculator = bazi 接入(lunar-javascript@1.7.7,MIT,零依赖,精确锁定)。历法口径实证:年=立春/月=节气(节)/日=子正换日/晚子时(23:00–23:59 日柱不换日、时干按次日日干,sect=2)/时=五鼠遁。method-core/src/bazi + POST /api/calculators/bazi + BaziChart UX 接入;解读/对话保持 Mock 并明确标注;Real 失败不回退 Mock。状态 **IMPLEMENTED**(Verified Golden = 0)。
 - 2026-08-14 **Stage 3-B**:四柱 **VERIFIED**(56 例独立 Golden:solarlunar@3.1.0 独立历法库(dev-only)+ 儒略日日柱公式 + 五鼠遁时柱规则实时复核,0 FAIL)。**ADR-010 冻结日界/晚子时流派**(00:00 换日/23:00–00:59 子时/晚子时日柱当天·时干按次日日干/V1 单一口径)。**大运实现**(lunar-javascript Yun:阳男阴女顺/阴男阳女逆;起运按节气距离 3天=1年;每步十年虚岁;schema 最小扩展 BaziDayun,0.3.0)→ Dayun = IMPLEMENTED(独立数值对拍待补)。
+- 2026-08-14 **Stage 4**:知识层建立 — Source Registry(7 来源,RESEARCH_ONLY 不复制)+ 63 条规范条目(52 VERIFIED/11 REVIEWED)+ packages/knowledge-core(纯 TS 确定性检索/mapping/KnowledgeContext)+ POST /api/knowledge/bazi/context + 专业命盘「依据」分区 + skills/bazi/core-reading 流程定义(无 LLM)。链路:真实命盘 → mapping → retrieval → KnowledgeContext 稳定,READY_FOR_STAGE5。
