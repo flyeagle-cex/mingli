@@ -3,7 +3,8 @@ import { MethodStatusBadge } from './MethodStatusBadge';
 import type { ProductMethod } from '@/config/methods';
 
 export interface MethodGridProps {
-  methods: ProductMethod[];
+  /** 方法列表(只读;const 数组/查询结果均可传入) */
+  methods: readonly ProductMethod[];
   /** active 方法的目标路径(默认 /method/[slug]) */
   baseHref?: string;
   className?: string;

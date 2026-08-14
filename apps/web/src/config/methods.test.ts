@@ -59,6 +59,12 @@ describe('Product Method Configuration', () => {
     }
   });
 
+  it('CR-001 后全部 V1 Active 方法均可被核心 Schema 表达(schemaSupported = true)', () => {
+    for (const method of ACTIVE_METHODS) {
+      expect(method.schemaSupported).toBe(true);
+    }
+  });
+
   it('getMethodsBySide 返回 active 与 comingSoon 分组', () => {
     const east = getMethodsBySide('east');
     expect(east.active).toHaveLength(4);

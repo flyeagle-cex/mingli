@@ -4,11 +4,11 @@
  * ⚠️ MOCK_ONLY / NOT_REAL_CALCULATION
  * 本数据为 UI 原型占位。盘面、证据、解读全部为占位内容,非真实排盘或 AI 解读。
  *
- * 结构遵循 packages/schemas 冻结的 Reading<T> / Interpretation 契约。
+ * 结构遵循 packages/schemas 冻结的 Reading<BaziChartData> / Interpretation 契约。
+ * (Schema Review Gate:类型已统一为正式 BaziChartData,标记全部保留。)
  */
 
-import type { Reading } from '@fate-platform/schemas';
-import type { BaziMockChartData } from './bazi-mock-chart';
+import type { BaziChartData, Reading } from '@fate-platform/schemas';
 
 export const MOCK_ONLY = true;
 export const NOT_REAL_CALCULATION = true;
@@ -17,9 +17,9 @@ export const MOCK_INTERPRETATION_NOTE =
   '以下内容为界面演示文字,不代表真实命理分析。';
 
 export function createBaziMockReading(
-  chart: BaziMockChartData,
+  chart: BaziChartData,
   chartId: string,
-): Reading<BaziMockChartData> {
+): Reading<BaziChartData> {
   return {
     id: 'bazi-mock-reading-001',
     method: 'bazi',

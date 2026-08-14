@@ -1,7 +1,7 @@
-import type { BaziMockChartData } from '@/mocks/bazi/bazi-mock-chart';
+import type { BaziChartData } from '@fate-platform/schemas';
 
 export interface BaziChartMockProps {
-  chart: BaziMockChartData;
+  chart: BaziChartData;
   className?: string;
 }
 
@@ -21,8 +21,8 @@ const WUXING_LABELS = [
 ] as const;
 
 /**
- * BaziChartMock — 八字命盘原型(八字专属,Stage 2 视觉精修)
- * 四柱结构(天干在上/地支在下)+ 五行分布,全部 MOCK 占位。
+ * BaziChartMock — 八字命盘原型(八字专属,Stage 2 视觉精修;Schema Review Gate 类型统一)
+ * 四柱结构(天干在上/地支在下)+ 五行分布,遵循正式 BaziChartData 契约。
  * 日柱以朱砂淡墨强调(传统命盘习惯:日主为自我)。
  * 移动端 2×2,桌面 4 列。
  */
@@ -32,7 +32,7 @@ export function BaziChartMock({ chart, className }: BaziChartMockProps) {
       {/* 四柱 */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {PILLAR_LABELS.map(({ key, label }) => {
-          const pillar = chart.pillars[key];
+          const pillar = chart.fourPillars[key];
           const isDay = key === 'day';
           return (
             <div
@@ -68,7 +68,7 @@ export function BaziChartMock({ chart, className }: BaziChartMockProps) {
         })}
       </div>
 
-      {/* 五行分布(占位) */}
+      {/* 五行分布(fiveElements 可选;未提供时显示占位符) */}
       <div className="mt-6">
         <p className="text-label font-medium text-text-secondary">五行分布</p>
         <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -79,7 +79,7 @@ export function BaziChartMock({ chart, className }: BaziChartMockProps) {
             >
               <span className="text-body-sm text-text-muted">{label}</span>
               <span className="ml-2 text-body-sm font-medium text-text-primary">
-                {chart.wuxing[key]}
+                {chart.fiveElements?.distribution[key] ?? '—'}
               </span>
             </li>
           ))}

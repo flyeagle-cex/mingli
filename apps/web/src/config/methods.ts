@@ -4,11 +4,12 @@
  * 本文件是 V1 产品开放方法的唯一事实来源。页面/组件/路由一律从此读取,
  * 禁止在页面中散落硬编码方法名或写 `if (name === "...")` 逻辑。
  *
- * ⚠️ 与 Stage 0 Schema 的 MethodId 区别:
- * - @fate-platform/schemas 的 MethodId 是"Schema 支持的方法"(引擎层能力,Stage 0 冻结为 5 个);
- * - 本配置是"V1 产品开放的方法"(产品层入口,6 个)。
- * 两者允许不同:例如 liuren 有 Mock/Schema 基础,但当前不是 V1 产品入口;
- * 又如 ziwei/liuyao/qimen 是 V1 产品入口,但 Schema MethodId 尚未扩展(见 docs/change-requests/CR-001)。
+ * ⚠️ 与 Schema MethodId 的区别(三层概念,见 ADR-009):
+ * - @fate-platform/schemas 的 MethodId 是"Schema 支持的方法"(引擎层能力;CR-001 已 APPROVED,
+ *   Schema Review Gate 扩展至 8 个,覆盖全部 V1 Active);
+ * - 本配置是"V1 产品开放的方法"(产品层入口,6 Active + 7 Coming Soon,ADR-007 单一真源);
+ * - "Calculator 已实现"是另一层能力(Stage 3 首个 = bazi),不得与上面两层混用。
+ * schemaSupported 仅表示"核心 Schema(MethodId)能合法表达该方法",不代表 Calculator 已实现。
  */
 
 export type ProductMethodStatus = 'active' | 'coming-soon';
@@ -35,10 +36,14 @@ export interface ProductMethod {
   /** 详细描述 */
   description: string;
   /** 适合探索的领域 */
-  suitableFor: string[];
+  suitableFor: readonly string[];
   /** 输入类型 */
   inputType: ProductInputType;
-  /** Schema 是否已支持(Stage 0 MethodId 冻结为 5 个,扩展见 CR-001) */
+  /**
+   * 核心 Schema(MethodId)能否合法表达该方法。
+   * 语义 = Schema 表达力,不是 Calculator 能力(Calculator 状态见 METHOD_REGISTRY engine 字段)。
+   * CR-001 APPROVED 后全部 V1 Active 均为 true。
+   */
   schemaSupported?: boolean;
 }
 
@@ -50,8 +55,8 @@ export const METHOD_STATUS_LABEL: Record<ProductMethodStatus, string> = {
   'coming-soon': '探索中',
 };
 
-/** V1 产品开放方法(6 个) */
-export const ACTIVE_METHODS: ProductMethod[] = [
+/** V1 产品开放方法(6 个;as const 使 id 集合可在编译期被类型测试断言) */
+export const ACTIVE_METHODS = [
   {
     id: 'bazi',
     slug: 'bazi',
@@ -76,7 +81,7 @@ export const ACTIVE_METHODS: ProductMethod[] = [
     description: '通过十二宫与星曜体系,从不同人生领域观察个人特征与阶段变化。',
     suitableFor: ['综合画像', '学业事业', '人际关系', '阶段变化'],
     inputType: 'birth',
-    schemaSupported: false,
+    schemaSupported: true,
   },
   {
     id: 'liuyao',
@@ -89,7 +94,7 @@ export const ACTIVE_METHODS: ProductMethod[] = [
     description: '围绕一个具体问题起卦,更适合分析明确情境中的变化与选择。',
     suitableFor: ['选择', '学习', '关系', '事件趋势'],
     inputType: 'question',
-    schemaSupported: false,
+    schemaSupported: true,
   },
   {
     id: 'qimen',
@@ -102,7 +107,7 @@ export const ACTIVE_METHODS: ProductMethod[] = [
     description: '通过时间、空间与九宫结构观察当前局势与行动方向。',
     suitableFor: ['时机', '行动', '选择', '局势判断'],
     inputType: 'question',
-    schemaSupported: false,
+    schemaSupported: true,
   },
   {
     id: 'astrology',
@@ -130,10 +135,10 @@ export const ACTIVE_METHODS: ProductMethod[] = [
     inputType: 'question',
     schemaSupported: true,
   },
-];
+] as const satisfies readonly ProductMethod[];
 
 /** Coming Soon 方法(可在大厅展示,不进入 V1 用户 Flow) */
-export const COMING_SOON_METHODS: ProductMethod[] = [
+export const COMING_SOON_METHODS = [
   {
     id: 'meihua',
     slug: 'meihua',
@@ -220,7 +225,7 @@ export const COMING_SOON_METHODS: ProductMethod[] = [
     suitableFor: [],
     inputType: 'birth',
   },
-];
+] as const satisfies readonly ProductMethod[];
 
 /** 全部产品方法(active + coming-soon) */
 export const ALL_PRODUCT_METHODS: ProductMethod[] = [

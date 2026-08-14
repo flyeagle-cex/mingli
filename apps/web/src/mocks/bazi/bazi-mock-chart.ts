@@ -1,47 +1,30 @@
 /**
- * bazi-mock-chart — 八字 Mock 盘面(Stage 1-C Mock Infrastructure)
+ * bazi-mock-chart — 八字 Mock 盘面(Stage 1-C Mock Infrastructure;Schema Review Gate 类型统一)
  *
  * ⚠️ MOCK_ONLY / NOT_REAL_CALCULATION
  * 本数据为 UI 原型占位,**不是真实八字排盘结果**。
- * 干支为显式 (MOCK) 占位,不得被误认为真实计算。
+ * 结构已迁移到正式 BaziChartData(Schema Review Gate 冻结),干支为占位值,
+ * 防误导标记由 MOCK_ONLY / NOT_REAL_CALCULATION / calculationConfidence:0 / warnings / MockNotice 承担。
  *
- * 结构遵循 packages/schemas 冻结的 FortuneChart<T> 契约。
+ * 结构遵循 packages/schemas 冻结的 FortuneChart<BaziChartData> 契约。
  */
 
-import type { FortuneChart } from '@fate-platform/schemas';
+import type { BaziChartData, FortuneChart } from '@fate-platform/schemas';
 
 export const MOCK_ONLY = true;
 export const NOT_REAL_CALCULATION = true;
 
-export interface BaziPillar {
-  /** 天干(占位) */
-  stem: string;
-  /** 地支(占位) */
-  branch: string;
-}
-
-export interface BaziMockChartData {
-  /** 年柱 / 月柱 / 日柱 / 时柱(全部 MOCK) */
-  pillars: {
-    year: BaziPillar;
-    month: BaziPillar;
-    day: BaziPillar;
-    hour: BaziPillar;
-  };
-  /** 五行分布(占位,非计算) */
-  wuxing: Record<'wood' | 'fire' | 'earth' | 'metal' | 'water', string>;
-  /** 十神(占位) */
-  shishen: string[];
-}
-
-export const MOCK_PILLARS: BaziMockChartData['pillars'] = {
-  year: { stem: '甲 (MOCK)', branch: '子 (MOCK)' },
-  month: { stem: '乙 (MOCK)', branch: '丑 (MOCK)' },
-  day: { stem: '丙 (MOCK)', branch: '寅 (MOCK)' },
-  hour: { stem: '丁 (MOCK)', branch: '卯 (MOCK)' },
+/** Mock 占位四柱(值仅为占位,非真实计算;勿被误认为真实命盘) */
+export const MOCK_PILLARS: BaziChartData['fourPillars'] = {
+  year: { stem: '甲', branch: '子' },
+  month: { stem: '乙', branch: '丑' },
+  day: { stem: '丙', branch: '寅' },
+  hour: { stem: '丁', branch: '卯' },
 };
 
-export function createBaziMockChart(input: FortuneChart['input']): FortuneChart<BaziMockChartData> {
+export function createBaziMockChart(
+  input: FortuneChart['input'],
+): FortuneChart<BaziChartData> {
   return {
     id: 'bazi-mock-chart-001',
     method: 'bazi',
@@ -54,6 +37,7 @@ export function createBaziMockChart(input: FortuneChart['input']): FortuneChart<
       gender: input.gender,
       timezone: input.timezone,
       calendar: 'solar',
+      useTrueSolarTime: input.useTrueSolarTime,
     },
 
     calendar: {
@@ -61,15 +45,11 @@ export function createBaziMockChart(input: FortuneChart['input']): FortuneChart<
     },
 
     chart: {
-      pillars: MOCK_PILLARS,
-      wuxing: {
-        wood: 'MOCK',
-        fire: 'MOCK',
-        earth: 'MOCK',
-        metal: 'MOCK',
-        water: 'MOCK',
+      fourPillars: MOCK_PILLARS,
+      fiveElements: {
+        distribution: { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 },
       },
-      shishen: ['MOCK', 'MOCK', 'MOCK', 'MOCK'],
+      tenGods: ['正官', '偏印', '劫财', '食神'],
     },
 
     summary: {

@@ -1,0 +1,24 @@
+{
+  "id": "bazi-golden-001",
+  "method": "bazi",
+  "status": "UNVERIFIED",
+  "expectedStatus": "PLACEHOLDER_NOT_GROUND_TRUTH",
+  "input": {
+    "birthDate": "",
+    "birthTime": "",
+    "birthPlace": "",
+    "gender": "",
+    "timezone": "Asia/Shanghai",
+    "useTrueSolarTime": false
+  },
+  "expected": {
+    "yearPillar": { "stem": "", "branch": "" },
+    "monthPillar": { "stem": "", "branch": "" },
+    "dayPillar": { "stem": "", "branch": "" },
+    "hourPillar": { "stem": "", "branch": "" },
+    "tenGods": [],
+    "notes": "需与权威万年历对拍后回填(Golden Cases 纪律见 TEST_STRATEGY.md §6)"
+  },
+  "source": "待定(权威万年历对拍)",
+  "note": "结构模板冻结于 Schema Review Gate;expected 为占位值,非 Ground Truth。Stage 3 Calculator 实现时,由万年历/权威工具对拍并人工核验后回填,≥50 例。禁止用 LLM 生成的值作为 expected。"
+}

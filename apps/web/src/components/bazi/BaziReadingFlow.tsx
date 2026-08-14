@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import { Button, LoadingState, Section, Container } from '@fate-platform/ui';
-import type { FortuneChart, Reading } from '@fate-platform/schemas';
-import type { BaziMockChartData } from '@/mocks/bazi/bazi-mock-chart';
+import type { BaziChartData, FortuneChart, Reading } from '@fate-platform/schemas';
 import { createBaziMockChart } from '@/mocks/bazi/bazi-mock-chart';
 import { createBaziMockReading, MOCK_INTERPRETATION_NOTE } from '@/mocks/bazi/bazi-mock-reading';
 import { BirthInputForm, type BirthInput } from '@/components/forms/BirthInputForm';
@@ -30,8 +29,8 @@ const LOADING_STEPS = [
 export function BaziReadingFlow() {
   const [state, setState] = useState<ReadingFlowState>('idle');
   const [loadingStep, setLoadingStep] = useState(0);
-  const [chart, setChart] = useState<FortuneChart<BaziMockChartData> | null>(null);
-  const [reading, setReading] = useState<Reading<BaziMockChartData> | null>(null);
+  const [chart, setChart] = useState<FortuneChart<BaziChartData> | null>(null);
+  const [reading, setReading] = useState<Reading<BaziChartData> | null>(null);
   const [lastInput, setLastInput] = useState<BirthInput | null>(null);
 
   function handleSubmit(input: BirthInput) {
@@ -56,6 +55,7 @@ export function BaziReadingFlow() {
         birthPlace: input.birthPlace,
         gender: input.gender,
         timezone: input.timezone,
+        useTrueSolarTime: input.useTrueSolarTime,
       });
       const mockReading = createBaziMockReading(mockChart.chart, mockChart.id);
       setChart(mockChart);
@@ -124,7 +124,7 @@ export function BaziReadingFlow() {
                 <section className="ink-panel p-5">
                   <h3 className="font-serif text-heading-sm font-semibold text-text-primary">十神</h3>
                   <p className="mt-2 text-body text-text-secondary">
-                    {chart.chart.shishen.join(' · ')}
+                    {chart.chart.tenGods?.join(' · ') ?? '暂无数据(演示占位)'}
                   </p>
                 </section>
                 <section className="ink-panel p-5">

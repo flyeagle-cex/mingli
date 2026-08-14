@@ -20,7 +20,7 @@
 
 | id | 日期 | 状态 |
 |---|---|---|
-| (待建) | — | Stage 2 与万年历对拍,≥50 例 |
+| golden-001 | (模板,输入待回填) | 结构模板冻结(Schema Review Gate);**GAP:0 例已核验** — Stage 3 与万年历对拍 ≥50 例后回填 expected |
 
 ## meihua(梅花)
 
