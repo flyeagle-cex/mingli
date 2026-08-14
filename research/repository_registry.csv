@@ -14,6 +14,12 @@ swisseph,https://github.com/aloistr/swisseph,astrology,C/多语言,≈1k(估),�
 flatlib,https://github.com/flatangle/flatlib,astrology,Python,≈500(估),活跃,MIT,yes(相位/宫位/上升/中天齐全),good,yes,72,no,"授权风险:运行时依赖 AGPL 的 pyswisseph,传染"
 AstroDraw/AstroChart,https://github.com/AstroDraw/AstroChart,astrology,JS/SVG,≈300(估),活跃,MPL-2.0,no(仅 SVG 绘制,不负责星历计算),good,unknown,55,no,"可视化层参考,与计算服务解耦搭配"
 life-chart-engine,https://github.com/zhenheco/life-chart-engine,multi,TypeScript,新,MIT,yes(西洋星盘+紫微斗数+人类图三合一),fair,unknown,65,yes,"与平台定位高度契合,值得跟进"
+astrorigin/pyswisseph,https://github.com/astrorigin/pyswisseph,astrology,Python/C,"≈350(估)",2024(2.10.3.2),"AGPL-3.0 / 商业双轨",yes(SE 官方 Python 扩展,API 完整),good,yes,74,no,"授权同 SE;Python 后端首选但需处理授权"
+timotejroiko/sweph,https://github.com/timotejroiko/sweph,astrology,JavaScript(N-API),"≈150(估)",2023-2024,AGPL-3.0,yes(SE 的 Node 绑定,需携带星历数据文件),fair,partial,64,no,"Node 引入 SE 的首选方式,V2 评估"
+heavyblotto/caelus,https://github.com/heavyblotto/caelus,astrology,TypeScript,"≈30(2025 新)",2025,"MIT(待确认)",yes(Clean-room 占星计算:ephemeris/charts/events,Vedic 为主),fair,yes,67,no,"新项目、社区小;Vedic 为主非西方占星"
+Phaen/CircularNatalHoroscopeJS,https://github.com/Phaen/CircularNatalHoroscopeJS,astrology,JavaScript ES6,"≈100(估)",2021-2022,不明确(社区 fork 补 MIT),partial(宫位 Placidus/相位/虚点,行星需外部星历),poor,no,53,no,"许可证模糊,商用不建议"
+Starainrt/astro,https://github.com/Starainrt/astro,astrology,Go,"≈150(估)",2023-2024,MIT,partial(行星位置/农历/日月食/轻量星历,无宫位/相位/上升),fair,yes,61,no,"Go 后端可作底层天文计算,无占星层"
+
 ekelen/tarot-api,https://github.com/ekelen/tarot-api,tarot,Go,"≈200(估)",数年前(估),unknown(无 LICENSE 迹象),partial(78张✅ 逆位❌ 牌阵❌),good,unknown,56,yes,"API/数据结构参考蓝本;无许可不可直接复制代码/数据"
 Tarotoo/tarot-card-meanings,https://huggingface.co/datasets/Tarotoo/tarotoo-tarot-card-meanings,tarot,CSV/Parquet,—(HF 数据集),2025-2026 活跃,MIT(确认),yes(78张✅ 正逆位✅ 牌阵❌),good,no,68,yes,"V1 自带数据底稿,可捆绑并标注来源(Zenodo DOI 21514519)"
 StarTarotOnline/tarot-rws-historical-meanings,https://huggingface.co/datasets/StarTarotOnline/tarot-rws-historical-meanings,tarot,CSV,—(HF 数据集),2025,有 LICENSE 待核实,yes(78张✅ 正逆位✅ 多来源历史含义),fair,no,63,no,"内容增强候选,条款待核实"
