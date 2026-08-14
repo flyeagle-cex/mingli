@@ -1,6 +1,8 @@
 {
   "id": "tarot-golden-001",
   "method": "tarot",
+  "status": "UNVERIFIED",
+  "expectedStatus": "PLACEHOLDER_NOT_GROUND_TRUTH",
   "input": {
     "spread": "single-card",
     "question": "可复现性测试",
@@ -18,5 +20,5 @@
     }
   },
   "source": "自建引擎确定性子抽样(seed 固定 → 输出固定)",
-  "note": "塔罗无天文事实,Golden Case 验证的是:同一 seed 必须产生同一抽取结果(可复现随机)。expected 值在引擎实现后回填,先锁定结构。"
+  "note": "expected 中的具体牌面(The Fool)为占位示例,非 Ground Truth。塔罗无天文事实,Golden Case 验证的是:同一 seed 必须产生同一抽取结果(可复现随机)。真实 expected 在引擎实现后回填。"
 }

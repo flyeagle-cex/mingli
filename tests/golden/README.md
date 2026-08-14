@@ -1,7 +1,8 @@
 # Golden Cases 索引
 
 > Golden Cases 格式与纪律见 TEST_STRATEGY.md。
-> 结构已冻结;expected 值由手排/权威工具对拍后回填,**禁止用 LLM 生成的值作为基准**。
+> 结构已冻结;**所有未经验证的用例必须标记 `status: UNVERIFIED`,expected 为占位值时必须标记 `expectedStatus: PLACEHOLDER_NOT_GROUND_TRUTH`**,防止测试系统将占位值当成 Ground Truth。
+> expected 值由手排/权威工具对拍后回填,**禁止用 LLM 生成的值作为基准**。
 
 ## tarot(塔罗)
 

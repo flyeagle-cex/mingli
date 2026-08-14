@@ -5,12 +5,13 @@
 
 ---
 
-## 1. 四类测试(冻结)
+## 1. 五类测试(冻结)
 
 | 类别 | 工具 | 优先级 | 说明 |
 |---|---|---|---|
 | Calculator Unit Test | Vitest | P0 | 固定输入必须输出固定 Chart,最高优先级 |
 | Golden Cases | Vitest(数据驱动) | P0 | 每种方法 50~200 个标准案例,保存 input/expected chart/source |
+| Integration Test | Vitest(跨模块) | P0 | 验证 Time Engine / Method Adapter / Calculator / Schema / Tool 之间的跨模块集成:输入 → 标准化 → 排盘 → 证据检索的完整链路 |
 | Skill Evaluation | Vitest / 评估脚本 | P1 | 工具调用正确、规则引用正确、不改盘面事实、无幻觉 |
 | E2E | Playwright | P1 | 首页→东方→方法→输入→生成→对话 |
 

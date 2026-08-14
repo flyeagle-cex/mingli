@@ -3,7 +3,7 @@
  * 要求模型输出结构化 JSON,前端只负责渲染。
  */
 
-import type { MethodId } from './fortune-chart.js';
+import type { FortuneChartEvidence, MethodId } from './fortune-chart.js';
 
 export interface InterpretationSection {
   key: string;
@@ -57,5 +57,3 @@ export interface Reading<T = unknown> {
 
   warnings?: string[];
 }
-
-import type { FortuneChartEvidence } from './fortune-chart.js';
