@@ -1,0 +1,25 @@
+{
+  "name": "@fate-platform/knowledge-core",
+  "version": "0.1.0",
+  "description": "知识层:来源注册 / 规范条目加载 / 确定性检索 / Calculator→Knowledge 映射 / KnowledgeContext(纯 TS,无 React/Next/数据库)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fate-platform/schemas": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
