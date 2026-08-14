@@ -3,3 +3,4 @@ export * from './reading.js';
 export * from './message.js';
 export * from './method.js';
 export * from './knowledge.js';
+export * from './bazi.js';
