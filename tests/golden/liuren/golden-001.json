@@ -1,0 +1,19 @@
+{
+  "id": "liuren-golden-001",
+  "method": "liuren",
+  "input": {
+    "datetime": "2026-08-14T16:00:00",
+    "timezone": "Asia/Shanghai",
+    "question": "Golden Case 初稿:待算法实现后回填 expected"
+  },
+  "expected": {
+    "monthJiang": "",
+    "dayGanzhi": "",
+    "fourKe": [],
+    "sanChuan": [],
+    "branches": {},
+    "notes": "需手排对照或权威工具对拍后回填"
+  },
+  "source": "待定(手排对照表 / 《大六壬指南》示例)",
+  "note": "结构冻结;值在 Stage 2 Calculator 实现时,由手排核验后回填。禁止用 LLM 生成的值作为 expected。"
+}

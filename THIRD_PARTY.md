@@ -1,0 +1,47 @@
+# THIRD_PARTY — 第三方依赖与许可证登记
+
+> 原则:
+> - 可直接优先使用:MIT / Apache-2.0 / BSD / Public Domain
+> - 谨慎:GPL / AGPL
+> - 禁止直接进入产品:无许可证、版权状态不明确、现代电子书扫描件、未授权现代译文
+>
+> 本文件随每次引入新依赖更新,不确认许可证的依赖不得进入生产。
+
+## 已登记
+
+| 依赖 | 用途 | 许可证 | 版本 | 状态 | 备注 |
+|---|---|---|---|---|---|
+| lunar-javascript | 农历/节气/干支/八字基础 | MIT(待最终确认) | 待定 | 候选 | REPOSITORY_REGISTRY.csv bazi 候选 |
+| lunar-typescript | 同上(TS 版) | MIT(待确认) | 待定 | 候选 | 若 JS 版不可用再评估 |
+| astronomia | 星历/天文计算 | MIT | 待定 | 候选 | astrology 主候选,无授权风险 |
+| Swiss Ephemeris | 高精度星历 | AGPL-3.0 / 商业双轨 | 待定 | 谨慎 | 商用需购买 Astrodienst 商业授权或法务确认 |
+| flatlib | Python 占星 | MIT | 待定 | 谨慎 | 运行时依赖 AGPL 的 pyswisseph,授权传染 |
+| AstroDraw/AstroChart | SVG 星盘可视化 | MPL-2.0 | 待定 | 候选 | 仅绘制,不负责星历计算 |
+| iztro | 紫微斗数排盘 | MIT(待确认) | 待定 | Stage 8 | 非 MVP,先登记 |
+| react-iztro | 紫微十二宫可视化 | MIT(待确认) | 待定 | Stage 8 | 非 MVP,先登记 |
+| ekelen/tarot-api | 塔罗 API/数据结构参考 | unknown(无 LICENSE 迹象) | — | 仅参考 | 不可直接复制代码/数据 |
+| Tarotoo/tarot-card-meanings(HF) | 塔罗 78 张含义文本数据 | MIT ✅ | 2.0.0 | 数据候选 | 有 Zenodo DOI,可捆绑并标注来源 |
+| Brhiza/mingyu | 多命理体系 schema 参考 | 待确认 | 待定 | 参考 | 重点参考统一数据协议,不直接复制 |
+| qfdk/qimen | 奇门遁甲 | 待确认 | 待定 | Stage 8 | 非 MVP,先登记 |
+| vitest | 测试框架 | MIT | ^2.1 | 已选 | devDependency |
+| playwright | E2E 测试 | Apache-2.0 | 待定 | 已选 | devDependency |
+| typescript | 语言 | Apache-2.0 | ^5.6 | 已选 | |
+| tailwindcss | 样式 | MIT | 待定 | 已选 | Stage 1 安装 |
+| framer-motion | 动画 | MIT | 待定 | 已选 | Stage 1 安装 |
+| next | 前端框架 | MIT | 待定 | 已选 | Stage 1 安装 |
+| react | UI | MIT | 待定 | 已选 | Stage 1 安装 |
+| zod | 校验 | MIT | 待定 | 已选 | |
+| luxon | 时间/时区 | MIT | 待定 | 候选 | time-engine |
+
+## RWS 卡图版权提示
+
+- Wikimedia Commons `Category:Rider-Waite tarot deck` 中标注 PD 的 1909 原版图可用于商用,但必须逐张核对 PD 标签。
+- US Games 再版彩色版仍有版权主张,不可直接复用再版/重绘图像。
+
+## 知识库来源(见 source_registry.csv)
+
+- Public Domain 古籍(优先)
+- 明确开放授权资料
+- MIT / CC Skill
+- 自行整理知识
+- 仅供研究的版权不明确资料(不可进生产)

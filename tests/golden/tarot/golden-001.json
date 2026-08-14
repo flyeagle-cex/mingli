@@ -1,0 +1,22 @@
+{
+  "id": "tarot-golden-001",
+  "method": "tarot",
+  "input": {
+    "spread": "single-card",
+    "question": "可复现性测试",
+    "drawMode": "auto",
+    "seed": "fate-test-001"
+  },
+  "expected": {
+    "drawn": {
+      "card": "The Fool",
+      "arcana": "major",
+      "suit": null,
+      "rank": 0,
+      "upright": true,
+      "position": "present"
+    }
+  },
+  "source": "自建引擎确定性子抽样(seed 固定 → 输出固定)",
+  "note": "塔罗无天文事实,Golden Case 验证的是:同一 seed 必须产生同一抽取结果(可复现随机)。expected 值在引擎实现后回填,先锁定结构。"
+}
