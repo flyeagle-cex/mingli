@@ -19,6 +19,11 @@ Tarotoo/tarot-card-meanings,https://huggingface.co/datasets/Tarotoo/tarotoo-taro
 StarTarotOnline/tarot-rws-historical-meanings,https://huggingface.co/datasets/StarTarotOnline/tarot-rws-historical-meanings,tarot,CSV,—(HF 数据集),2025,有 LICENSE 待核实,yes(78张✅ 正逆位✅ 多来源历史含义),fair,no,63,no,"内容增强候选,条款待核实"
 MarketingPipeline/Tarot.js,https://github.com/MarketingPipeline/Tarot.js,tarot,JavaScript,"≈300(估)",2023,"unknown(多为 MIT 待核实)",partial(78张/副 JSON;逆位❌ 牌阵❌),good,unknown,61,no,"看牌组数据格式用"
 w8s/obsidian-tarot-decks,https://github.com/w8s/obsidian-tarot-decks,tarot,JSON/PNG,小(估),unknown,Public Domain,yes(仅卡图/牌组),fair,no,47,no,"卡图候选,需逐张核对许可标签"
+krates98/tarotcardapi,https://github.com/krates98/tarotcardapi,tarot,JS/API,小(估),2025 活跃,unknown,partial(78张列表+随机抽卡;逆位/牌阵未知),fair,unknown,53,no,"附带高质量卡图但版权未明示,不可入产品"
+openoccult/openoccult-data,https://github.com/openoccult/openoccult-data,tarot,JSON,小(估),unknown,unknown,partial(JSON 综合术数数据集含 tarot,i18n),fair,no,44,no,"许可证/完整度待核实"
+Dajeki/tarot-api,https://github.com/Dajeki/tarot-api,tarot,JS,小(估),多年前,unknown,partial(78张 JSON;逆位❌ 牌阵❌),poor,no,40,no,"GitHub Pages 简易 JSON API,参考价值低"
+howlCode/tarot_api,https://github.com/howlCode/tarot_api,tarot,Ruby(Rails),小(估),多年前,unknown,partial(78张✅ 含牌阵概念;逆位未知),poor,unknown,44,no,"唯一自带牌阵概念的开源 API,设计可参考,技术栈不适用"
+
 Brhiza/mingyu,https://github.com/Brhiza/mingyu,multi,多语言,待核实,待核实,待确认,partial(八字/紫微/六爻/梅花/奇门/大六壬/太乙/七政四余等),fair,unknown,60,yes,"重点参考统一数据协议,不直接复制"
 qfdk/qimen,https://github.com/qfdk/qimen,qimen,待核实,待核实,待核实,待确认,yes(地盘/天盘/八门/九星/八神/值符/值使),fair,unknown,55,no,"Stage 8 再评估,先登记"
 SylarLong/iztro,https://github.com/SylarLong/iztro,ziwei,TypeScript,待核实,活跃,MIT(待确认),yes(十二宫/星曜/四化/大限流年),good,yes,75,no,"Stage 8 紫微核心引擎候选,先登记"
