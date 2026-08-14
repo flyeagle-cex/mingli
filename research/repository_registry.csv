@@ -28,4 +28,13 @@ hhszzzz/taibu,https://github.com/hhszzzz/taibu,liuren,TypeScript(npm taibu-core)
 zolagz/daliuren_ok,https://github.com/zolagz/daliuren_ok,liuren,Python,unknown,unknown(老项目),unknown,partial(核心起课可算,不做公历→干支转换),poor,unknown,45,no,"纯算法片段参考"
 kinliuren,https://pypi.org/project/kinliuren/,liuren,Python,unknown,2024-2025 有更新,unknown,yes(Dailiuren 计算包),fair,unknown,57,no,"Python 备选,文档/校验弱"
 tobeornottoer/Zhouyi-Divination-System-Source-Code,https://github.com/tobeornottoer/Zhouyi-Divination-System-Source-Code,liuren,JavaScript,unknown,unknown,unknown(无许可证声明,疑似源码转卖),claims yes,fair,unknown,46,no,"来源不可信,排除"
+fasiha/iching,https://github.com/fasiha/iching,meihua,JavaScript,"≈700(估)",2023 前后(停更较久),MIT(确认),partial(六十四卦卦辞/爻辞+抛币/蓍草起卦+本卦/变卦;无体用/互卦/时间起卦),yes,good,65,no,"卦象数据结构与测试写法可借鉴"
+4238love/meihuayishu,https://github.com/4238love/meihuayishu,meihua,Python(PyPI meihuayishu),少量,2025 活跃,unknown(需核实),yes(专注梅花:时间/数字起卦;体用/互卦/变卦覆盖待核实),unknown,fair,61,yes,"唯一梅花专用可 pip 安装库;轻量易 vendor,大概率需补全体用互卦"
+qiy/iching_shifa,https://github.com/qiy/iching_shifa,meihua,Python,少量,unknown,unknown(PyPI 常见 MIT 需核实),partial(大衍筮法/日期占卦/六十四卦/爻辞/变卦;非梅花,无体用互卦),unknown,fair,54,no,"六十四卦数据与变爻处理有参考价值"
+Nirvana113/meihua-yishu,https://github.com/Nirvana113/meihua-yishu,meihua,TypeScript/React,少量,unknown,unknown,partial(仅数字起卦显示卦象,无体用互卦),unknown,fair,42,no,"本质 UI demo,非引擎"
+muyen/meihua-yishu,https://github.com/muyen/meihua-yishu,meihua,Markdown/LLM Skill,少量,2025,unknown,no(纯 prompt 由 LLM 起卦,非确定性),unknown,fair,32,no,"明确排除:让模型算卦路线"
+Brhiza/mingyu,https://github.com/Brhiza/mingyu,meihua,TypeScript,"unknown(估数百+)",2025 活跃,unknown(需核实),yes(梅花模块:时间/数字起卦、本卦/变卦;体用/互卦覆盖度待核实),unknown,good,78,yes,"同 liuren 行;梅花第一候选蓝本,算法核心打包 mingyu-core 发 npm"
+hhszzzz/taibu,https://github.com/hhszzzz/taibu,meihua,TypeScript,unknown,2025 活跃,unknown(需核实),yes(八字/紫微/六爻/梅花/奇门/六壬/占星/塔罗等,taibu-core npm 包),unknown,good,72,yes,"与 mingyu 功能高度相似,二选一并核实是否互为派生"
+
+
 
