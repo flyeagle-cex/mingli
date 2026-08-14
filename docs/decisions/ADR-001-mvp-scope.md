@@ -1,7 +1,9 @@
 # ADR-001:MVP 范围冻结
 
-- 状态:已接受(2026-08-14)
-- 关联:PROJECT_SPEC.md §2
+- 状态:已接受(2026-08-14);方法清单口径已部分更新,见 [ADR-007](./ADR-007-bazi-first-vertical-slice.md)
+- 关联:PROJECT_SPEC.md §2、ADR-007
+
+> ⚠️ **口径更新(2026-08-14)**:V1 产品开放方法清单以 `apps/web/src/config/methods.ts` 为唯一真源(6 Active + 7 Coming Soon,由 ADR-007 确认)。本 ADR 冻结名单中与 methods.ts 冲突处(bazi 保留;liuren/meihua 为 Coming Soon;ziwei/liuyao/qimen 为 V1 Active)以后者为准。
 
 ## 背景
 

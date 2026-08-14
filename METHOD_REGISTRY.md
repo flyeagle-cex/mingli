@@ -1,8 +1,8 @@
 # METHOD_REGISTRY — 方法注册表(Stage 0 冻结版)
 
 > 版本:v0.1.0 · 2026-08-14
-> 状态:MVP 5 个方法冻结,其余 Coming Soon
-> 关联:PROJECT_SPEC.md §2、METHOD_ADAPTER_SPEC.md §4
+> 状态:产品开放状态以 `apps/web/src/config/methods.ts` 为准(ADR-007,2026-08-14);下表 MVP/Stage 8 标记为 Stage 0 历史口径,冲突处以后者为准
+> 关联:PROJECT_SPEC.md §2、METHOD_ADAPTER_SPEC.md §4、ADR-007
 
 ---
 
@@ -44,7 +44,7 @@
 - **核心排盘要素**:月将、贵人、天地盘、四课、三传(贼克/比用/涉害/遥克/昴星/别责/八专/返吟/伏吟)、六亲、旬空、年命。
 - **候选引擎**:生态不成熟,倾向参考 Brhiza/mingyu 的 schema 自行实现(见 REPOSITORY_REGISTRY.csv)。
 - **Skill**:`skills/eastern/liuren/`。
-- **Golden Cases**:`tests/golden/liuren/`(初稿 20 例,Stage 2 扩到 100)。
+- **Golden Cases**:`tests/golden/liuren/`(初稿 20 例,后续阶段扩到 100;优先级后置,首个真实 Calculator 为 bazi,见 ADR-007)。
 
 ### 2.3 meihua · 梅花易数
 

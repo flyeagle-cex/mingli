@@ -1,7 +1,10 @@
 # ADR-005:第一个垂直切片方法选择
 
-- 状态:已接受(2026-08-14)
+- 状态:**已被 ADR-007 取代(2026-08-14)**
 - 关联:PROJECT_SPEC.md §9、METHOD_REGISTRY.md
+- 取代者:[ADR-007-bazi-first-vertical-slice.md](./ADR-007-bazi-first-vertical-slice.md)
+
+> ⚠️ **历史决策。** 本 ADR 的 Stage 编号体系与 liuren-first 排序已被 ADR-007 正式 supersede,仅作历史记录保留,不再作为执行依据。
 
 ## 背景
 
