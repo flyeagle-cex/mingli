@@ -22,9 +22,11 @@
 |---|---|---|
 | golden-001 | (模板,输入待回填) | 结构模板(UNVERIFIED / PLACEHOLDER);runner SKIP |
 | regression.json | 74 例(普通20/节气边界24/年界5/子时10/闰年特殊5/时区10) | **REGRESSION(自一致性,非 Ground Truth)** — 确定性/回归/契约校验,不计入 VERIFIED |
+| verified.json | **56 例 VERIFIED**(NORMAL 15 / LICHUN 7 / JIEQI 12 / MIDNIGHT 8 / YEAR 5 / LEAP 4 / SHICHEN 5) | **独立交叉验证**:solarlunar@3.1.0(独立历法库)+ 儒略日日柱公式 + 五鼠遁时柱规则;每例记录 source(name/type/reference/checkedAt/notes) |
 
-> Stage 3-A 状态:**Verified = 0**(外部独立对拍待完成)。runner:`node scripts/verify-bazi-golden.mjs`。
-> 合法 Ground Truth 来源:权威万年历对拍 / 已确认历法工具 / 人工核验公开资料 / 多独立算法一致。禁止 LLM 生成值作为 expected(TEST_STRATEGY §6)。
+> Stage 3-B 状态:**Four Pillars = VERIFIED(56 例独立对拍,0 失败)**;Dayun = IMPLEMENTED(结构验证,独立数值对拍待补)。
+> runner:`node scripts/verify-bazi-golden.mjs`(VERIFIED 实时独立复核;UNVERIFIED SKIP)。
+> 合法 Ground Truth 来源:权威万年历 / 已确认历法工具 / **两个或以上独立 Calculator 一致结果** / 人工核验公开资料。禁止 LLM 生成值作为 expected(TEST_STRATEGY §6)。
 
 ## meihua(梅花)
 

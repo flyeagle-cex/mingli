@@ -104,7 +104,7 @@ await check('真实输出无 MOCK 标记', () => {
 await check('warnings 为字符串数组且含 Golden 未验证提示', () => {
   assert.ok(Array.isArray(out.warnings));
   assert.ok(out.warnings.every((w) => typeof w === 'string'));
-  assert.ok(out.warnings.some((w) => w.includes('Verified Golden Cases = 0')));
+  assert.ok(out.warnings.some((w) => w.includes('独立 Golden 对拍验证')));
 });
 await check('provenance 含算法与规则条目', () => {
   assert.ok(out.provenance.some((p) => p.kind === 'algorithm' && p.id === 'lunar-javascript'));
@@ -134,6 +134,21 @@ await check('晚子时(23:30)日柱不换日 + 时干按次日(契约记录)', (
   assert.equal(base.chart.fourPillars.hour.stem + base.chart.fourPillars.hour.branch, '甲子');
   assert.ok(base.warnings.some((w) => w.includes('晚子时')));
   void day;
+});
+
+console.log('\n验证十神映射全表(100 组合 vs lunar-javascript SHI_SHEN)...');
+const { LunarUtil } = require('lunar-javascript');
+const GANS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+await check('十神映射 100 组合与库标准表一致', () => {
+  let mismatches = 0;
+  for (const day of GANS) {
+    for (const other of GANS) {
+      const ours = mc.tenGodOf(day, other);
+      const lib = LunarUtil.SHI_SHEN[day + other];
+      if (ours !== lib) { mismatches += 1; if (mismatches <= 5) console.log('  mismatch:', day, other, ours, 'vs', lib); }
+    }
+  }
+  assert.equal(mismatches, 0);
 });
 
 console.log(`\n全部通过:${passed} 项 ✓`);

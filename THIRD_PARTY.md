@@ -13,6 +13,7 @@
 |---|---|---|---|---|---|
 | lunar-javascript | 八字 Calculator 历法/干支/节气(Stage 3-A 已安装) | MIT ✅ | 1.7.7(精确锁定) | **已安装**(runtime,method-core) | 见 §lunar-javascript Admission;仓库 6tail/lunar-javascript;2025-11 仍在维护 |
 | lunar-typescript | 同上(TS 版) | MIT(待确认) | 待定 | 候选 | 若 JS 版不可用再评估 |
+| solarlunar | **独立历法验证库**(Stage 3-B Golden 独立对拍用) | ISC ✅ | 3.1.0(精确锁定) | **已安装(dev-only,根 devDependency)** | 作者 yize,独立代码库;仅验证脚本使用,不进生产依赖/浏览器 bundle |
 | astronomia | 星历/天文计算 | MIT | 待定 | 候选 | astrology 主候选,无授权风险 |
 | Swiss Ephemeris | 高精度星历 | AGPL-3.0 / 商业双轨 | 待定 | 谨慎 | 商用需购买 Astrodienst 商业授权或法务确认 |
 | flatlib | Python 占星 | MIT | 待定 | 谨慎 | 运行时依赖 AGPL 的 pyswisseph,授权传染 |

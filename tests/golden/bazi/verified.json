@@ -1,0 +1,2079 @@
+{
+  "schema": "bazi-verified-v1",
+  "kind": "VERIFIED_GOLDEN",
+  "note": "expected 由独立来源交叉验证(≥2 独立实现/独立规则一致),非本项目 Calculator 自生成。",
+  "cases": [
+    {
+      "id": "bazi-ver-001-01",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "1901-06-05",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "辛",
+          "branch": "丑"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "巳"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "寅"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-02",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "1911-10-10",
+        "birthTime": "08:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "辛",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "戌"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "丑"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "辰"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-03",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "1923-03-15",
+        "birthTime": "18:30",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "乙",
+          "branch": "卯"
+        },
+        "dayPillar": {
+          "stem": "丁",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "己",
+          "branch": "酉"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-04",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "1935-09-09",
+        "birthTime": "06:15",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "乙",
+          "branch": "酉"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "卯"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-05",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "1945-08-15",
+        "birthTime": "20:45",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "酉"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "dayPillar": {
+          "stem": "丙",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "戌"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-06",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "1955-01-20",
+        "birthTime": "14:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "午"
+        },
+        "monthPillar": {
+          "stem": "丁",
+          "branch": "丑"
+        },
+        "dayPillar": {
+          "stem": "辛",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "未"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-07",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "1965-07-01",
+        "birthTime": "10:30",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "巳"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "丙",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "巳"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-08",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "1978-12-18",
+        "birthTime": "22:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "戊",
+          "branch": "午"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "寅"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-09",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "1986-05-29",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "巳"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "酉"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-10",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "1992-09-10",
+        "birthTime": "16:20",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "壬",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "己",
+          "branch": "酉"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "丑"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "申"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-11",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "2001-07-13",
+        "birthTime": "09:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "辛",
+          "branch": "巳"
+        },
+        "monthPillar": {
+          "stem": "乙",
+          "branch": "未"
+        },
+        "dayPillar": {
+          "stem": "丁",
+          "branch": "丑"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "巳"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-12",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "2008-08-08",
+        "birthTime": "20:08",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "戊",
+          "branch": "子"
+        },
+        "monthPillar": {
+          "stem": "庚",
+          "branch": "申"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "戌"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-13",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "2015-12-25",
+        "birthTime": "15:45",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "未"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "申"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-14",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "2020-05-20",
+        "birthTime": "13:14",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "子"
+        },
+        "monthPillar": {
+          "stem": "辛",
+          "branch": "巳"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "己",
+          "branch": "未"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-001-15",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "NORMAL",
+      "input": {
+        "birthDate": "2026-03-08",
+        "birthTime": "07:30",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "丙",
+          "branch": "午"
+        },
+        "monthPillar": {
+          "stem": "辛",
+          "branch": "卯"
+        },
+        "dayPillar": {
+          "stem": "辛",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "辰"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-002-01",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LICHUN_BOUNDARY",
+      "input": {
+        "birthDate": "2023-02-03",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "壬",
+          "branch": "寅"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "丑"
+        },
+        "dayPillar": {
+          "stem": "壬",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-002-02",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LICHUN_BOUNDARY",
+      "input": {
+        "birthDate": "2023-02-05",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-002-03",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LICHUN_BOUNDARY",
+      "input": {
+        "birthDate": "2024-02-03",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "乙",
+          "branch": "丑"
+        },
+        "dayPillar": {
+          "stem": "丁",
+          "branch": "酉"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-002-04",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LICHUN_BOUNDARY",
+      "input": {
+        "birthDate": "2024-02-04",
+        "birthTime": "20:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "戌"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "戌"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-002-05",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LICHUN_BOUNDARY",
+      "input": {
+        "birthDate": "2024-02-05",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-002-06",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LICHUN_BOUNDARY",
+      "input": {
+        "birthDate": "2022-02-03",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "辛",
+          "branch": "丑"
+        },
+        "monthPillar": {
+          "stem": "辛",
+          "branch": "丑"
+        },
+        "dayPillar": {
+          "stem": "丁",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-002-07",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LICHUN_BOUNDARY",
+      "input": {
+        "birthDate": "2022-02-05",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "壬",
+          "branch": "寅"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "丑"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-01",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-03-04",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "丁",
+          "branch": "卯"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-02",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-03-06",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丁",
+          "branch": "卯"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-03",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-04-03",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丁",
+          "branch": "卯"
+        },
+        "dayPillar": {
+          "stem": "丁",
+          "branch": "酉"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-04",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-04-05",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "辰"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-05",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-05-04",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "辰"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-06",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-05-06",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-07",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-09-06",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "申"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "酉"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-08",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-09-08",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "酉"
+        },
+        "dayPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-09",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-10-07",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "酉"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-10",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-10-09",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "戌"
+        },
+        "dayPillar": {
+          "stem": "丙",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-11",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-11-06",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "戌"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "戌"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-003-12",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "JIEQI_BOUNDARY",
+      "input": {
+        "birthDate": "2024-11-08",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "dayPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-004-01",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "MIDNIGHT",
+      "input": {
+        "birthDate": "2000-01-01",
+        "birthTime": "23:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-004-02",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "MIDNIGHT",
+      "input": {
+        "birthDate": "2000-01-01",
+        "birthTime": "23:59",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-004-03",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "MIDNIGHT",
+      "input": {
+        "birthDate": "2000-01-02",
+        "birthTime": "00:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-004-04",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "MIDNIGHT",
+      "input": {
+        "birthDate": "2000-01-02",
+        "birthTime": "00:01",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-004-05",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "MIDNIGHT",
+      "input": {
+        "birthDate": "2024-05-05",
+        "birthTime": "23:30",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "子"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-004-06",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "MIDNIGHT",
+      "input": {
+        "birthDate": "2024-05-06",
+        "birthTime": "00:30",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "子"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-004-07",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "MIDNIGHT",
+      "input": {
+        "birthDate": "1990-06-15",
+        "birthTime": "23:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "辛",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "子"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-004-08",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "MIDNIGHT",
+      "input": {
+        "birthDate": "1990-06-16",
+        "birthTime": "00:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "壬",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "子"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-005-01",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "YEAR_BOUNDARY",
+      "input": {
+        "birthDate": "2000-12-31",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-005-02",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "YEAR_BOUNDARY",
+      "input": {
+        "birthDate": "2001-01-01",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-005-03",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "YEAR_BOUNDARY",
+      "input": {
+        "birthDate": "2023-12-31",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-005-04",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "YEAR_BOUNDARY",
+      "input": {
+        "birthDate": "2024-01-01",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-005-05",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "YEAR_BOUNDARY",
+      "input": {
+        "birthDate": "2099-12-31",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "未"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "壬",
+          "branch": "寅"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-006-01",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LEAP_SPECIAL",
+      "input": {
+        "birthDate": "2024-02-29",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-006-02",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LEAP_SPECIAL",
+      "input": {
+        "birthDate": "2000-02-29",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "丁",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-006-03",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LEAP_SPECIAL",
+      "input": {
+        "birthDate": "2100-02-28",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "辛",
+          "branch": "丑"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-006-04",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "LEAP_SPECIAL",
+      "input": {
+        "birthDate": "1904-02-29",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-007-01",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "SHICHEN_BOUNDARY",
+      "input": {
+        "birthDate": "1995-07-07",
+        "birthTime": "01:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "丑"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-007-02",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "SHICHEN_BOUNDARY",
+      "input": {
+        "birthDate": "1995-07-07",
+        "birthTime": "02:59",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "丑"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-007-03",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "SHICHEN_BOUNDARY",
+      "input": {
+        "birthDate": "1995-07-07",
+        "birthTime": "03:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-007-04",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "SHICHEN_BOUNDARY",
+      "input": {
+        "birthDate": "1995-07-07",
+        "birthTime": "12:59",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    },
+    {
+      "id": "bazi-ver-007-05",
+      "method": "bazi",
+      "status": "VERIFIED",
+      "category": "SHICHEN_BOUNDARY",
+      "input": {
+        "birthDate": "1995-07-07",
+        "birthTime": "22:59",
+        "timezone": "Asia/Shanghai"
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        }
+      },
+      "source": {
+        "name": "solarlunar@3.1.0 (独立历法库,年/月按节气日期,日柱) + 儒略日日柱公式 + 五鼠遁时柱规则(ADR-010 口径)",
+        "type": "independent-calculator + independent-rule",
+        "reference": "npm solarlunar@3.1.0(ISC); 公开万年历日干支锚点(1900-01-01=甲戌,2000-01-01=戊午); 五鼠遁/儒略日算法",
+        "checkedAt": "2026-08-14",
+        "notes": "年/月与 solarlunar 按节气日期对比(节当日交节前不纳入年/月双源,属 convention difference:按日切 vs 按时刻切);日柱三源一致(本库+solarlunar+JDN 公式);时柱按五鼠遁公式(晚子时按次日日干)。"
+      },
+      "note": "VERIFIED:由独立来源交叉验证(≥2 独立实现一致),非本项目 Calculator 自生成。"
+    }
+  ]
+}
