@@ -39,6 +39,9 @@ export function mapChartToKnowledgeRefs(chart: BaziChartData): MapResult {
   add('bazi.basics.jieqi-month', 'rule', 'month pillar determined by jieqi');
   add('bazi.calendar.day-boundary', 'rule', 'day boundary convention (ADR-010)');
   add('bazi.basics.shichen', 'context', 'chart has hour pillar');
+  add('bazi.basics.wuxing', 'definition', 'chart has five elements');
+  add('bazi.basics.yin-yang', 'definition', 'chart has stems with yin/yang');
+  add('bazi.basics.ganzhi', 'context', 'chart is built on ganzhi');
 
   // 五行:distinct 出现即引用(精确,不整组全塞,§64)
   const dist = chart.fiveElements?.distribution;

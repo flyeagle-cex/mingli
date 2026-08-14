@@ -1,0 +1,10 @@
+/**
+ * @fate-platform/interpretation-core — 解释层(Stage 5-A;纯 TS)
+ */
+export * from './types.js';
+export * from './checks.js';
+export * from './validate.js';
+export * from './planner.js';
+export * from './prompt.js';
+export * from './provider.js';
+export * from './pipeline.js';
