@@ -157,7 +157,7 @@ Reduced-motion 块同步将 `--motion-ambient` 归零;globals.css 另有全局 `
 
 ## 11. Recommended Next Stage
 
-**READY_FOR_STAGE3**
+**READY_FOR_SCHEMA_REVIEW_GATE**
 
 依据:水墨视觉全站统一,重点页面(首页/双大厅/八字)精修完成;Tokens 纯扩展零破坏;动效轻量且无障碍合规;lint/typecheck/build/skeleton/CSS-产物/服务端-产物全部 PASS;Scope Check 合规。
 
@@ -165,10 +165,10 @@ Stage 3 建议范围(ADR-007):`bazi` 真实 Calculator(基于 lunar-javascript)+
 
 ---
 
-# STAGE 2 VERDICT:**PASS_WITH_WARNINGS** / **READY_FOR_STAGE3**
+# STAGE 2 VERDICT:**PASS_WITH_WARNINGS** / **READY_FOR_SCHEMA_REVIEW_GATE**
 
 > 依据:水墨视觉强化按授权方向完成(年轻/淡雅/克制/系统字体/Tokens 扩展/CSS-SVG 轻量动效);全站统一且重点精修首页/双大厅/八字;静态技术验收全 PASS;无图片/字体/动画库依赖;Scope 无越界。
 >
 > Warnings(不阻塞):① 浏览器视觉验收后补(沙箱限制);② compile 模式构建;③ Vitest/CI 测试;④ CR-001。
 
-**完成。停止。不得自动开始 Stage 3。**
+**完成。停止。下一阶段 = Schema Review Gate(Stage 3 前架构与 Schema 准入审查)。不得自动开始 Stage 3。**

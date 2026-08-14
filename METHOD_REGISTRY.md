@@ -1,8 +1,10 @@
 # METHOD_REGISTRY — 方法注册表(Stage 0 冻结版)
 
-> 版本:v0.1.0 · 2026-08-14
+> 版本:v0.1.0 · 2026-08-14(Schema Review Gate 修订)
 > 状态:产品开放状态以 `apps/web/src/config/methods.ts` 为准(ADR-007,2026-08-14);下表 MVP/Stage 8 标记为 Stage 0 历史口径,冲突处以后者为准
-> 关联:PROJECT_SPEC.md §2、METHOD_ADAPTER_SPEC.md §4、ADR-007
+> 关联:PROJECT_SPEC.md §2、METHOD_ADAPTER_SPEC.md §4、ADR-007、ADR-009
+>
+> ⚠️ **Schema Review Gate(2026-08-14)**:核心 Schema `MethodId` 已扩展至 8 个成员,覆盖全部 V1 Active(bazi/ziwei/liuyao/qimen/astrology/tarot)并保留 liuren/meihua(CR-001 APPROVED,见 ADR-009)。下表中 `ziwei`/`qimen`/`liuyao` 现均为 Schema 可表达方法;V1 引擎接入顺序仍以 ADR-007 为准(bazi 首个 Calculator)。
 
 ---
 

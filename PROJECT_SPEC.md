@@ -39,6 +39,7 @@
 - 冻结后若要增删方法,必须通过 ADR 流程修改本文件(见 `docs/decisions/ADR-001-mvp-scope.md`)。
 - 每个方法的完整定义见 `METHOD_REGISTRY.md`。
 - ⚠️ **2026-08-14(ADR-007)**:V1 产品方法清单口径已更新,以 `apps/web/src/config/methods.ts` 为唯一真源(6 Active + 7 Coming Soon)。本节上表为 Stage 0 历史冻结名单,冲突处以 ADR-007 与 methods.ts 为准(如 liuren/meihua 为 Coming Soon,ziwei/liuyao/qimen 为 V1 Active)。
+- ⚠️ **2026-08-14(Schema Review Gate / CR-001 APPROVED)**:核心 Schema `MethodId` 已扩展至 8 个成员(覆盖全部 V1 Active + liuren/meihua),三层概念(Schema Method / Product Method / Calculator Capability)见 ADR-009。
 
 ---
 

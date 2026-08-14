@@ -19,11 +19,16 @@
 // packages/method-core/src/adapter.ts
 
 export type MethodId =
+  // V1 产品 Active(ADR-007 / CR-001 APPROVED,Schema Review Gate 2026-08-14)
   | 'bazi'
-  | 'liuren'
-  | 'meihua'
+  | 'ziwei'
+  | 'liuyao'
+  | 'qimen'
   | 'astrology'
-  | 'tarot';
+  | 'tarot'
+  // Schema 支持的历史方法(产品 coming-soon;保留,不删除)
+  | 'liuren'
+  | 'meihua';
 
 export interface ValidationResult {
   ok: boolean;
