@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 4 — Bazi Knowledge / Skill / Evidence Layer(已完成,待 checkpoint)**
+**Stage 5-A — Bazi Evidence-grounded AI Interpretation(已完成,待 checkpoint)**
 
 ## Stage 2 进度
 
@@ -35,6 +35,17 @@
 - [x] Golden Cases 审查:bazi 0 例已核验(GAP 记录,模板 golden-001 UNVERIFIED/PLACEHOLDER;不伪造 Ground Truth)
 - [x] 验证:lint 0/0 / typecheck / build / verify-skeleton 7/7 / verify-schema-gate 6/6 / diff-check 全部 PASS
 - [x] SCHEMA_REVIEW_GATE_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE3)
+
+## Stage 5-A 进度
+
+- [x] Provider 接入:DeepSeek Chat Completions(fetch,无新增 SDK);密钥 server-only(env 或 ~/.dsh/.credentials.yaml);model=deepseek-v4-flash
+- [x] packages/interpretation-core(纯 TS):BaziInterpretation Schema + runtime 校验 + 代码优先 planner + prompt 组装(System/Skill/ChartFacts/Evidence/Knowledge/UserIntent/Schema)+ DeepSeek/Stub provider + consistency/citation/chartRef/safety checker
+- [x] 硬性规则落地:Chart Facts 只读不可变;knowledgeRefs ⊆ context;chartRefs 解析真实字段;relations/格局/喜用神/神煞/流年/真太阳时 禁止主张(代码强制);安全否定上下文防误报;Prompt Injection 防护
+- [x] Skill 真正参与 pipeline:.dsh/skills/core-reading 实际加载为 instruction layer
+- [x] API:POST /api/readings/bazi/interpret(mode/input/question;服务器重建可信 chart+context;失败不伪造 fallback)
+- [x] UX:命盘先显示 → AI 解读异步 loading → simple/detailed/learning 三模式 + 每节「为什么这么说」(盘面事实/知识/来源);Chat 仍 Mock 且标注
+- [x] 验证:verify-bazi-interpretation 17/17;eval-bazi-interpretation(真实 DeepSeek 22 例)20/22 通过(被拒 2 例=守卫拒绝伪造引用;已接受输出 Citation Precision 1.000 / Fact Fidelity 100% / Unsupported 0 / Safety 0);Stage 3/4 回归全绿
+- [x] STAGE5_A_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE5_B;Interpretation=EVALUATED)
 
 ## Stage 4 进度
 
@@ -122,6 +133,7 @@
 - **真太阳时未实现**:true 被明确拒绝(契约合规);后置阶段再评估。
 - **convention difference(非 bug)**:solarlunar(独立验证库)按节气日切年/月 vs 本项目按交节时刻切;Golden 对拍已排除冲突格。
 - **知识层(Stage 4)**:63 条规范条目(52 VERIFIED/11 REVIEWED),来源 Registry 7 个(5 APPROVED/2 RESEARCH_ONLY);知识原文核验与 REVIEWED→VERIFIED 升级待后续;relations 类知识 Calculator 尚未计算(仅知识存在)。
+- **解释层(Stage 5-A)**:Interpretation = EVALUATED(非 VERIFIED)。真实 DeepSeek 接入(server-only 密钥);22 例评估 20 通过;被拒 2 例为模型发明知识 ID → 守卫拒绝(0 伪造引用到达用户);已接受输出 Citation Precision 1.000 / Fact Fidelity 100% / Unsupported 0 / Safety 0。Provider 偶发不稳(约 9% 拒绝),延迟 ≈14s。
 - npm audit 8 项漏洞(3 moderate/4 high/1 critical)为既有 dev 工具链(vitest/vite/esbuild/postcss/sharp/next-dev),lunar-javascript 未新增;沙箱内 dev server 无法启动(spawn EPERM),API 联调需正常环境。
 - 塔罗 Tarotoo 数据集字段结构需下载核实。
 - **Stage 2 浏览器视觉验收后补**(沙箱无浏览器;远山/星野/动效观感需正常环境 375/768/1440 实测)。
@@ -135,15 +147,17 @@
 5. ~~Schema Review Gate~~(✅ `schema-gate-pass`)
 6. ~~Stage 3-A Bazi 真实 Calculator~~(✅ `stage3a-pass`)
 7. ~~Stage 3-B 验证 + 口径冻结 + 大运~~(✅ `stage3b-pass`)
-8. ~~Stage 4 知识层~~(✅ 已完成,待 checkpoint tag `stage4-pass`)
-9. 提交 Stage 4 并打 checkpoint tag,等待评审。
-10. **Stage 5**(待指令):LLM Provider / Prompt Architecture / 基于 KnowledgeContext 的结构化 Interpretation / 引用校验 / 追问 Chat。
-11. Dayun 独立数值对拍(起运/大运干支外部基准)→ Dayun 可升 PARTIALLY_VERIFIED/VERIFIED。
-12. 知识条目多源复核与原文核验(REVIEWED 11 条 → VERIFIED;公版古籍引文核验)。
-13. (保留 warning)正常环境补验:API 路由 curl/浏览器联调、`build:full`、视觉验收(含 reduced-motion)。
-14. (保留 warning)Vitest 环境恢复或 CI 后补单元测试。
-15. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(含 bazi-skill/bazi-ziwei-skill license 复核)。
-16. 大六壬算法流派口径冻结(ADR-008)。
+8. ~~Stage 4 知识层~~(✅ `stage4-pass`)
+9. ~~Stage 5-A 真实 AI 解读~~(✅ 已完成,待 checkpoint tag `stage5a-pass`)
+10. 提交 Stage 5-A 并打 checkpoint tag,等待评审。
+11. **Stage 5-B**(待指令):Follow-up Chat / Session Context / Chart Context 持久化 / 对话 grounding / Benchmark(Skill/Knowledge ablation)/ 延迟与成本对比。
+12. 降低模型发明 knowledgeRef 概率(检索增强/prompt 自校正/更多 repair 策略),提升 Provider Success。
+13. Dayun 独立数值对拍 → Dayun 可升 PARTIALLY_VERIFIED/VERIFIED。
+14. 知识条目多源复核与原文核验(REVIEWED 11 条)。
+15. (保留 warning)正常环境补验:API 路由 curl/浏览器联调(三模式/为什么这么说)、`build:full`、视觉验收。
+16. (保留 warning)Vitest 环境恢复或 CI 后补单元测试。
+17. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(含 bazi-skill/bazi-ziwei-skill license 复核)。
+18. 大六壬算法流派口径冻结(ADR-008)。
 
 ## Architecture Decisions
 
@@ -156,3 +170,4 @@
 - 2026-08-14 **Stage 3-A**:首个真实 Calculator = bazi 接入(lunar-javascript@1.7.7,MIT,零依赖,精确锁定)。历法口径实证:年=立春/月=节气(节)/日=子正换日/晚子时(23:00–23:59 日柱不换日、时干按次日日干,sect=2)/时=五鼠遁。method-core/src/bazi + POST /api/calculators/bazi + BaziChart UX 接入;解读/对话保持 Mock 并明确标注;Real 失败不回退 Mock。状态 **IMPLEMENTED**(Verified Golden = 0)。
 - 2026-08-14 **Stage 3-B**:四柱 **VERIFIED**(56 例独立 Golden:solarlunar@3.1.0 独立历法库(dev-only)+ 儒略日日柱公式 + 五鼠遁时柱规则实时复核,0 FAIL)。**ADR-010 冻结日界/晚子时流派**(00:00 换日/23:00–00:59 子时/晚子时日柱当天·时干按次日日干/V1 单一口径)。**大运实现**(lunar-javascript Yun:阳男阴女顺/阴男阳女逆;起运按节气距离 3天=1年;每步十年虚岁;schema 最小扩展 BaziDayun,0.3.0)→ Dayun = IMPLEMENTED(独立数值对拍待补)。
 - 2026-08-14 **Stage 4**:知识层建立 — Source Registry(7 来源,RESEARCH_ONLY 不复制)+ 63 条规范条目(52 VERIFIED/11 REVIEWED)+ packages/knowledge-core(纯 TS 确定性检索/mapping/KnowledgeContext)+ POST /api/knowledge/bazi/context + 专业命盘「依据」分区 + skills/bazi/core-reading 流程定义(无 LLM)。链路:真实命盘 → mapping → retrieval → KnowledgeContext 稳定,READY_FOR_STAGE5。
+- 2026-08-14 **Stage 5-A**:真实 AI 解读 — DeepSeek 接入(server-only 密钥,fetch 无 SDK);interpretation-core(planner/prompt/校验/consistency·citation·safety checker/repair);POST /api/readings/bazi/interpret;UX 三模式 + 「为什么这么说」;22 例真实评估 20/22(守卫拒绝 2 例伪造引用);Interpretation = EVALUATED,READY_FOR_STAGE5_B。
