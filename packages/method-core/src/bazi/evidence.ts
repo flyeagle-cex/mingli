@@ -14,7 +14,40 @@ export function buildBaziEvidence(chart: ChartResult): EvidenceBundle {
   const lib = calendar.library ?? BAZI_LIBRARY_NAME;
   const libVer = calendar.libraryVersion ?? BAZI_LIBRARY_VERSION;
 
-  const entries: EvidenceEntry[] = [
+  const entries: EvidenceEntry[] = [];
+
+  // 大运确定性依据(仅当盘面含大运时)
+  const chartData = chart.chart as { dayun?: { direction: string } } | undefined;
+  if (chartData?.dayun) {
+    entries.push(
+      {
+        knowledgeId: 'bazi-ev-005',
+        rule: '大运方向:阳年男/阴年女顺排,阴年男/阳年女逆排(lunar-javascript Yun.isForward;ADR-010)',
+        source: 'lunar-javascript@1.7.7 (MIT) / ADR-010',
+        sourceType: 'calculator-convention',
+        confidence: 'high',
+        relevance: 1,
+      },
+      {
+        knowledgeId: 'bazi-ev-006',
+        rule: '起运:出生时刻到下一节(顺)/上一节(逆)的距离折算,3天=1年,1天=4月,1时辰=10天',
+        source: 'lunar-javascript@1.7.7 起运算法(源码实证)',
+        sourceType: 'calculator-convention',
+        confidence: 'high',
+        relevance: 1,
+      },
+      {
+        knowledgeId: 'bazi-ev-007',
+        rule: '大运干支序列:从月柱顺/逆推演,每步十年(年龄为虚岁)',
+        source: 'lunar-javascript@1.7.7 / ADR-010',
+        sourceType: 'calculator-convention',
+        confidence: 'high',
+        relevance: 1,
+      },
+    );
+  }
+
+  entries.push(
     {
       knowledgeId: 'bazi-ev-001',
       rule: `四柱干支由 ${lib}@${libVer} 的 EightChar 计算(确定性)`,
@@ -47,6 +80,6 @@ export function buildBaziEvidence(chart: ChartResult): EvidenceBundle {
       confidence: 'high',
       relevance: 1,
     },
-  ];
+  );
   return { method: 'bazi', entries };
 }

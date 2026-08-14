@@ -29,14 +29,14 @@ export interface PillarStrings {
   timeBranch: string;
 }
 
-function asStem(v: string): HeavenlyStem {
+export function asStem(v: string): HeavenlyStem {
   if (!(HEAVENLY_STEMS as readonly string[]).includes(v)) {
     throw new Error(`bazi mapper: 非法天干 "${v}"`);
   }
   return v as HeavenlyStem;
 }
 
-function asBranch(v: string): EarthlyBranch {
+export function asBranch(v: string): EarthlyBranch {
   if (!(EARTHLY_BRANCHES as readonly string[]).includes(v)) {
     throw new Error(`bazi mapper: 非法地支 "${v}"`);
   }

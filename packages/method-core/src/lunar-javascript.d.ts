@@ -20,6 +20,28 @@ declare module 'lunar-javascript' {
     getMonthShiShenGan(): string;
     getDayShiShenGan(): string;
     getTimeShiShenGan(): string;
+    /** gender: 1=男 2=女(大运) */
+    getYun(gender: 1 | 2): Yun;
+  }
+
+  export interface DaYun {
+    getStartYear(): number;
+    getEndYear(): number;
+    getStartAge(): number;
+    getEndAge(): number;
+    getGanZhi(): string;
+    getIndex(): number;
+  }
+
+  export interface Yun {
+    isForward(): boolean;
+    /** 起运延迟:出生后 X 年/月/日/时辰 */
+    getStartYear(): number;
+    getStartMonth(): number;
+    getStartDay(): number;
+    getStartHour(): number;
+    getStartSolar(): { toYmd(): string };
+    getDaYun(): DaYun[];
   }
 
   export class Lunar {

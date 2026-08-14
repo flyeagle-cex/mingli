@@ -1,6 +1,6 @@
 {
   "name": "@fate-platform/schemas",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "统一 Schema:FortuneChart / Reading / Message / Method / Knowledge",
   "type": "module",
   "main": "./dist/index.js",

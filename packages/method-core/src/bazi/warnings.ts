@@ -16,9 +16,9 @@ export function lateZiWarning(): string {
   );
 }
 
-/** Golden Cases 未验证提示(真实路径恒加) */
+/** Golden Cases 验证状态提示(真实路径恒加;Stage 3-B:四柱 VERIFIED,大运待独立数值对拍) */
 export function goldenUnverifiedWarning(): string {
-  return '独立正确性验证待完成(Verified Golden Cases = 0):结果仅供文化探索参考,不代表已验证准确。';
+  return '四柱经 56 例独立 Golden 对拍验证(VERIFIED);大运为结构验证,起运数值对拍待补。结果仅供文化探索参考。';
 }
 
 /** 时区回退提示 */

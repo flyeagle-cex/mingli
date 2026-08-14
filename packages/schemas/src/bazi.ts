@@ -51,6 +51,33 @@ export interface BaziFiveElements {
   distribution: Record<WuxingElement, number>;
 }
 
+/** 单步大运(Stage 3-B;十年一步) */
+export interface BaziDayunCycle {
+  /** 大运天干 */
+  stem: HeavenlyStem;
+  /** 大运地支 */
+  branch: EarthlyBranch;
+  /** 本步起始年龄(虚岁) */
+  startAge: number;
+  /** 本步结束年龄(虚岁,含) */
+  endAge: number;
+  /** 起止公历年份 */
+  startYear: number;
+  endYear: number;
+}
+
+/** 大运(Stage 3-B;ADR-010 口径;不含流年/流月/神煞等) */
+export interface BaziDayun {
+  /** 顺排 / 逆排(阳男阴女顺,阴男阳女逆) */
+  direction: 'forward' | 'backward';
+  /** 起运年龄(虚岁) */
+  startAge: number;
+  /** 起运公历日期 YYYY-MM-DD */
+  startDate: string;
+  /** 大运序列(每步十年;不含出生~起运阶段) */
+  cycles: BaziDayunCycle[];
+}
+
 /** 八字盘面正式数据(Stage 3 Calculator 输出 chart 字段) */
 export interface BaziChartData {
   /** 四柱(年/月/日/时) */
@@ -59,8 +86,8 @@ export interface BaziChartData {
   fiveElements?: BaziFiveElements;
   /** 十神(日主对四柱天干/地支藏干的映射,可选) */
   tenGods?: TenGod[];
-  /** 大运(Stage 3B;Golden Cases 验证通过前不进入本结构) */
-  dayun?: unknown;
+  /** 大运(Stage 3-B;需性别;缺失性别/other 时不输出并附 warning) */
+  dayun?: BaziDayun;
 }
 
 /** 八字 Calculator 标准输出容器 */

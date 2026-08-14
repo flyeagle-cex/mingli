@@ -10,8 +10,14 @@
  * - 时区:输入钟表时间按本地组件直接参与计算(不转 UTC),IANA 时区仅用于校验与记录。
  */
 import { Lunar } from 'lunar-javascript';
-import type { EarthlyBranch, HeavenlyStem } from '@fate-platform/schemas';
-import { mapFourPillars, toBaziChartData, type PillarStrings } from './mapper.js';
+import type {
+  BaziDayun,
+  BaziDayunCycle,
+  BaziChartData,
+  EarthlyBranch,
+  HeavenlyStem,
+} from '@fate-platform/schemas';
+import { asBranch, asStem, mapFourPillars, toBaziChartData, type PillarStrings } from './mapper.js';
 import { goldenUnverifiedWarning, lateZiWarning } from './warnings.js';
 import {
   BAZI_ENGINE_VERSION,
@@ -34,6 +40,39 @@ function parseTime(s: string): { hour: number; minute: number } {
 /** 判断是否晚子时(23:00–23:59) */
 function isLateZi(hour: number): boolean {
   return hour === 23;
+}
+
+/**
+ * 大运计算(Stage 3-B;ADR-010 口径;lunar-javascript Yun/DaYun API,不重写算法)
+ * - 方向:阳年(年干阳)男 / 阴年女 → 顺排;阴年男 / 阳年女 → 逆排(库 isForward);
+ * - 起运:出生到下一节(顺)/上一节(逆)的距离折算,3 天 = 1 年、1 天 = 4 月、1 时辰 = 10 天(库算法);
+ * - 大运干支:从月柱顺/逆推演,每步十年;DaYun[0](起运前,无干支)不进入 cycles。
+ */
+export function computeDayun(
+  ec: import('lunar-javascript').EightChar,
+  gender: 'male' | 'female',
+): BaziDayun | undefined {
+  const yun = ec.getYun(gender === 'male' ? 1 : 2);
+  const cycles: BaziDayunCycle[] = [];
+  for (const d of yun.getDaYun()) {
+    const gz = d.getGanZhi();
+    if (!gz || gz.length !== 2) continue;
+    cycles.push({
+      stem: asStem(gz[0]),
+      branch: asBranch(gz[1]),
+      startAge: d.getStartAge(),
+      endAge: d.getEndAge(),
+      startYear: d.getStartYear(),
+      endYear: d.getEndYear(),
+    });
+  }
+  if (cycles.length === 0) return undefined;
+  return {
+    direction: yun.isForward() ? 'forward' : 'backward',
+    startAge: cycles[0].startAge,
+    startDate: yun.getStartSolar().toYmd(),
+    cycles,
+  };
 }
 
 export function calculateBaziChart(n: BaziNormalizedInput): BaziCalculationResult {
@@ -63,11 +102,20 @@ export function calculateBaziChart(n: BaziNormalizedInput): BaziCalculationResul
 
   const fourPillars = mapFourPillars(p);
   const dayStem = fourPillars.day.stem as HeavenlyStem;
-  const chart = toBaziChartData(fourPillars, dayStem);
+  const chart: BaziChartData = toBaziChartData(fourPillars, dayStem);
 
   const warnings: string[] = [goldenUnverifiedWarning()];
   if (isLateZi(hour)) {
     warnings.push(lateZiWarning());
+  }
+
+  // 大运(Stage 3-B):需性别;缺失/other → 省略 + warning(不伪造)
+  if (n.gender === 'male' || n.gender === 'female') {
+    chart.dayun = computeDayun(ec, n.gender);
+  } else {
+    warnings.push(
+      '未提供性别(gender 缺失或为 other),大运暂不计算;提供男/女性别后可获得大运。',
+    );
   }
 
   const calendar = {
@@ -115,6 +163,12 @@ export function calculateBaziChart(n: BaziNormalizedInput): BaziCalculationResul
         id: 'bazi-ten-gods',
         version: '1',
         description: '十神 = 四柱天干对日主的五行生克+阴阳映射(日干对自身 = 比肩)',
+      },
+      {
+        kind: 'rule',
+        id: 'bazi-dayun',
+        version: '1',
+        description: '大运 = lunar-javascript Yun(ADR-010):阳男阴女顺/阴男阳女逆;起运按节气距离折算(3天=1年);每步十年',
       },
     ],
   };
