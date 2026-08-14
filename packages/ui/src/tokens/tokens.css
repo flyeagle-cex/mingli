@@ -1,0 +1,135 @@
+/**
+ * Design Tokens — CSS 变量(单一真源)
+ *
+ * 品牌原则:
+ * - 东方与西方属于同一个 Brand System,不是两个网站。
+ * - 通过 theme variant(eastern / western)产生细微差异。
+ * - 组件禁止随意硬编码颜色,一律引用 token。
+ *
+ * 该文件被 apps/web/src/app/globals.css 引入。
+ */
+
+:root {
+  /* ── Color: 基础品牌(共享) ─────────────────────────── */
+  --color-paper: #f4f1e8;          /* 宣纸白 */
+  --color-ink: #171717;            /* 墨黑 */
+  --color-ink-soft: #2e2e2a;       /* 深墨(柔和) */
+  --color-mist: #6e706c;           /* 淡墨灰 */
+  --color-mist-deep: #55584f;      /* 深雾灰 */
+  --color-seal: #a74436;           /* 朱砂 */
+  --color-jade: #6d7d78;           /* 玉色(青灰) */
+  --color-jade-deep: #4d5d58;      /* 深玉 */
+
+  /* ── Color: 西方 variant(墨色过渡到星空) ───────────── */
+  --color-midnight: #1c2333;       /* 夜蓝 */
+  --color-star-silver: #c8cdd6;    /* 星光灰 */
+  --color-muted-gold: #9a8a5a;     /* 哑金(克制) */
+
+  /* ── Color: 语义 ───────────────────────────────────── */
+  --color-surface: var(--color-paper);
+  --color-surface-raised: #fbf9f3;
+  --color-border: rgba(23, 23, 23, 0.14);
+  --color-border-strong: rgba(23, 23, 23, 0.3);
+  --color-text-primary: var(--color-ink);
+  --color-text-secondary: #3f3f3a;
+  --color-text-muted: var(--color-mist);
+  --color-text-on-accent: #faf8f1;
+  --color-focus: rgba(167, 68, 54, 0.55);
+  --color-danger: #a74436;
+  --color-success: #4d6b54;
+
+  /* ── Typography ────────────────────────────────────── */
+  /* 系统字体栈:中文显示优先,零网络依赖,无授权风险 */
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, "Times New Roman", serif;
+  --font-display: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+
+  --font-size-display: clamp(2rem, 5vw + 0.5rem, 3.5rem);
+  --font-size-display-sm: clamp(1.5rem, 3.5vw + 0.5rem, 2.25rem);
+  --font-size-heading: clamp(1.25rem, 2vw + 0.5rem, 1.75rem);
+  --font-size-heading-sm: clamp(1.0625rem, 1.5vw + 0.25rem, 1.375rem);
+  --font-size-body-lg: 1.125rem;
+  --font-size-body: 1rem;
+  --font-size-body-sm: 0.875rem;
+  --font-size-caption: 0.8125rem;
+  --font-size-label: 0.75rem;
+
+  /* ── Spacing ───────────────────────────────────────── */
+  --space-0-5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-1-5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* ── Radius ────────────────────────────────────────── */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+
+  /* ── Shadow ────────────────────────────────────────── */
+  --shadow-sm: 0 1px 2px rgba(23, 23, 23, 0.06);
+  --shadow-md: 0 4px 12px rgba(23, 23, 23, 0.08);
+  --shadow-lg: 0 12px 32px rgba(23, 23, 23, 0.12);
+  --shadow-focus-ring: 0 0 0 3px var(--color-focus);
+
+  /* ── Motion ────────────────────────────────────────── */
+  --motion-fast: 150ms;
+  --motion-base: 260ms;
+  --motion-slow: 700ms;
+  --ease-ink: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-star: linear;
+
+  /* ── Z-Index ───────────────────────────────────────── */
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-dropdown: 1000;
+  --z-overlay: 1100;
+  --z-modal: 1200;
+  --z-toast: 1300;
+
+  /* ── Breakpoints(供 JS 使用,与 tailwind screens 对应) ── */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+/* ── Theme Variant: Eastern(默认) ─────────────────── */
+.theme-eastern {
+  --color-surface: var(--color-paper);
+  --color-surface-raised: #fbf9f3;
+  --color-focus: rgba(167, 68, 54, 0.55);
+}
+
+/* ── Theme Variant: Western(墨色过渡到星空) ─────────── */
+.theme-western {
+  --color-surface: #f2f0ec;
+  --color-surface-raised: #faf9f5;
+  --color-mist: #6a7282;
+  --color-focus: rgba(58, 82, 148, 0.45);
+  --color-seal: #3a5294;
+  --color-text-primary: var(--color-midnight);
+}
+
+/* ── Reduced Motion ────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}

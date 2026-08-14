@@ -1,0 +1,33 @@
+{
+  "name": "@fate-platform/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "fate-platform Web 前端 — Next.js App Router + Tailwind + 设计系统(Stage 1-A)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --experimental-build-mode compile",
+    "build:full": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fate-platform/schemas": "*",
+    "@fate-platform/ui": "*",
+    "next": "^15.1.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.2.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.17.0",
+    "eslint-config-next": "^15.1.6",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.6.0"
+  }
+}
