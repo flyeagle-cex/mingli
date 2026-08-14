@@ -7,6 +7,7 @@ import type {
   FortuneChart,
   Interpretation,
 } from '@fate-platform/schemas';
+import type { KnowledgeContext } from '@fate-platform/knowledge-core';
 import { BirthInputForm, type BirthInput } from '@/components/forms/BirthInputForm';
 import { BaziChart } from '@/components/bazi/BaziChart';
 import { InterpretationTabs } from '@/components/reading/InterpretationTabs';
@@ -34,6 +35,8 @@ export function BaziReadingFlow() {
   const [interpretation, setInterpretation] = useState<Interpretation | null>(null);
   const [lastInput, setLastInput] = useState<BirthInput | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [knowledge, setKnowledge] = useState<KnowledgeContext | null>(null);
+  const [knowledgeError, setKnowledgeError] = useState<string | null>(null);
 
   async function handleSubmit(input: BirthInput) {
     setLastInput(input);
@@ -41,22 +44,41 @@ export function BaziReadingFlow() {
     setState('loading');
 
     try {
-      const res = await fetch('/api/calculators/bazi', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
-      });
-      const data = (await res.json()) as
+      const [chartRes, knowledgeRes] = await Promise.allSettled([
+        fetch('/api/calculators/bazi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(input),
+        }),
+        fetch('/api/knowledge/bazi/context', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(input),
+        }),
+      ]);
+
+      // Calculator 结果:失败即整体错误(不静默回退 Mock)
+      if (chartRes.status === 'rejected') throw new Error('排盘失败,请稍后重试。');
+      const chartData = (await chartRes.value.json()) as
         | { provider: Provider; chart: FortuneChart<BaziChartData> }
         | { error: { code: string; message: string } };
-
-      if (!res.ok || !('chart' in data)) {
-        const message = 'error' in data ? data.error.message : '排盘失败,请稍后重试。';
+      if (!chartRes.value.ok || !('chart' in chartData)) {
+        const message = 'error' in chartData ? chartData.error.message : '排盘失败,请稍后重试。';
         throw new Error(message);
       }
+      setChart(chartData.chart);
+      setProvider(chartData.provider);
 
-      setChart(data.chart);
-      setProvider(data.provider);
+      // 知识检索:失败不影响盘面(§53 Knowledge 消费 Calculator 输出)
+      if (knowledgeRes.status === 'fulfilled' && knowledgeRes.value.ok) {
+        const kd = (await knowledgeRes.value.json()) as { context: KnowledgeContext };
+        setKnowledge(kd.context);
+        setKnowledgeError(null);
+      } else {
+        setKnowledge(null);
+        setKnowledgeError('知识检索暂不可用,盘面仍为真实计算。');
+      }
+
       setInterpretation(createMockBaziInterpretation());
       setState('success');
     } catch (err) {
@@ -71,6 +93,8 @@ export function BaziReadingFlow() {
     setProvider(null);
     setInterpretation(null);
     setErrorMsg(null);
+    setKnowledge(null);
+    setKnowledgeError(null);
   }
 
   if (state === 'loading') {
@@ -194,7 +218,10 @@ export function BaziReadingFlow() {
                   )}
                 </section>
                 <section className="ink-panel p-5">
-                  <h3 className="font-serif text-heading-sm font-semibold text-text-primary">依据</h3>
+                  <h3 className="font-serif text-heading-sm font-semibold text-text-primary">
+                    Calculator Evidence
+                  </h3>
+                  <p className="mt-1 text-caption text-text-muted">为什么得出这个盘面(确定性计算依据)</p>
                   {chart.evidence && chart.evidence.length > 0 ? (
                     <ul className="mt-2 space-y-2">
                       {chart.evidence.map((e, i) => (
@@ -210,8 +237,54 @@ export function BaziReadingFlow() {
                       ))}
                     </ul>
                   ) : (
+                    <p className="mt-2 text-body-sm text-text-muted">暂无规则依据。</p>
+                  )}
+                </section>
+                <section className="ink-panel p-5">
+                  <h3 className="font-serif text-heading-sm font-semibold text-text-primary">
+                    知识条目(Knowledge)
+                  </h3>
+                  <p className="mt-1 text-caption text-text-muted">
+                    盘面结构对应的传统规则与说明(确定性检索,可展开)
+                  </p>
+                  {knowledgeError ? (
+                    <p className="mt-2 text-body-sm text-text-muted">{knowledgeError}</p>
+                  ) : knowledge && knowledge.entries.length > 0 ? (
+                    <ul className="mt-3 space-y-2">
+                      {knowledge.entries.map((e) => (
+                        <li key={e.id} className="rounded-lg border border-border bg-surface-raised">
+                          <details className="group px-3 py-2">
+                            <summary className="flex cursor-pointer items-center justify-between gap-2 text-body-sm font-medium text-text-primary">
+                              <span>{e.title}</span>
+                              <span className="text-caption text-text-muted">{e.status}</span>
+                            </summary>
+                            <div className="mt-2 space-y-2 text-body-sm text-text-secondary">
+                              <p>{e.summary}</p>
+                              {e.professionalExplanation ? (
+                                <p className="text-text-muted">{e.professionalExplanation}</p>
+                              ) : null}
+                              {e.rules && e.rules.length > 0 ? (
+                                <ul className="list-inside list-disc space-y-0.5">
+                                  {e.rules.map((r, i) => (
+                                    <li key={i}>{r}</li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                              {e.cautions && e.cautions.length > 0 ? (
+                                <ul className="space-y-0.5 text-caption text-text-muted">
+                                  {e.cautions.map((c, i) => (
+                                    <li key={i}>注意:{c}</li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                            </div>
+                          </details>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
                     <p className="mt-2 text-body-sm text-text-muted">
-                      暂无规则依据(演示占位)。
+                      当前盘面暂无对应知识条目(演示占位)。
                     </p>
                   )}
                 </section>

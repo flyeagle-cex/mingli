@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fate-platform/knowledge-core": "*",
     "@fate-platform/method-core": "*",
     "@fate-platform/schemas": "*",
     "@fate-platform/ui": "*",
