@@ -21,8 +21,9 @@ const WUXING_LABELS = [
 ] as const;
 
 /**
- * BaziChartMock — 八字命盘原型(八字专属)
- * 四柱结构 + 五行分布,全部 MOCK 占位。
+ * BaziChartMock — 八字命盘原型(八字专属,Stage 2 视觉精修)
+ * 四柱结构(天干在上/地支在下)+ 五行分布,全部 MOCK 占位。
+ * 日柱以朱砂淡墨强调(传统命盘习惯:日主为自我)。
  * 移动端 2×2,桌面 4 列。
  */
 export function BaziChartMock({ chart, className }: BaziChartMockProps) {
@@ -32,18 +33,34 @@ export function BaziChartMock({ chart, className }: BaziChartMockProps) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {PILLAR_LABELS.map(({ key, label }) => {
           const pillar = chart.pillars[key];
+          const isDay = key === 'day';
           return (
             <div
               key={key}
-              className="rounded-xl border border-border bg-surface-raised p-4 text-center"
+              className={`relative overflow-hidden rounded-xl border p-4 text-center ${
+                isDay
+                  ? 'border-seal/35 bg-seal/5 shadow-sm'
+                  : 'border-border bg-surface-raised'
+              }`}
             >
-              <p className="text-label font-medium uppercase tracking-widest text-text-muted">
+              <span
+                aria-hidden="true"
+                className={`ink-blob pointer-events-none absolute -right-8 -top-8 h-16 w-16 opacity-60 ${
+                  isDay ? '' : 'opacity-40'
+                }`}
+              />
+              <p className="relative text-label font-medium tracking-widest text-text-muted">
                 {label}
+                {isDay ? (
+                  <span className="ml-1.5 rounded-full bg-seal/15 px-1.5 py-0.5 text-label text-seal">
+                    日主
+                  </span>
+                ) : null}
               </p>
-              <p className="mt-3 font-serif text-heading font-semibold text-text-primary">
+              <p className="relative mt-4 border-t border-border-strong/50 pt-3 font-serif text-heading font-semibold text-text-primary">
                 {pillar.stem}
               </p>
-              <p className="mt-1 font-serif text-heading font-semibold text-text-primary">
+              <p className="relative mt-1 font-serif text-heading font-semibold text-text-primary">
                 {pillar.branch}
               </p>
             </div>

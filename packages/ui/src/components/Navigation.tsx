@@ -42,7 +42,7 @@ export function Navigation({
                   'inline-flex h-10 items-center rounded-lg px-3 text-body-sm font-medium transition-colors duration-fast ease-ink',
                   'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus',
                   isActive
-                    ? 'bg-border text-text-primary'
+                    ? 'bg-seal/10 text-seal'
                     : 'text-text-secondary hover:bg-border hover:text-text-primary',
                   item.disabled && 'pointer-events-none opacity-40',
                 )}

@@ -29,11 +29,12 @@ export function SectionHeading({
       )}
     >
       {eyebrow ? (
-        <p className="text-label font-medium uppercase tracking-widest text-text-muted">
+        <p className="flex items-center gap-2 text-label font-medium uppercase tracking-widest text-text-muted">
+          <span className="inline-block h-px w-6 bg-seal/60" aria-hidden="true" />
           {eyebrow}
         </p>
       ) : null}
-      <h2 className="mt-2 text-heading font-semibold text-text-primary">{title}</h2>
+      <h2 className="mt-2 font-serif text-heading font-semibold text-text-primary">{title}</h2>
       {description ? (
         <p className="mt-3 text-body text-text-secondary">{description}</p>
       ) : null}

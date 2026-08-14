@@ -39,6 +39,7 @@ export const MOTION_DURATIONS = {
   fast: 150,
   base: 260,
   slow: 700,
+  ambient: 9000,
 } as const;
 
 export type MotionDuration = keyof typeof MOTION_DURATIONS;

@@ -64,7 +64,7 @@ export default async function MethodPage({ params }: MethodPlaceholderPageProps)
         {isActive ? (
           <>
             <p className="mt-4 text-body-lg text-text-secondary">{method.description}</p>
-            <div className="mt-8 rounded-xl border border-border bg-surface-raised p-6">
+            <div className="ink-panel mt-8 p-6">
               <p className="text-body text-text-primary">
                 完整方法探索体验将在后续阶段开发。
               </p>
@@ -82,7 +82,7 @@ export default async function MethodPage({ params }: MethodPlaceholderPageProps)
             ) : null}
           </>
         ) : (
-          <div className="mt-8 rounded-xl border border-dashed border-border-strong bg-surface-raised p-6">
+          <div className="ink-panel mt-8 border-dashed p-6">
             <p className="text-body text-text-primary">
               「{method.name}」正在探索中。
             </p>

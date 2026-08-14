@@ -27,12 +27,12 @@ export function Header() {
           aria-label="fate-platform 首页"
         >
           <span
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-label font-bold text-paper"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-seal/30 bg-seal/10 font-serif text-label font-bold text-seal-deep"
             aria-hidden="true"
           >
             命
           </span>
-          <span className="text-body font-semibold text-text-primary">fate-platform</span>
+          <span className="font-serif text-body font-semibold text-text-primary">fate-platform</span>
         </Link>
         <Navigation items={NAV_ITEMS} currentHref={pathname} aria-label="主导航" />
       </Container>

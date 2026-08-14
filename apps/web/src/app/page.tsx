@@ -46,29 +46,39 @@ export default function HomePage() {
           <div className="grid gap-5 md:grid-cols-2">
             <Link
               href="/east"
-              className="group rounded-2xl border border-border bg-surface-raised p-8 transition-[box-shadow,transform] duration-base ease-ink hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus"
+              className="group relative overflow-hidden rounded-2xl border border-border bg-surface-raised p-8 transition-[box-shadow,transform] duration-base ease-ink hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus"
             >
-              <p className="text-label font-medium uppercase tracking-widest text-seal">
+              <span
+                aria-hidden="true"
+                className="ink-blob pointer-events-none absolute -right-12 -top-12 h-32 w-32 opacity-70 transition-opacity duration-slow ease-ink group-hover:opacity-100"
+              />
+              <p className="relative flex items-center gap-2 text-label font-medium uppercase tracking-widest text-seal">
+                <span className="inline-block h-px w-5 bg-seal/50" aria-hidden="true" />
                 {EAST_SIDE_LABEL}
               </p>
-              <p className="mt-3 font-serif text-heading font-semibold text-text-primary">
+              <p className="relative mt-3 font-serif text-heading font-semibold text-text-primary">
                 观天时 · 察五行 · 推人事
               </p>
-              <p className="mt-2 text-body-sm text-text-muted">
+              <p className="relative mt-2 text-body-sm text-text-muted">
                 八字、紫微斗数、六爻、奇门遁甲等传统术数。
               </p>
             </Link>
             <Link
               href="/west"
-              className="group rounded-2xl border border-border bg-surface-raised p-8 transition-[box-shadow,transform] duration-base ease-ink hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus"
+              className="group relative overflow-hidden rounded-2xl border border-border bg-surface-raised p-8 transition-[box-shadow,transform] duration-base ease-ink hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus"
             >
-              <p className="text-label font-medium uppercase tracking-widest text-midnight">
+              <span
+                aria-hidden="true"
+                className="ink-blob pointer-events-none absolute -right-12 -top-12 h-32 w-32 opacity-70 transition-opacity duration-slow ease-ink group-hover:opacity-100"
+              />
+              <p className="relative flex items-center gap-2 text-label font-medium uppercase tracking-widest text-midnight">
+                <span className="inline-block h-px w-5 bg-midnight/50" aria-hidden="true" />
                 {WEST_SIDE_LABEL}
               </p>
-              <p className="mt-3 font-serif text-heading font-semibold text-text-primary">
+              <p className="relative mt-3 font-serif text-heading font-semibold text-text-primary">
                 观星辰 · 识自我 · 察周期
               </p>
-              <p className="mt-2 text-body-sm text-text-muted">
+              <p className="relative mt-2 text-body-sm text-text-muted">
                 西洋占星与塔罗,从星图与象征中观察自我。
               </p>
             </Link>
@@ -109,9 +119,11 @@ export default function HomePage() {
             ].map((item) => (
               <li
                 key={item.step}
-                className="flex flex-col gap-2 rounded-xl border border-border bg-surface-raised p-5"
+                className="flex flex-col gap-3 rounded-xl border border-border bg-surface-raised p-5"
               >
-                <span className="text-label font-medium text-seal">{item.step}</span>
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-seal/25 bg-seal/10 font-serif text-label font-semibold text-seal">
+                  {item.step}
+                </span>
                 <span className="text-body-sm font-medium text-text-primary">{item.label}</span>
               </li>
             ))}

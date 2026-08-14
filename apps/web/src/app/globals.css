@@ -15,6 +15,17 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* 宣纸底:四角极淡墨晕,克制且不抢内容 */
+    background-image:
+      radial-gradient(1100px 560px at 88% -8%, var(--color-ink-wash-2), transparent 62%),
+      radial-gradient(900px 520px at -12% 108%, var(--color-ink-wash-1), transparent 60%),
+      radial-gradient(700px 420px at 50% 120%, var(--color-ink-wash-1), transparent 65%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(167, 68, 54, 0.18);
+    color: var(--color-ink);
   }
 
   /* 尊重用户减少动画偏好 */
@@ -29,5 +40,58 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+@layer utilities {
+  /* 水墨面板:宣纸面 + 底部极淡墨渍,替代散落的 border+bg 组合 */
+  .ink-panel {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: linear-gradient(180deg, var(--color-surface-raised) 0%, rgba(23, 23, 23, 0.02) 100%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* 水墨发丝线:两端淡出的墨线,带笔锋落定动画 */
+  .ink-divider {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-ink-wash-3) 30%, var(--color-ink-wash-3) 70%, transparent);
+    transform-origin: center;
+    animation: brush-in 0.9s var(--ease-brush) both;
+  }
+
+  /* 墨渍圆(装饰):极淡的圆形墨迹,可作卡片角标 */
+  .ink-blob {
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 35%, var(--color-ink-wash-3), transparent 68%);
+  }
+
+  /* 淡入上浮(克制,用于 Hero 标题等) */
+  .animate-fade-up {
+    animation: fade-up 0.7s var(--ease-brush) both;
+  }
+}
+
+/* 自定义 keyframes(被上述工具类引用,显式定义以保证产物包含) */
+@keyframes brush-in {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

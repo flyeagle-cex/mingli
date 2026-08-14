@@ -40,7 +40,7 @@ export function MethodCard({
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}
       className={cn(
-        'group flex h-full flex-col gap-3 rounded-xl border border-border bg-surface-raised p-6 shadow-sm',
+        'group relative flex h-full flex-col gap-3 overflow-hidden rounded-xl border border-border bg-surface-raised p-6 shadow-sm',
         'transition-[box-shadow,transform] duration-base ease-ink',
         'hover:-translate-y-0.5 hover:shadow-md',
         'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus',
@@ -49,13 +49,18 @@ export function MethodCard({
       )}
       {...props}
     >
-      <div className="flex items-center justify-between">
+      {/* 右上角淡墨渍(纯装饰,aria-hidden) */}
+      <span
+        aria-hidden="true"
+        className="ink-blob pointer-events-none absolute -right-10 -top-10 h-24 w-24 opacity-70 transition-opacity duration-slow ease-ink group-hover:opacity-100"
+      />
+      <div className="relative flex items-center justify-between">
         <span
           className={cn(
-            'inline-flex h-8 w-8 items-center justify-center rounded-lg text-label font-bold',
+            'inline-flex h-9 w-9 items-center justify-center rounded-full border text-label font-bold',
             system === 'east' || system === 'eastern'
-              ? 'bg-seal/10 text-seal'
-              : 'bg-midnight/10 text-midnight',
+              ? 'border-seal/25 bg-seal/10 text-seal'
+              : 'border-midnight/25 bg-midnight/10 text-midnight',
           )}
           aria-hidden="true"
         >
@@ -76,9 +81,9 @@ export function MethodCard({
           </span>
         ) : null}
       </div>
-      <h3 className="text-heading-sm font-semibold text-text-primary">{title}</h3>
-      <p className="text-body-sm text-text-muted">{description}</p>
-      {children ? <div className="mt-auto flex flex-col gap-3">{children}</div> : null}
+      <h3 className="relative font-serif text-heading-sm font-semibold text-text-primary">{title}</h3>
+      <p className="relative text-body-sm text-text-muted">{description}</p>
+      {children ? <div className="relative mt-auto flex flex-col gap-3">{children}</div> : null}
     </a>
   );
 }

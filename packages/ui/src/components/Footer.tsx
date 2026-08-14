@@ -30,7 +30,10 @@ export function Footer({
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-[1.5fr_repeat(auto-fit,minmax(10rem,1fr))]">
           <div>
-            <p className="text-heading font-semibold text-text-primary">{brand}</p>
+            <p className="flex items-center gap-2 font-serif text-heading font-semibold text-text-primary">
+              {brand}
+              <span className="inline-block h-2 w-2 rounded-full bg-seal/70" aria-hidden="true" />
+            </p>
             {tagline ? (
               <p className="mt-2 max-w-sm text-body-sm text-text-muted">{tagline}</p>
             ) : null}

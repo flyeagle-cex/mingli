@@ -38,6 +38,14 @@ const config: Config = {
         focus: 'var(--color-focus)',
         danger: 'var(--color-danger)',
         success: 'var(--color-success)',
+        // 水墨扩展(Stage 2)
+        'paper-deep': 'var(--color-paper-deep)',
+        'ink-wash-1': 'var(--color-ink-wash-1)',
+        'ink-wash-2': 'var(--color-ink-wash-2)',
+        'ink-wash-3': 'var(--color-ink-wash-3)',
+        'ink-wash-4': 'var(--color-ink-wash-4)',
+        'seal-deep': 'var(--color-seal-deep)',
+        'gold-soft': 'var(--color-gold-soft)',
       },
       fontFamily: {
         sans: ['var(--font-sans)'],
@@ -109,10 +117,22 @@ const config: Config = {
         fast: 'var(--motion-fast)',
         base: 'var(--motion-base)',
         slow: 'var(--motion-slow)',
+        ambient: 'var(--motion-ambient)',
       },
       transitionTimingFunction: {
         ink: 'var(--ease-ink)',
         'star': 'var(--ease-star)',
+        brush: 'var(--ease-brush)',
+      },
+      keyframes: {
+        'ink-drift': {
+          '0%': { transform: 'translate3d(0, 0, 0) scale(1)' },
+          '50%': { transform: 'translate3d(2%, -1.5%, 0) scale(1.03)' },
+          '100%': { transform: 'translate3d(-1.5%, 1%, 0) scale(0.98)' },
+        },
+      },
+      animation: {
+        'ink-drift': 'ink-drift var(--motion-ambient) var(--ease-ink) infinite alternate',
       },
     },
   },

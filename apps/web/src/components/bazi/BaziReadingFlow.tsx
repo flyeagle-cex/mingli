@@ -83,7 +83,7 @@ export function BaziReadingFlow() {
       <Container size="lg">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-heading font-semibold text-text-primary">本次探索</h2>
+            <h2 className="font-serif text-heading font-semibold text-text-primary">本次探索</h2>
             <p className="mt-1 text-body-sm text-text-muted">
               {lastInput
                 ? `${lastInput.birthDate} · ${lastInput.birthTime} · ${lastInput.birthPlace}`
@@ -99,7 +99,7 @@ export function BaziReadingFlow() {
           </div>
         </div>
 
-        <div className="mt-6">
+        <div className="ink-panel mt-6 p-5 md:p-6">
           <BaziChartMock chart={chart.chart} />
         </div>
 
@@ -109,8 +109,8 @@ export function BaziReadingFlow() {
               <div className="space-y-4">
                 <MockNotice message={MOCK_INTERPRETATION_NOTE} />
                 {reading.interpretation?.sections.map((section) => (
-                  <section key={section.key} className="rounded-xl border border-border bg-surface-raised p-5">
-                    <h3 className="text-heading-sm font-semibold text-text-primary">
+                  <section key={section.key} className="ink-panel p-5">
+                    <h3 className="font-serif text-heading-sm font-semibold text-text-primary">
                       {section.title}
                     </h3>
                     <p className="mt-2 text-body text-text-secondary">{section.summary}</p>
@@ -121,20 +121,20 @@ export function BaziReadingFlow() {
             proContent={
               <div className="space-y-4">
                 <MockNotice message="专业命盘数据亦为演示占位。" />
-                <section className="rounded-xl border border-border bg-surface-raised p-5">
-                  <h3 className="text-heading-sm font-semibold text-text-primary">十神</h3>
+                <section className="ink-panel p-5">
+                  <h3 className="font-serif text-heading-sm font-semibold text-text-primary">十神</h3>
                   <p className="mt-2 text-body text-text-secondary">
                     {chart.chart.shishen.join(' · ')}
                   </p>
                 </section>
-                <section className="rounded-xl border border-border bg-surface-raised p-5">
-                  <h3 className="text-heading-sm font-semibold text-text-primary">大运</h3>
+                <section className="ink-panel p-5">
+                  <h3 className="font-serif text-heading-sm font-semibold text-text-primary">大运</h3>
                   <p className="mt-2 text-body-sm text-text-muted">
                     大运时间轴为 Stage 1-C 占位,真实计算将在引擎接入后提供。
                   </p>
                 </section>
-                <section className="rounded-xl border border-border bg-surface-raised p-5">
-                  <h3 className="text-heading-sm font-semibold text-text-primary">依据</h3>
+                <section className="ink-panel p-5">
+                  <h3 className="font-serif text-heading-sm font-semibold text-text-primary">依据</h3>
                   <p className="mt-2 text-body-sm text-text-muted">
                     暂无真实规则依据。Stage 1-C 使用 Mock Data,Stage 3/4 后由真实 Calculator
                     与 Knowledge Layer 提供。

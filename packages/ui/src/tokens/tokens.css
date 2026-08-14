@@ -38,6 +38,15 @@
   --color-danger: #a74436;
   --color-success: #4d6b54;
 
+  /* ── Color: 水墨扩展(Stage 2,全部为淡墨/宣纸衍生色) ── */
+  --color-paper-deep: #ece7da;          /* 深一档宣纸(区块衬托/墨渍底) */
+  --color-ink-wash-1: rgba(23, 23, 23, 0.035);  /* 极淡墨(远山/纸面) */
+  --color-ink-wash-2: rgba(23, 23, 23, 0.06);   /* 淡墨(层峦/装饰) */
+  --color-ink-wash-3: rgba(23, 23, 23, 0.11);   /* 浅墨(墨线/笔画) */
+  --color-ink-wash-4: rgba(23, 23, 23, 0.2);    /* 中墨(重点装饰) */
+  --color-seal-deep: #8c3327;           /* 深朱砂(小面积点睛) */
+  --color-gold-soft: rgba(154, 138, 90, 0.55);  /* 柔金(西方点缀,克制) */
+
   /* ── Typography ────────────────────────────────────── */
   /* 系统字体栈:中文显示优先,零网络依赖,无授权风险 */
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -89,8 +98,10 @@
   --motion-fast: 150ms;
   --motion-base: 260ms;
   --motion-slow: 700ms;
+  --motion-ambient: 9s;                 /* 环境慢动效(墨渍漂移等) */
   --ease-ink: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-star: linear;
+  --ease-brush: cubic-bezier(0.22, 1, 0.36, 1); /* 笔触落定(轻微回弹) */
 
   /* ── Z-Index ───────────────────────────────────────── */
   --z-base: 0;
@@ -131,5 +142,6 @@
     --motion-fast: 0ms;
     --motion-base: 0ms;
     --motion-slow: 0ms;
+    --motion-ambient: 0ms;
   }
 }

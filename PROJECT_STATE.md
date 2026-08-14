@@ -4,7 +4,19 @@
 
 ## Current Stage
 
-**Stage 1-C — 八字完整 UX Prototype(Mock Only)(已完成,待 checkpoint)**
+**Stage 2 — 水墨视觉强化(已完成,待 checkpoint)**
+
+## Stage 2 进度
+
+- [x] `stage1c-pass` tag 冻结(2026-08-14,基于 `aa87e69`)
+- [x] ADR-007 执行路线重排(权威路线 = Stage 1-A/B/C 后产品路线;ADR-005 supersede;Stage 3 首个真实 Calculator = bazi)
+- [x] Tokens 扩展:水墨衍生色(paper-deep/ink-wash-1~4/seal-deep/gold-soft)+ `--ease-brush` + `--motion-ambient`(既有 token 零改动)
+- [x] 宣纸底纹(body 多组极淡 radial-gradient 墨晕,零图片)+ `::selection` 朱砂淡染
+- [x] CSS/SVG 轻量动效:InkWashBackground(远山三叠+朱砂日印 / 星野+银月)、笔锋墨线 `brush-in`、标题 `fade-up`、墨渍漂移 `ink-drift`;全部尊重 prefers-reduced-motion
+- [x] 全站统一:PageHero / SectionHeading / MethodCard / Navigation / Footer / Header 水墨化
+- [x] 重点精修:首页双入口+步骤圆印、东方/西方双大厅(经共享组件零页面改动)、八字页 Hero/文化提示墨框/命盘(四柱竖排+日主朱砂强调+ink-panel)
+- [x] 验证:lint / typecheck / build(compile)/ verify-skeleton 7/7 / diff-check / CSS 产物 / 服务端产物 全部 PASS
+- [x] STAGE2_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE3)
 
 ## Stage 1-C 进度
 
@@ -38,9 +50,11 @@
 
 - Stage 0 全部交付(见 `STAGE0_REPAIR_REPORT.md`),已冻结 `stage0-pass` tag
 - Stage 1-A 全部交付(见 `STAGE1_A_REPORT.md`),已冻结 `stage1a-pass` tag
+- Stage 1-B 全部交付(见 `STAGE1_B_REPORT.md`),已冻结 `stage1b-pass` tag
+- Stage 1-C 八字 UX Prototype(见 `STAGE1_C_REPORT.md`),已冻结 `stage1c-pass` tag
 - 项目文档:PROJECT_SPEC / ARCHITECTURE / METHOD_REGISTRY / METHOD_ADAPTER_SPEC / TIME_ENGINE_SPEC / SKILL_SPEC / KNOWLEDGE_SPEC / TEST_STRATEGY / THIRD_PARTY / README
 - 5 份引擎调研 + REPOSITORY_REGISTRY.csv + SOURCE_REGISTRY.csv + Golden Cases 初稿
-- ADR-001 ~ ADR-006
+- ADR-001 ~ ADR-007(ADR-005 已被 ADR-007 取代)
 
 ## Blocked
 
@@ -49,23 +63,29 @@
 ## Known Issues
 
 - **沙箱限制**:① npm 安装需 `--ignore-scripts`;② vitest 无法在沙箱内运行(spawn EPERM),用 `scripts/verify-skeleton.mjs` 替代;③ **Next.js 标准 `next build` 的静态导出(generate)阶段在沙箱内失败**(spawn EPERM / workerThreads DataCloneError),`apps/web` build script 采用 `--experimental-build-mode compile`(已验证 exit 0,完整编译+页面生成),`build:full` 保留标准 build 供正常环境/CI;④ 调研子代理无法直连 GitHub API,registry 部分字段为估计/unknown,需联网复核。
-- 大六壬月将/贵人规则流派分歧需在 Stage 2 冻结为 ADR。
+- 大六壬月将/贵人规则流派分歧需在后续阶段冻结为 ADR(ADR-008)。
 - 塔罗 Tarotoo 数据集字段结构需下载核实。
+- **Stage 2 浏览器视觉验收后补**(沙箱无浏览器;远山/星野/动效观感需正常环境 375/768/1440 实测)。
 
 ## Next Tasks
 
 1. ~~Stage 1-A~~(✅ `stage1a-pass`)
 2. ~~Stage 1-B~~(✅ `stage1b-pass`)
-3. ~~Stage 1-C 八字 UX Prototype~~(✅ 已完成,待 checkpoint tag)
-4. 提交 Stage 1-C 并打 checkpoint tag(如 `stage1c-pass`),等待评审。
-5. Stage 2:正式水墨视觉强化(在 Stage 1-C 报告通过后)。
-6. (保留 warning)正常环境补验 `build:full`。
+3. ~~Stage 1-C 八字 UX Prototype~~(✅ `stage1c-pass`)
+4. ~~Stage 2 水墨视觉强化~~(✅ 已完成,待 checkpoint tag `stage2-pass`)
+5. 提交 Stage 2 并打 checkpoint tag,等待评审。
+6. (保留 warning)正常环境补验 `build:full` + 浏览器视觉验收(首页/双大厅/八字,含 reduced-motion)。
 7. (保留 warning)Vitest 环境恢复或 CI 后补单元测试(组件/Product Config/Bazi Flow)。
 8. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(mingyu LICENSE 优先)。
-9. 大六壬算法流派口径冻结(ADR-007)。
+9. 大六壬算法流派口径冻结(ADR-008,原 ADR-007 编号已被 ADR-007 占用)。
 10. Golden Cases 回填。
 11. CR-001:Schema MethodId 扩展,Stage 3 前解决。
+12. (ADR-007 已记录)Stage 3:首个真实 Calculator = bazi(基于 lunar-javascript)+ Golden Cases 对拍 + 首个垂直切片 Skill 链路;liuren 延后并保持 Coming Soon。
 
 ## Architecture Decisions
 
-见 `docs/decisions/ADR-001` ~ `ADR-006`。
+见 `docs/decisions/ADR-001` ~ `ADR-007`。ADR-005 已被 ADR-007 取代(bazi 首个 Calculator / liuren 保持 Coming Soon / 权威路线 = Stage 1-A/B/C 后产品路线)。
+
+## Decision Log
+
+- 2026-08-14 **ADR-007 执行路线重排**:权威执行路线 = Stage 1-A/B/C 后产品路线;ADR-005 正式 supersede;Stage 3 首个真实 Calculator = `bazi`;V1 产品方法清单以 `apps/web/src/config/methods.ts` 为准,liuren 保持 Coming Soon。

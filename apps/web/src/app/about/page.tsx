@@ -13,13 +13,13 @@ export default function AboutPage() {
   return (
     <Section>
       <Container size="md">
-        <h1 className="text-heading font-semibold text-text-primary">关于平台</h1>
+        <h1 className="font-serif text-heading font-semibold text-text-primary">关于平台</h1>
         <p className="mt-4 text-body text-text-secondary">
           fate-platform 是一个面向年轻用户的东方术数与西方星象文化探索平台。
           排盘由确定性算法完成,解释由 AI 基于结构化盘面与可追溯知识生成。
         </p>
 
-        <h2 id="disclaimer" className="mt-10 text-heading-sm font-semibold text-text-primary">
+        <h2 id="disclaimer" className="mt-10 font-serif text-heading-sm font-semibold text-text-primary">
           使用声明
         </h2>
         <p className="mt-3 text-body-sm text-text-muted">
