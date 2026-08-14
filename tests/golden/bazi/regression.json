@@ -1,0 +1,3265 @@
+{
+  "schema": "bazi-regression-v1",
+  "kind": "REGRESSION_FIXTURES_SELF_CONSISTENCY",
+  "generatedBy": "lunar-javascript@1.7.7 via method-core (自一致性,非 Ground Truth)",
+  "generatedAt": "2026-08-14T13:33:30.761Z",
+  "note": "本文件所有 expected 均由本 Calculator 生成,仅用于确定性/回归/契约校验;不得视为外部基准。见 STAGE3_A_REPORT.md §Golden Cases。",
+  "cases": [
+    {
+      "id": "bazi-reg-001-01",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "1990-06-15",
+        "birthTime": "09:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "辛",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "巳"
+        },
+        "tenGods": [
+          "劫财",
+          "伤官",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 0,
+          "fire": 3,
+          "earth": 0,
+          "metal": 2,
+          "water": 3
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-02",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "1993-11-02",
+        "birthTime": "14:30",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "酉"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "戌"
+        },
+        "dayPillar": {
+          "stem": "丁",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "丁",
+          "branch": "未"
+        },
+        "tenGods": [
+          "七杀",
+          "正官",
+          "比肩",
+          "比肩"
+        ],
+        "fiveElements": {
+          "wood": 0,
+          "fire": 2,
+          "earth": 2,
+          "metal": 1,
+          "water": 3
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-03",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "1995-03-21",
+        "birthTime": "18:45",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "dayPillar": {
+          "stem": "辛",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "丁",
+          "branch": "酉"
+        },
+        "tenGods": [
+          "偏财",
+          "偏印",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 1,
+          "metal": 2,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-04",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "1997-08-09",
+        "birthTime": "06:15",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "丁",
+          "branch": "丑"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "申"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "卯"
+        },
+        "tenGods": [
+          "偏财",
+          "正官",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 3,
+          "metal": 1,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-05",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "1999-12-24",
+        "birthTime": "22:10",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "戌"
+        },
+        "hourPillar": {
+          "stem": "丁",
+          "branch": "亥"
+        },
+        "tenGods": [
+          "正印",
+          "七杀",
+          "比肩",
+          "正官"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 2,
+          "earth": 2,
+          "metal": 1,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-06",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2001-05-17",
+        "birthTime": "11:25",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "辛",
+          "branch": "巳"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "巳"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "tenGods": [
+          "劫财",
+          "伤官",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 0,
+          "fire": 3,
+          "earth": 1,
+          "metal": 2,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-07",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2003-09-28",
+        "birthTime": "16:40",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "monthPillar": {
+          "stem": "辛",
+          "branch": "酉"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "申"
+        },
+        "tenGods": [
+          "正印",
+          "正官",
+          "比肩",
+          "偏印"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 0,
+          "earth": 2,
+          "metal": 3,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-08",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2005-01-12",
+        "birthTime": "07:55",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丁",
+          "branch": "丑"
+        },
+        "dayPillar": {
+          "stem": "丙",
+          "branch": "申"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "辰"
+        },
+        "tenGods": [
+          "偏印",
+          "劫财",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 2,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-09",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2007-07-07",
+        "birthTime": "20:05",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "丁",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "丁",
+          "branch": "未"
+        },
+        "dayPillar": {
+          "stem": "壬",
+          "branch": "寅"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "戌"
+        },
+        "tenGods": [
+          "正财",
+          "正财",
+          "比肩",
+          "偏印"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 2,
+          "earth": 2,
+          "metal": 1,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-10",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2009-10-31",
+        "birthTime": "03:35",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "丑"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "戌"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "酉"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "tenGods": [
+          "比肩",
+          "正官",
+          "比肩",
+          "正印"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 4,
+          "metal": 1,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-11",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2011-02-14",
+        "birthTime": "12:50",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "辛",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "庚",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "tenGods": [
+          "劫财",
+          "比肩",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 0,
+          "metal": 3,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-12",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2013-06-22",
+        "birthTime": "23:15",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "巳"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "tenGods": [
+          "偏财",
+          "劫财",
+          "比肩",
+          "正印"
+        ],
+        "fiveElements": {
+          "wood": 0,
+          "fire": 3,
+          "earth": 3,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-13",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2015-11-08",
+        "birthTime": "08:20",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "未"
+        },
+        "monthPillar": {
+          "stem": "丁",
+          "branch": "亥"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "辰"
+        },
+        "tenGods": [
+          "正官",
+          "正印",
+          "比肩",
+          "偏印"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 2,
+          "earth": 3,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-14",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2017-04-19",
+        "birthTime": "17:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "丁",
+          "branch": "酉"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "dayPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "丁",
+          "branch": "酉"
+        },
+        "tenGods": [
+          "劫财",
+          "偏印",
+          "比肩",
+          "劫财"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 3,
+          "earth": 1,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-15",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2019-08-26",
+        "birthTime": "13:45",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "申"
+        },
+        "dayPillar": {
+          "stem": "乙",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "正印",
+          "比肩",
+          "偏印"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 0,
+          "earth": 3,
+          "metal": 1,
+          "water": 3
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-16",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2021-12-05",
+        "birthTime": "10:30",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "辛",
+          "branch": "丑"
+        },
+        "monthPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "dayPillar": {
+          "stem": "丁",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "巳"
+        },
+        "tenGods": [
+          "偏财",
+          "食神",
+          "比肩",
+          "偏印"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 2,
+          "earth": 2,
+          "metal": 1,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-17",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2023-03-15",
+        "birthTime": "19:10",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "乙",
+          "branch": "卯"
+        },
+        "dayPillar": {
+          "stem": "壬",
+          "branch": "申"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "戌"
+        },
+        "tenGods": [
+          "劫财",
+          "伤官",
+          "比肩",
+          "偏印"
+        ],
+        "fiveElements": {
+          "wood": 3,
+          "fire": 0,
+          "earth": 1,
+          "metal": 2,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-18",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2025-07-30",
+        "birthTime": "05:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "乙",
+          "branch": "巳"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "tenGods": [
+          "正财",
+          "伤官",
+          "比肩",
+          "正印"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 1,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-19",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2026-09-18",
+        "birthTime": "21:30",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "丙",
+          "branch": "午"
+        },
+        "monthPillar": {
+          "stem": "丁",
+          "branch": "酉"
+        },
+        "dayPillar": {
+          "stem": "乙",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "丁",
+          "branch": "亥"
+        },
+        "tenGods": [
+          "伤官",
+          "食神",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 4,
+          "earth": 1,
+          "metal": 1,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-001-20",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "normal",
+      "input": {
+        "birthDate": "2028-01-25",
+        "birthTime": "15:55",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "丁",
+          "branch": "未"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "丑"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "酉"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "申"
+        },
+        "tenGods": [
+          "偏印",
+          "偏财",
+          "比肩",
+          "正财"
+        ],
+        "fiveElements": {
+          "wood": 0,
+          "fire": 1,
+          "earth": 3,
+          "metal": 2,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-01a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-02-04",
+        "birthTime": "16:25",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "乙",
+          "branch": "丑"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "戌"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "申"
+        },
+        "tenGods": [
+          "正财",
+          "正官",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 0,
+          "earth": 3,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-02b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-02-04",
+        "birthTime": "16:29",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "戌"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "申"
+        },
+        "tenGods": [
+          "七杀",
+          "偏印",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 3,
+          "metal": 2,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-03a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-03-05",
+        "birthTime": "10:20",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "丁",
+          "branch": "巳"
+        },
+        "tenGods": [
+          "七杀",
+          "偏印",
+          "比肩",
+          "正印"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 3,
+          "earth": 3,
+          "metal": 0,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-04b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-03-05",
+        "birthTime": "10:24",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丁",
+          "branch": "卯"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "丁",
+          "branch": "巳"
+        },
+        "tenGods": [
+          "七杀",
+          "正印",
+          "比肩",
+          "正印"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 3,
+          "earth": 3,
+          "metal": 0,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-05a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-04-04",
+        "birthTime": "15:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丁",
+          "branch": "卯"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "戌"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "申"
+        },
+        "tenGods": [
+          "七杀",
+          "正印",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 3,
+          "metal": 2,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-06b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-04-04",
+        "birthTime": "15:04",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "辰"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "戌"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "申"
+        },
+        "tenGods": [
+          "七杀",
+          "比肩",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 0,
+          "earth": 5,
+          "metal": 2,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-07a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-05-05",
+        "birthTime": "08:08",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "辰"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "辰"
+        },
+        "tenGods": [
+          "正官",
+          "劫财",
+          "比肩",
+          "劫财"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 1,
+          "earth": 6,
+          "metal": 0,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-08b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-05-05",
+        "birthTime": "08:12",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "辰"
+        },
+        "tenGods": [
+          "正官",
+          "比肩",
+          "比肩",
+          "劫财"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 2,
+          "earth": 5,
+          "metal": 0,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-09a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-06-05",
+        "birthTime": "12:07",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "tenGods": [
+          "偏财",
+          "正印",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 2,
+          "earth": 2,
+          "metal": 1,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-10b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-06-05",
+        "birthTime": "12:11",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "tenGods": [
+          "偏财",
+          "比肩",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 2,
+          "earth": 1,
+          "metal": 2,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-11a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-07-06",
+        "birthTime": "22:18",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "dayPillar": {
+          "stem": "辛",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "tenGods": [
+          "正财",
+          "劫财",
+          "比肩",
+          "偏印"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 1,
+          "earth": 3,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-12b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-07-06",
+        "birthTime": "22:22",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "辛",
+          "branch": "未"
+        },
+        "dayPillar": {
+          "stem": "辛",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "己",
+          "branch": "亥"
+        },
+        "tenGods": [
+          "正财",
+          "比肩",
+          "比肩",
+          "偏印"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 0,
+          "earth": 4,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-13a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-08-07",
+        "birthTime": "08:07",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "辛",
+          "branch": "未"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "辰"
+        },
+        "tenGods": [
+          "伤官",
+          "偏印",
+          "比肩",
+          "正财"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 3,
+          "metal": 1,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-14b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-08-07",
+        "birthTime": "08:11",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "申"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "辰"
+        },
+        "tenGods": [
+          "伤官",
+          "劫财",
+          "比肩",
+          "正财"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 1,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-15a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-09-07",
+        "birthTime": "11:09",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "申"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "戌"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "tenGods": [
+          "比肩",
+          "偏印",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-16b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-09-07",
+        "birthTime": "11:13",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "酉"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "戌"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "tenGods": [
+          "比肩",
+          "正印",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-17a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-10-08",
+        "birthTime": "02:57",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "酉"
+        },
+        "dayPillar": {
+          "stem": "乙",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "丁",
+          "branch": "丑"
+        },
+        "tenGods": [
+          "劫财",
+          "偏印",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 2,
+          "earth": 2,
+          "metal": 1,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-18b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-10-08",
+        "birthTime": "03:01",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "戌"
+        },
+        "dayPillar": {
+          "stem": "乙",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "寅"
+        },
+        "tenGods": [
+          "劫财",
+          "劫财",
+          "比肩",
+          "正财"
+        ],
+        "fiveElements": {
+          "wood": 4,
+          "fire": 1,
+          "earth": 3,
+          "metal": 0,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-19a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-11-07",
+        "birthTime": "06:18",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "戌"
+        },
+        "dayPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "tenGods": [
+          "劫财",
+          "劫财",
+          "比肩",
+          "偏财"
+        ],
+        "fiveElements": {
+          "wood": 4,
+          "fire": 0,
+          "earth": 3,
+          "metal": 0,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-20b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-11-07",
+        "birthTime": "06:22",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "dayPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "tenGods": [
+          "劫财",
+          "比肩",
+          "比肩",
+          "偏财"
+        ],
+        "fiveElements": {
+          "wood": 4,
+          "fire": 0,
+          "earth": 2,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-21a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-12-06",
+        "birthTime": "23:15",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "乙",
+          "branch": "亥"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "tenGods": [
+          "比肩",
+          "劫财",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 3,
+          "fire": 1,
+          "earth": 2,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-22b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-12-06",
+        "birthTime": "23:19",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "tenGods": [
+          "比肩",
+          "食神",
+          "比肩",
+          "食神"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 2,
+          "earth": 2,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-23a",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-01-06",
+        "birthTime": "04:47",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "tenGods": [
+          "偏财",
+          "正官",
+          "比肩",
+          "正印"
+        ],
+        "fiveElements": {
+          "wood": 3,
+          "fire": 2,
+          "earth": 1,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-002-24b",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "jieqi-boundary",
+      "input": {
+        "birthDate": "2024-01-06",
+        "birthTime": "04:51",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "乙",
+          "branch": "丑"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "正印"
+        ],
+        "fiveElements": {
+          "wood": 3,
+          "fire": 2,
+          "earth": 2,
+          "metal": 0,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-003-01",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "year-boundary",
+      "input": {
+        "birthDate": "2022-02-01",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "辛",
+          "branch": "丑"
+        },
+        "monthPillar": {
+          "stem": "辛",
+          "branch": "丑"
+        },
+        "dayPillar": {
+          "stem": "乙",
+          "branch": "酉"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "午"
+        },
+        "tenGods": [
+          "七杀",
+          "七杀",
+          "比肩",
+          "正印"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 1,
+          "earth": 2,
+          "metal": 3,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-003-02",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "year-boundary",
+      "input": {
+        "birthDate": "2022-02-04",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "壬",
+          "branch": "寅"
+        },
+        "monthPillar": {
+          "stem": "壬",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "子"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "午"
+        },
+        "tenGods": [
+          "偏财",
+          "偏财",
+          "比肩",
+          "比肩"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 0,
+          "water": 3
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-003-03",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "year-boundary",
+      "input": {
+        "birthDate": "2023-02-03",
+        "birthTime": "23:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "壬",
+          "branch": "寅"
+        },
+        "monthPillar": {
+          "stem": "癸",
+          "branch": "丑"
+        },
+        "dayPillar": {
+          "stem": "壬",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "壬",
+          "branch": "子"
+        },
+        "tenGods": [
+          "比肩",
+          "劫财",
+          "比肩",
+          "比肩"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 0,
+          "earth": 2,
+          "metal": 0,
+          "water": 5
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-003-04",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "year-boundary",
+      "input": {
+        "birthDate": "2023-02-05",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "癸",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "甲",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "tenGods": [
+          "正印",
+          "比肩",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 4,
+          "fire": 2,
+          "earth": 0,
+          "metal": 1,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-003-05",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "year-boundary",
+      "input": {
+        "birthDate": "2024-02-10",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "庚",
+          "branch": "午"
+        },
+        "tenGods": [
+          "比肩",
+          "食神",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 3,
+          "fire": 2,
+          "earth": 2,
+          "metal": 1,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-004-01",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "zi-hour",
+      "input": {
+        "birthDate": "2000-01-01",
+        "birthTime": "22:59",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "亥"
+        },
+        "tenGods": [
+          "劫财",
+          "偏印",
+          "比肩",
+          "正财"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 2,
+          "earth": 2,
+          "metal": 0,
+          "water": 3
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-004-02",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "zi-hour",
+      "input": {
+        "birthDate": "2000-01-01",
+        "birthTime": "23:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "tenGods": [
+          "劫财",
+          "偏印",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 2,
+          "earth": 2,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-004-03",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "zi-hour",
+      "input": {
+        "birthDate": "2000-01-01",
+        "birthTime": "23:30",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "tenGods": [
+          "劫财",
+          "偏印",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 2,
+          "earth": 2,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-004-04",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "zi-hour",
+      "input": {
+        "birthDate": "2000-01-01",
+        "birthTime": "23:59",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "午"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "tenGods": [
+          "劫财",
+          "偏印",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 2,
+          "earth": 2,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-004-05",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "zi-hour",
+      "input": {
+        "birthDate": "2000-01-02",
+        "birthTime": "00:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "tenGods": [
+          "比肩",
+          "正印",
+          "比肩",
+          "正官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 3,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-004-06",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "zi-hour",
+      "input": {
+        "birthDate": "2000-01-02",
+        "birthTime": "00:01",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "tenGods": [
+          "比肩",
+          "正印",
+          "比肩",
+          "正官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 3,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-004-07",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "zi-hour",
+      "input": {
+        "birthDate": "2000-01-02",
+        "birthTime": "00:30",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "tenGods": [
+          "比肩",
+          "正印",
+          "比肩",
+          "正官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 3,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-004-08",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "zi-hour",
+      "input": {
+        "birthDate": "2000-01-02",
+        "birthTime": "01:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "丑"
+        },
+        "tenGods": [
+          "比肩",
+          "正印",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 4,
+          "metal": 0,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-004-09",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "zi-hour",
+      "input": {
+        "birthDate": "2000-01-02",
+        "birthTime": "01:59",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "己",
+          "branch": "卯"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "己",
+          "branch": "未"
+        },
+        "hourPillar": {
+          "stem": "乙",
+          "branch": "丑"
+        },
+        "tenGods": [
+          "比肩",
+          "正印",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 4,
+          "metal": 0,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-004-10",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "zi-hour",
+      "input": {
+        "birthDate": "2024-02-04",
+        "birthTime": "23:45",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "戊",
+          "branch": "戌"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "tenGods": [
+          "七杀",
+          "偏印",
+          "比肩",
+          "七杀"
+        ],
+        "fiveElements": {
+          "wood": 3,
+          "fire": 1,
+          "earth": 3,
+          "metal": 0,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-005-01",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "leap-special",
+      "input": {
+        "birthDate": "2024-02-29",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "戊",
+          "branch": "午"
+        },
+        "tenGods": [
+          "伤官",
+          "正财",
+          "比肩",
+          "正官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 2,
+          "earth": 2,
+          "metal": 0,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-005-02",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "leap-special",
+      "input": {
+        "birthDate": "2020-02-29",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "子"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "壬",
+          "branch": "寅"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "午"
+        },
+        "tenGods": [
+          "偏印",
+          "七杀",
+          "比肩",
+          "偏财"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 2,
+          "earth": 1,
+          "metal": 1,
+          "water": 2
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-005-03",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "leap-special",
+      "input": {
+        "birthDate": "2000-02-29",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "丁",
+          "branch": "巳"
+        },
+        "hourPillar": {
+          "stem": "丙",
+          "branch": "午"
+        },
+        "tenGods": [
+          "正财",
+          "伤官",
+          "比肩",
+          "劫财"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 4,
+          "earth": 2,
+          "metal": 1,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-005-04",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "leap-special",
+      "input": {
+        "birthDate": "2100-02-28",
+        "birthTime": "12:00",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "辛",
+          "branch": "丑"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "午"
+        },
+        "tenGods": [
+          "劫财",
+          "正印",
+          "比肩",
+          "正财"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 3,
+          "water": 0
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-005-05",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "leap-special",
+      "input": {
+        "birthDate": "2000-12-31",
+        "birthTime": "23:59",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "monthPillar": {
+          "stem": "戊",
+          "branch": "子"
+        },
+        "dayPillar": {
+          "stem": "癸",
+          "branch": "亥"
+        },
+        "hourPillar": {
+          "stem": "甲",
+          "branch": "子"
+        },
+        "tenGods": [
+          "正印",
+          "正官",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 1,
+          "fire": 0,
+          "earth": 2,
+          "metal": 1,
+          "water": 4
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-006-01",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "timezone",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "Asia/Shanghai",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-006-02",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "timezone",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "America/New_York",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-006-03",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "timezone",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "Europe/London",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-006-04",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "timezone",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "UTC",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-006-05",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "timezone",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "Asia/Tokyo",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-006-06",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "timezone",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "Australia/Sydney",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-006-07",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "timezone",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "Pacific/Honolulu",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-006-08",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "timezone",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "Asia/Kolkata",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-006-09",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "timezone",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "Europe/Berlin",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    },
+    {
+      "id": "bazi-reg-006-10",
+      "method": "bazi",
+      "status": "REGRESSION",
+      "category": "timezone",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "America/Los_Angeles",
+        "useTrueSolarTime": false
+      },
+      "expected": {
+        "yearPillar": {
+          "stem": "甲",
+          "branch": "申"
+        },
+        "monthPillar": {
+          "stem": "丙",
+          "branch": "寅"
+        },
+        "dayPillar": {
+          "stem": "庚",
+          "branch": "辰"
+        },
+        "hourPillar": {
+          "stem": "癸",
+          "branch": "未"
+        },
+        "tenGods": [
+          "偏财",
+          "七杀",
+          "比肩",
+          "伤官"
+        ],
+        "fiveElements": {
+          "wood": 2,
+          "fire": 1,
+          "earth": 2,
+          "metal": 2,
+          "water": 1
+        }
+      },
+      "note": "REGRESSION(自一致性):expected 由本 Calculator 生成,非外部 Ground Truth;仅用于确定性/回归校验。"
+    }
+  ]
+}

@@ -20,7 +20,11 @@
 
 | id | 日期 | 状态 |
 |---|---|---|
-| golden-001 | (模板,输入待回填) | 结构模板冻结(Schema Review Gate);**GAP:0 例已核验** — Stage 3 与万年历对拍 ≥50 例后回填 expected |
+| golden-001 | (模板,输入待回填) | 结构模板(UNVERIFIED / PLACEHOLDER);runner SKIP |
+| regression.json | 74 例(普通20/节气边界24/年界5/子时10/闰年特殊5/时区10) | **REGRESSION(自一致性,非 Ground Truth)** — 确定性/回归/契约校验,不计入 VERIFIED |
+
+> Stage 3-A 状态:**Verified = 0**(外部独立对拍待完成)。runner:`node scripts/verify-bazi-golden.mjs`。
+> 合法 Ground Truth 来源:权威万年历对拍 / 已确认历法工具 / 人工核验公开资料 / 多独立算法一致。禁止 LLM 生成值作为 expected(TEST_STRATEGY §6)。
 
 ## meihua(梅花)
 
