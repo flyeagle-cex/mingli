@@ -62,3 +62,8 @@
 - 知识层来源许可逐条登记于 `knowledge/bazi/SOURCES.md`(APPROVED / RESEARCH_ONLY / BLOCKED / UNKNOWN)。
 - jinchenma94/bazi-skill、dzcmemory-web/bazi-ziwei-skill 许可证未能在沙箱核验 → **RESEARCH_ONLY**,未复制任何内容(仅架构/规则参考)。
 - 公版古籍(渊海子平/三命通会/滴天髓 等)仅以自写结构化摘要引用,无原文摘录、不保存整书、不使用现代点校/译文文本。
+## LLM Provider(Stage 5-A)
+
+- 解释层直接调用 DeepSeek Chat Completions API(HTTPS,fetch,**未引入新 npm SDK**)。
+- 密钥仅 server-side(env DEEPSEEK_API_KEY 或本机 ~/.dsh/.credentials.yaml),不提交仓库、不进入浏览器。
+- 模型由响应元数据记录(如 deepseek-v4-flash);温度 0.4(相对低随机)。
