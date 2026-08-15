@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 6-D — Bazi Knowledge + Skill + Reusable Platform Vertical Slice(已完成,待 checkpoint;READY_FOR_STAGE6_E)**
+**Stage 6-E — Liuren Knowledge + Skill + Reusable Platform Vertical Slice(已完成,待 checkpoint;READY_FOR_STAGE6_F)**
 
 
 
@@ -13,6 +13,25 @@
 
 
 
+
+## Stage 6-E 进度
+
+- [x] Liuren Calculator 自研并冻结(WP-A/§7):天地盘/四柱干支/月将(中气定将)/占时/四课/三传九宗门/贵人/十二天将(ADR-008 冻结口径)
+- [x] Liuren Chart Schema(WP-B):packages/schemas/src/liuren.ts;复用公共 VerificationStatus
+- [x] Deterministic Feature Extractor(WP-C):method-core/src/liuren/features.ts;稳定 featureIds 白名单(liuren.*)
+- [x] Knowledge MVP(WP-D):knowledge/liuren 18 条 + SOURCES,全部 provenance
+- [x] Query-aware Evidence(WP-E):retrieval.ts;methodId=liuren 强制;coverage 指标
+- [x] Three-Method Isolation(P0):Astrology/Bazi/Liuren 证据/Feature/Skill 全隔离
+- [x] Liuren Skill(WP-F):skills/eastern/liuren/core-reading(HARD RULES + 安全边界)
+- [x] Consistency Guard(WP-G):FOUR_LESSONS/THREE_TRANSMISSIONS/INITIAL_TRANSMISSION/LESSON_TYPE/MONTH_GENERAL/NOBLEMAN_CONFLICT + INVALID_FEATURE_REF/WRONG_METHOD_EVIDENCE/UNSUPPORTED_FACT_CLAIM;fail closed
+- [x] Prompt Injection Boundary(§24):恶意 evidence 不改变课盘 Truth
+- [x] MethodRuntime 注册(WP-H):liuren + astrology + bazi 三 Method 并存;platform core 零修改
+- [x] Liuren API(WP-I):POST create / GET [id] / interpret / chat / delete
+- [x] Liuren UI(WP-J):LiurenReadingPage(结构化表单 + 天地盘/四课/三传/解读/追问)
+- [x] E2E-01..10 全 PASS(真实 DeepSeek);Astrology + Bazi 全量回归 24/24 PASS
+- [x] Platform Reuse Audit:STRONG_REUSE(stage6e_platform_reuse_report.json;platform core 0 修改)
+- [x] ADR-008(大六壬计算口径冻结)
+- [x] STAGE6E_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE6_F)+ stage6e_summary.json
 
 ## Stage 6-D 进度
 

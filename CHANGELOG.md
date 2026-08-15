@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 2026-08-15 — Stage 6-E: Liuren Knowledge + Skill + Reusable Platform Vertical Slice
+
+- Liuren(大六壬)成为第三个真实 Method,验证 Stage 6-C/6-D 公共 Method Platform 跨方法复用(STRONG_REUSE,platform core 零修改);
+- 自研确定性起课引擎 method-core/src/liuren:天地盘/四柱干支/月将(中气定将)/占时/四课/三传九宗门/贵人/十二天将(ADR-008 冻结);
+- New schema:packages/schemas/src/liuren.ts(LiurenChartData/LiurenFeatureSet/LiurenInterpretation,复用 VerificationStatus);
+- New deterministic features:method-core/src/liuren/features.ts(featureIds 白名单 liuren.*,无 LLM);
+- New interpretation-core/src/liuren/:retrieval(query-aware)/consistency(guard)/interpretation/chat/method-runtime;
+- New skill:skills/eastern/liuren/core-reading(HARD RULES + 非宿命化安全边界);
+- New knowledge:knowledge/liuren(18 条 + SOURCES,全部 provenance);
+- New API:/api/readings/liuren(create/get/interpret/chat/delete,共享 lifecycle + 限流 + 结构化错误);
+- New UI:/method/liuren → LiurenReadingPage(结构化表单 + 天地盘/四课/三传/解读/追问);
+- Three-method isolation(Astrology/Bazi/Liuren 证据/Feature/Skill 全隔离)+ prompt injection boundary + guard fail-closed;
+- Verification:verify-liuren-calculator 16 + verify-liuren-production 22;全量 24 个 verify 脚本 PASS;E2E-01..10(真实 DeepSeek)全通过;Astrology + Bazi 全回归 PASS;
+- Platform reuse:sharedFilesChanged=6(index 导出 + d.ts 类型声明 + 重复导出清理),platformCore=0;methodSpecific=22 files/~2432 lines + 18 knowledge;
+- ADR-008:大六壬计算口径冻结(月将中气定将/昼夜/天地盘/四课/九宗门/贵人/布将;流派差异诚实标注);
+- Known warnings:liuren knowledge MVP / 三传九宗门 IMPLEMENTED(独立对拍待补)/ 遁干神煞流年 V1 外 / 进程内限流 / 无第二 LLM;
+- Next stage:Stage 6-F(第四 Method 或 Liuren 增强)。
 ## 2026-08-15 — Stage 6-D: Bazi Knowledge + Skill + Reusable Platform Vertical Slice
 
 - Bazi 成为第二个真实 Method,验证 Stage 6-C 公共 Method Platform 可复用(STRONG_REUSE,platform core 零修改);

@@ -1,0 +1,60 @@
+{
+  "verdict": "STRONG_REUSE",
+  "generatedAt": "2026-08-15T13:31:41.915Z",
+  "baseTag": "stage6d-bazi-vertical-slice",
+  "sharedModulesReused": [
+    "ReadingRepository (FileSystemReadingRepository + InMemoryReadingRepository)",
+    "Reading Lifecycle (createReading/interpretReading/chatWithReading/getReading/deleteReading)",
+    "MethodRuntime registry (registerMethodRuntime/getMethodRuntime)",
+    "PlatformObserver (requestId/events/timing/redact)",
+    "PlatformErrorImpl + statusOf + isRetryable + isDeterministicRejection",
+    "withBoundedRetry + withTimeout",
+    "FixedWindowRateLimiter + clientRateLimitKey",
+    "Model Provider abstraction (DeepSeekProvider/StubProvider)",
+    "parseModelJson/validate shared utilities",
+    "VersionAudit wiring",
+    "Conversation framework (appendChatMessage on same readingId)",
+    "Citation framework (evidenceRefs + sources trace)",
+    "VerificationStatus enum (reused, no new enum)"
+  ],
+  "sharedModulesModified": [],
+  "modificationReasons": [],
+  "methodSpecificFiles": {
+    "count": 22,
+    "lines": 2432,
+    "knowledgeEntries": 18,
+    "breakdown": {
+      "schemas": 180,
+      "method-core liuren (8 files)": 698,
+      "interpretation-core liuren (6 files)": 636,
+      "api routes (7 files)": 188,
+      "UI LiurenReadingPage": 233,
+      "skill SKILL.md": 66,
+      "verify scripts": 341,
+      "e2e script": 170
+    }
+  },
+  "sharedFilesChanged": {
+    "count": 6,
+    "platformCoreFilesChanged": 0,
+    "linesAdded": 44,
+    "linesModified": 8,
+    "details": [
+      "packages/interpretation-core/src/index.ts (+1 export line: liuren/index)",
+      "packages/method-core/src/index.ts (+3: liuren export + registerLiurenAdapter)",
+      "packages/method-core/src/lunar-javascript.d.ts (+32: Solar class declaration for liuren time base; 类型声明扩展, 非算法)",
+      "packages/schemas/src/index.ts (+1 export line: liuren)",
+      "packages/schemas/src/bazi-reading.ts (-3: 移除重复 BaziFortuneChart 导出, 修复 export * 冲突; 行为不变)",
+      "apps/web/src/app/method/[slug]/page.tsx (+6: liuren → LiurenReadingPage)"
+    ],
+    "note": "零共享 Platform 核心修改(packages/interpretation-core/src/platform/ 未动);d.ts 为类型声明扩展(非算法修改);bazi-reading.ts 为重复导出清理(非行为变化)。"
+  },
+  "crossMethodChecks": {
+    "liurenEvidenceHasAstrology": 0,
+    "liurenEvidenceHasBazi": 0,
+    "astrologyEvidenceHasLiuren": 0,
+    "baziEvidenceHasLiuren": 0,
+    "featureIdCrossContamination": 0,
+    "skillCrossContamination": 0
+  }
+}
