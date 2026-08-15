@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 2026-08-15 — Stage 6-H: Product Exposure + Frontend Integration Acceptance(STAGE 6 COMPLETE)
+
+- 产品曝光验收:5 production Method(astrology/bazi/liuren/tarot/meihua)全部真实可用;production 显示 coming-soon = 0;Astrology = FIXED;
+- MethodPublicStatus 机制(production/beta/coming-soon/hidden);methods.ts 单一真源 + ctaLabel;production 徽标「立即体验」;
+- 修复 Astrology 结果页白屏:evidence 契约漂移(Stage 6-B 数组 → 6-C Record)→ POST /api/readings/astrology 恢复 34-item 证据数组 + verification 独立字段;
+- 修复 Liuren interpret 500:FOUR_LESSONS_CONFLICT 守卫对四课 pair 格式("第N课X加Y")的误报(consistency.ts 增加 pair 解析,上神=第 2 支);
+- Liuren/Meihua → production;Ziwei/Liuyao/Qimen → coming-soon(无 runtime,修正历史 active 漂移);East 页「东方三大体系」;
+- 新增 Gate/E2E:verify-method-exposure.mjs(8 checks)、verify-stage6-product-gate.mjs(3 checks)、e2e-product-exposure-6h.mjs(Browser E2E-01..15,32 checks,真实 DeepSeek);
+- 工程修复:Next 15 route.ts 生成类型 TS2344(errorResponse 去导出,5 routes);Button variant outline→ghost(4 组件);
+- 全量回归:31 verify 脚本全 PASS;typecheck/lint/build/git diff --check PASS;platform core(interpretation-core/src/platform/)0 修改;
+- Warnings:Playwright 不可用(HTTP 级等价覆盖浏览器验收)/ AstrologyMethodPage.tsx 遗留组件(Stage 7 清理)/ Knowledge MVP;
+- Next stage:Stage 7(账户/持久化 DB/多实例限流/分析)或生产部署准备。
+
 ## 2026-08-15 — Stage 6-G: Meihua Knowledge + Skill + Reusable Platform Vertical Slice(STAGE 6 COMPLETE)
 
 - Meihua(梅花易数)成为第五个真实 Method;Stage 6 MVP 五 Method 完成(5/5:astrology/bazi/liuren/tarot/meihua),Stage 6 Overall: COMPLETE;

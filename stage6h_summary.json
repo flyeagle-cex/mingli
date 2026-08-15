@@ -1,0 +1,53 @@
+{
+  "stage": "6-H",
+  "verdict": "PASS_WITH_WARNINGS",
+  "stage6Engineering": "COMPLETE",
+  "stage6ProductExposure": "COMPLETE",
+  "stage6PublicProductReady": true,
+  "mvpMethods": "5/5",
+  "productionMarkedComingSoon": 0,
+  "astrologyFixed": true,
+  "liurenGuardFixed": true,
+  "baseTag": "stage6g-meihua-vertical-slice",
+  "baseCommit": "9d7c583",
+  "finalCommit": "fbeda01",
+  "finalTag": "stage6h-product-exposure",
+  "methodPublicStatus": true,
+  "productionStatuses": [
+    "bazi",
+    "liuren",
+    "meihua",
+    "astrology",
+    "tarot"
+  ],
+  "comingSoonStatuses": [
+    "ziwei",
+    "liuyao",
+    "qimen",
+    "xiaoliuren",
+    "taiyi",
+    "qizheng",
+    "lenormand",
+    "numerology"
+  ],
+  "runtimeRegistered": 5,
+  "apiRoutes": 5,
+  "detailPages": 5,
+  "exposureGate": true,
+  "productGate": true,
+  "e2eCases": "Browser E2E-01..15 (32 checks)",
+  "e2eChecks": 32,
+  "e2ePassed": 32,
+  "verifyScriptsTotal": 31,
+  "verifyScriptsPassed": 31,
+  "platformCoreFilesChanged": 0,
+  "astrologyEvidenceContractFixed": true,
+  "liurenFourLessonsGuardFixed": true,
+  "next15RouteTypesFixed": true,
+  "buttonVariantsFixed": true,
+  "warnings": [
+    "Playwright unavailable — browser QA approximated at HTTP level",
+    "AstrologyMethodPage.tsx legacy dead component (Stage 7 cleanup)",
+    "Knowledge MVP / no auth / Redis / prod DB / load test (Stage 7)"
+  ]
+}

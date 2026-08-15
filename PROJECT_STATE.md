@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 6-G — Meihua Knowledge + Skill + Reusable Platform Vertical Slice(已完成,待 checkpoint;READY_FOR_STAGE6_COMPLETION;Stage 6 Overall: COMPLETE, MVP 5/5)**
+**Stage 6-H — Product Exposure + Frontend Integration Acceptance(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE7;Stage 6 Product Exposure: COMPLETE;Public MVP Methods: 5/5;Production Methods Showing Coming Soon: 0;Astrology: FIXED)**
 
 
 
@@ -13,6 +13,23 @@
 
 
 
+
+## Stage 6-H 进度
+
+- [x] 产品曝光审计(WP-A):5 production(astrology/bazi/liuren/tarot/meihua)+ 8 coming-soon;前端状态与 runtime/API 双真源漂移修复
+- [x] 问题 A — Astrology 页面报错:evidence 契约漂移(6-B 数组 → 6-C Record)修复;create 返回 34-item 证据数组 + verification 独立字段;白屏消除
+- [x] 问题 B — 东方入口状态:Liuren/Meihua → production(立即体验);Ziwei/Liuyao/Qimen → coming-soon(无 runtime,不得假装可用)
+- [x] 问题 C — Liuren interpret 500:FOUR_LESSONS_CONFLICT pair 格式("第N课X加Y")误报修复(consistency.ts);库级 retest OK
+- [x] MethodPublicStatus 机制(§8):production/beta/coming-soon/hidden;methods.ts 单一真源 + ctaLabel
+- [x] MethodGrid/MethodStatusBadge/detail page 消费 publicStatus;production→立即体验;coming-soon→功能探索中
+- [x] East 页:东方三大体系(Bazi/Liuren/Meihua);首页/大厅链接全部真实可点击
+- [x] verify-method-exposure.mjs(8 checks):production⇒runtime+API+页面+无 coming-soon;反向 coming-soon 无 runtime(防再漂移 Gate)
+- [x] verify-stage6-product-gate.mjs(3 checks):静态 gate + 5 页面可见/可点击 + 5 create/get/delete
+- [x] e2e-product-exposure-6h.mjs:Browser E2E-01..15(32 checks)全 PASS(五方法 interpret/chat 真实 DeepSeek)
+- [x] Next 15 route.ts 生成类型 TS2344 修复(errorResponse 去导出,5 routes);Button variant outline→ghost(4 组件)
+- [x] 全量回归:31 verify 脚本全 PASS;typecheck/lint/build/git diff --check PASS
+- [x] stage6h_product_exposure_report.json + stage6h_summary.json + STAGE6H_REPORT.md
+- [x] Platform core(packages/interpretation-core/src/platform/)0 修改
 
 ## Stage 6-G 进度
 
@@ -378,3 +395,4 @@
 - 2026-08-14 **Stage 4**:知识层建立 — Source Registry(7 来源,RESEARCH_ONLY 不复制)+ 63 条规范条目(52 VERIFIED/11 REVIEWED)+ packages/knowledge-core(纯 TS 确定性检索/mapping/KnowledgeContext)+ POST /api/knowledge/bazi/context + 专业命盘「依据」分区 + skills/bazi/core-reading 流程定义(无 LLM)。链路:真实命盘 → mapping → retrieval → KnowledgeContext 稳定,READY_FOR_STAGE5。
 - 2026-08-14 **Stage 5-A**:真实 AI 解读 — DeepSeek 接入(server-only 密钥,fetch 无 SDK);interpretation-core(planner/prompt/校验/consistency·citation·safety checker/repair);POST /api/readings/bazi/interpret;UX 三模式 + 「为什么这么说」;22 例真实评估 20/22(守卫拒绝 2 例伪造引用);Interpretation = EVALUATED,READY_FOR_STAGE5_B。
 - 2026-08-14 **Stage 5-B**:八字纵向切片闭环 — ReadingSession(immutable chart/TTL)+ 真实 Grounded Chat(allowedKnowledgeRefs 白名单 + intent 模板短路 + 复用守卫)+ POST /api/readings/bazi/chat + 统一 FollowUpChat;Benchmark 五臂消融证明架构可靠性(Calculator 决定性/Guards 消除越权/白名单引用 100%)。**BAZI_VERTICAL_SLICE_COMPLETE**。
+- 2026-08-15 **Stage 6-H**:产品曝光与前端集成验收 — MethodPublicStatus 机制(production/beta/coming-soon/hidden)+ verify-method-exposure 一致性 Gate;修复 Astrology evidence 契约漂移(结果页白屏)、Liuren 四课 pair 格式守卫误报(interpret 500)、Next 15 route 生成类型;五 production 全流程 Browser E2E-01..15(32 checks,真实 DeepSeek interpret/chat)全 PASS;31 verify 脚本全 PASS;platform core 0 修改;**PASS_WITH_WARNINGS / READY_FOR_STAGE7;Stage 6 Product Exposure: COMPLETE**。

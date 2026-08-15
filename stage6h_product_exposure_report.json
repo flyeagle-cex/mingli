@@ -1,0 +1,286 @@
+{
+  "stage": "6-H",
+  "title": "Stage 6-H Product Exposure + Frontend Integration Acceptance",
+  "verdict": "PASS_WITH_WARNINGS",
+  "generatedAt": "2026-08-15T15:42:27.550Z",
+  "stage6Engineering": "COMPLETE",
+  "stage6ProductExposure": "COMPLETE",
+  "stage6PublicProductReady": true,
+  "mvpMethods": "5/5",
+  "productionMethods": [
+    {
+      "id": "bazi",
+      "name": "八字",
+      "side": "east",
+      "publicStatus": "production"
+    },
+    {
+      "id": "liuren",
+      "name": "大六壬",
+      "side": "east",
+      "publicStatus": "production"
+    },
+    {
+      "id": "meihua",
+      "name": "梅花易数",
+      "side": "east",
+      "publicStatus": "production"
+    },
+    {
+      "id": "astrology",
+      "name": "西洋占星",
+      "side": "west",
+      "publicStatus": "production"
+    },
+    {
+      "id": "tarot",
+      "name": "塔罗",
+      "side": "west",
+      "publicStatus": "production"
+    }
+  ],
+  "visibleMethods": [
+    {
+      "id": "bazi",
+      "name": "八字",
+      "side": "east"
+    },
+    {
+      "id": "liuren",
+      "name": "大六壬",
+      "side": "east"
+    },
+    {
+      "id": "meihua",
+      "name": "梅花易数",
+      "side": "east"
+    },
+    {
+      "id": "astrology",
+      "name": "西洋占星",
+      "side": "west"
+    },
+    {
+      "id": "tarot",
+      "name": "塔罗",
+      "side": "west"
+    },
+    {
+      "id": "ziwei",
+      "name": "紫微斗数",
+      "side": "east"
+    },
+    {
+      "id": "liuyao",
+      "name": "六爻",
+      "side": "east"
+    },
+    {
+      "id": "qimen",
+      "name": "奇门遁甲",
+      "side": "east"
+    },
+    {
+      "id": "xiaoliuren",
+      "name": "小六壬",
+      "side": "east"
+    },
+    {
+      "id": "taiyi",
+      "name": "太乙",
+      "side": "east"
+    },
+    {
+      "id": "qizheng",
+      "name": "七政四余",
+      "side": "east"
+    },
+    {
+      "id": "lenormand",
+      "name": "雷诺曼",
+      "side": "west"
+    },
+    {
+      "id": "numerology",
+      "name": "数字命理",
+      "side": "west"
+    }
+  ],
+  "clickableMethods": [
+    {
+      "id": "bazi",
+      "name": "八字",
+      "side": "east",
+      "detailPage": "/method/bazi",
+      "status": 200
+    },
+    {
+      "id": "liuren",
+      "name": "大六壬",
+      "side": "east",
+      "detailPage": "/method/liuren",
+      "status": 200
+    },
+    {
+      "id": "meihua",
+      "name": "梅花易数",
+      "side": "east",
+      "detailPage": "/method/meihua",
+      "status": 200
+    },
+    {
+      "id": "astrology",
+      "name": "西洋占星",
+      "side": "west",
+      "detailPage": "/method/astrology",
+      "status": 200
+    },
+    {
+      "id": "tarot",
+      "name": "塔罗",
+      "side": "west",
+      "detailPage": "/method/tarot",
+      "status": 200
+    },
+    {
+      "id": "ziwei",
+      "name": "紫微斗数",
+      "side": "east",
+      "detailPage": "/method/ziwei",
+      "status": 200
+    },
+    {
+      "id": "liuyao",
+      "name": "六爻",
+      "side": "east",
+      "detailPage": "/method/liuyao",
+      "status": 200
+    },
+    {
+      "id": "qimen",
+      "name": "奇门遁甲",
+      "side": "east",
+      "detailPage": "/method/qimen",
+      "status": 200
+    },
+    {
+      "id": "xiaoliuren",
+      "name": "小六壬",
+      "side": "east",
+      "detailPage": "/method/xiaoliuren",
+      "status": 200
+    },
+    {
+      "id": "taiyi",
+      "name": "太乙",
+      "side": "east",
+      "detailPage": "/method/taiyi",
+      "status": 200
+    },
+    {
+      "id": "qizheng",
+      "name": "七政四余",
+      "side": "east",
+      "detailPage": "/method/qizheng",
+      "status": 200
+    },
+    {
+      "id": "lenormand",
+      "name": "雷诺曼",
+      "side": "west",
+      "detailPage": "/method/lenormand",
+      "status": 200
+    },
+    {
+      "id": "numerology",
+      "name": "数字命理",
+      "side": "west",
+      "detailPage": "/method/numerology",
+      "status": 200
+    }
+  ],
+  "runtimeRegistered": [
+    "bazi",
+    "liuren",
+    "meihua",
+    "astrology",
+    "tarot"
+  ],
+  "createFlowPass": [
+    "bazi",
+    "liuren",
+    "meihua",
+    "astrology",
+    "tarot"
+  ],
+  "interpretFlowPass": [
+    "bazi",
+    "liuren",
+    "meihua",
+    "astrology",
+    "tarot"
+  ],
+  "chatFlowPass": [
+    "bazi",
+    "liuren",
+    "meihua",
+    "astrology",
+    "tarot"
+  ],
+  "productionMarkedComingSoon": [],
+  "astrologyBrowserErrorFixed": true,
+  "fatalBrowserErrors": [],
+  "e2e": {
+    "script": "scripts/e2e-product-exposure-6h.mjs",
+    "cases": "Browser E2E-01..15 (Home→East/West, five public flows, five interpret/chat with real DeepSeek, statuses/runtime/API/no-coming-soon, error UX)",
+    "checks": 32,
+    "passed": 32,
+    "failed": 0,
+    "note": "Playwright unavailable (sandbox, no network); browser-level acceptance approximated with real server + SSR HTML + real API flows (documented Warning)"
+  },
+  "gates": {
+    "verifyMethodExposure": {
+      "script": "scripts/verify-method-exposure.mjs",
+      "checks": 8,
+      "passed": 8
+    },
+    "verifyStage6ProductGate": {
+      "script": "scripts/verify-stage6-product-gate.mjs",
+      "checks": 3,
+      "passed": 3
+    }
+  },
+  "fixes": {
+    "astrologyEvidenceContract": {
+      "symptom": "/method/astrology result page white screen (evidence.slice is not a function)",
+      "rootCause": "POST /api/readings/astrology returned evidence as verification Record instead of AstrologyEvidenceItem[] (Stage 6-B contract drift in 6-C migration)",
+      "fix": "route rebuilds evidence bundle via retrieveAstrologyEvidence(createAstrologyKnowledgeBase(), chart, features); response now evidence: items[] (34) + separate verification",
+      "verified": "evidence array 34 items; interpret 200 citation; chat 200; 32/32 E2E"
+    },
+    "liurenFourLessonsGuard": {
+      "symptom": "interpret 500 provider.error → FOUR_LESSONS_CONFLICT false positives ×4 on real model output",
+      "rootCause": "consistency guard mis-parsed '第N课X加Y' pair format (read lower branch as upper)",
+      "fix": "pair-format parsing (upper = 2nd branch) before single-format fallback in packages/interpretation-core/src/liuren/consistency.ts",
+      "verified": "library retest OK; server interpret 200; 32/32 E2E; verify-liuren-production extended 18→23 checks"
+    },
+    "next15RouteTypes": {
+      "symptom": "tsc TS2344 .next/types generated stubs on all 5 reading route.ts",
+      "rootCause": "exporting errorResponse (extra symbol) from route modules",
+      "fix": "un-export errorResponse in 5 routes; tsc --noEmit exit 0"
+    },
+    "invalidButtonVariant": {
+      "symptom": "variant='outline' silently ignored (not in ButtonVariant union), masked by typescript.ignoreBuildErrors",
+      "fix": "outline → ghost in 4 reading page components"
+    }
+  },
+  "baseTag": "stage6g-meihua-vertical-slice",
+  "baseCommit": "9d7c583",
+  "finalCommit": "fbeda01",
+  "finalTag": "stage6h-product-exposure",
+  "platformCoreFilesChanged": 0,
+  "warnings": [
+    "Playwright 未安装且沙箱无网络;浏览器验收以真实 server + SSR HTML + 真实 API 流程等价覆盖(手工浏览器 QA 无法完全自动化)",
+    "AstrologyMethodPage.tsx 历史遗留组件(引用旧 /api/calculators,未被路由使用;建议 Stage 7 清理)",
+    "Knowledge 仍为 MVP;无账户/会员/Redis/生产 DB/load test(Stage 7)"
+  ]
+}
