@@ -1,25 +1,26 @@
 /**
  * Product Method Configuration — 产品方法配置(单一真源)
- *
+
  * 本文件是 V1 产品开放方法的唯一事实来源。页面/组件/路由一律从此读取,
  * 禁止在页面中散落硬编码方法名或写 `if (name === "...")` 逻辑。
- *
+
  * ⚠️ 与 Schema MethodId 的区别(三层概念,见 ADR-009):
- * - @fate-platform/schemas 的 MethodId 是"Schema 支持的方法"(引擎层能力;CR-001 已 APPROVED,
- *   Schema Review Gate 扩展至 8 个,覆盖全部 V1 Active);
- * - 本配置是"V1 产品开放的方法"(产品层入口,6 Active + 7 Coming Soon,ADR-007 单一真源);
- * - "Calculator 已实现"是另一层能力(Stage 3 首个 = bazi),不得与上面两层混用。
- * schemaSupported 仅表示"核心 Schema(MethodId)能合法表达该方法",不代表 Calculator 已实现。
+ * - @fate-platform/schemas 的 MethodId 是"Schema 支持的方法"(引擎层能力);
+ * - 本配置是"V1 产品公开的方法"(产品层入口);
+ * - "Calculator 已实现"是另一层能力(MethodRuntime registry)。
+
+ * Stage 6-H 修订:status 语义升级为 MethodPublicStatus(production/beta/coming-soon/hidden),
+ * 与 MethodRuntime/API 一致性由 scripts/verify-method-exposure.mjs 自动 Gate 保证(§WP-B)。
  */
 
-export type ProductMethodStatus = 'active' | 'coming-soon';
+export type MethodPublicStatus = 'production' | 'beta' | 'coming-soon' | 'hidden';
 
 export type ProductMethodSide = 'east' | 'west';
 
 export type ProductInputType = 'birth' | 'question';
 
 export interface ProductMethod {
-  /** 方法 id */
+  /** 方法 id(与 Schema MethodId / MethodRuntime methodId 一致) */
   id: string;
   /** 路由 slug(用于 /method/[slug]) */
   slug: string;
@@ -29,8 +30,8 @@ export interface ProductMethod {
   shortName: string;
   /** 所属体系 */
   side: ProductMethodSide;
-  /** V1 产品状态 */
-  status: ProductMethodStatus;
+  /** 公开状态(§8:production/beta/coming-soon/hidden) */
+  publicStatus: MethodPublicStatus;
   /** 一句话定位 */
   tagline: string;
   /** 详细描述 */
@@ -41,42 +42,113 @@ export interface ProductMethod {
   inputType: ProductInputType;
   /**
    * 核心 Schema(MethodId)能否合法表达该方法。
-   * 语义 = Schema 表达力,不是 Calculator 能力(Calculator 状态见 METHOD_REGISTRY engine 字段)。
-   * CR-001 APPROVED 后全部 V1 Active 均为 true。
+   * 语义 = Schema 表达力,不是 Calculator 能力。
    */
   schemaSupported?: boolean;
+  /** CTA 文案(production/beta 必填;§27) */
+  ctaLabel?: string;
 }
 
 export const EAST_SIDE_LABEL = '东方';
 export const WEST_SIDE_LABEL = '西方';
 
-export const METHOD_STATUS_LABEL: Record<ProductMethodStatus, string> = {
-  active: '可探索',
-  'coming-soon': '探索中',
+export const METHOD_STATUS_LABEL: Record<MethodPublicStatus, string> = {
+  production: '立即体验',
+  beta: 'Beta 可体验',
+  'coming-soon': '功能探索中',
+  hidden: '',
 };
 
-/** V1 产品开放方法(6 个;as const 使 id 集合可在编译期被类型测试断言) */
-export const ACTIVE_METHODS = [
+/**
+ * V1 公开 production 方法(Stage 6 五 MVP;§38)
+ * East:Bazi / Liuren / Meihua;West:Astrology / Tarot。
+ */
+export const PRODUCTION_METHODS = [
   {
     id: 'bazi',
     slug: 'bazi',
     name: '八字',
     shortName: '八字',
     side: 'east',
-    status: 'active',
+    publicStatus: 'production',
     tagline: '从四柱与五行结构观察个人特征与人生周期。',
     description: '以出生年月日时形成四柱,从五行、十神与人生周期观察个人特征。',
     suitableFor: ['自我认识', '学习', '职业', '关系', '阶段趋势'],
     inputType: 'birth',
     schemaSupported: true,
+    ctaLabel: '开始排盘',
   },
+  {
+    id: 'liuren',
+    slug: 'liuren',
+    name: '大六壬',
+    shortName: '六壬',
+    side: 'east',
+    publicStatus: 'production',
+    tagline: '古代三式之一,通过天地盘、四课与三传观察时间性问题。',
+    description: '以提问时刻起课,通过天地盘、四课、三传与传统框架观察问题结构。',
+    suitableFor: ['时机', '局势判断', '阶段趋势', '选择'],
+    inputType: 'question',
+    schemaSupported: true,
+    ctaLabel: '开始起课',
+  },
+  {
+    id: 'meihua',
+    slug: 'meihua',
+    name: '梅花易数',
+    shortName: '梅花',
+    side: 'east',
+    publicStatus: 'production',
+    tagline: '以时间或数字起卦,通过卦象与体用观察问题。',
+    description: '以数字或时间起卦,通过本卦、动爻、变卦与体用生克观察问题。',
+    suitableFor: ['当前选择', '状态判断', '事件趋势', '文化学习'],
+    inputType: 'question',
+    schemaSupported: true,
+    ctaLabel: '开始起卦',
+  },
+  {
+    id: 'astrology',
+    slug: 'astrology',
+    name: '西洋占星',
+    shortName: '占星',
+    side: 'west',
+    publicStatus: 'production',
+    tagline: '通过出生时刻的行星、星座、宫位与相位探索个人特征与人生主题。',
+    description: '通过出生时刻的行星、星座、宫位与相位探索个人特征与人生主题。',
+    suitableFor: ['自我认识', '情绪', '关系', '学习', '职业', '阶段周期'],
+    inputType: 'birth',
+    schemaSupported: true,
+    ctaLabel: '生成星盘',
+  },
+  {
+    id: 'tarot',
+    slug: 'tarot',
+    name: '塔罗',
+    shortName: '塔罗',
+    side: 'west',
+    publicStatus: 'production',
+    tagline: '通过牌阵与象征系统,从不同角度观察当前问题与行动选择。',
+    description: '通过牌阵与象征系统,从不同角度观察当前问题与行动选择。',
+    suitableFor: ['当前困惑', '选择', '关系', '学习', '行动建议'],
+    inputType: 'question',
+    schemaSupported: true,
+    ctaLabel: '开始抽牌',
+  },
+] as const satisfies readonly ProductMethod[];
+
+/**
+ * Coming Soon / Hidden 方法(未实现 Calculator;不得假装可用,§3/§37)
+ * 注:ziwei/liuyao/qimen 历史上标记 active 但从未有 runtime —— Stage 6-H 修正为 coming-soon,
+ * 由 verify-method-exposure Gate 防止再次漂移。
+ */
+export const COMING_SOON_METHODS = [
   {
     id: 'ziwei',
     slug: 'ziwei',
     name: '紫微斗数',
     shortName: '紫微',
     side: 'east',
-    status: 'active',
+    publicStatus: 'coming-soon',
     tagline: '通过十二宫与星曜体系,从不同人生领域观察个人特征与阶段变化。',
     description: '通过十二宫与星曜体系,从不同人生领域观察个人特征与阶段变化。',
     suitableFor: ['综合画像', '学业事业', '人际关系', '阶段变化'],
@@ -89,7 +161,7 @@ export const ACTIVE_METHODS = [
     name: '六爻',
     shortName: '六爻',
     side: 'east',
-    status: 'active',
+    publicStatus: 'coming-soon',
     tagline: '围绕一个具体问题起卦,更适合分析明确情境中的变化与选择。',
     description: '围绕一个具体问题起卦,更适合分析明确情境中的变化与选择。',
     suitableFor: ['选择', '学习', '关系', '事件趋势'],
@@ -102,66 +174,10 @@ export const ACTIVE_METHODS = [
     name: '奇门遁甲',
     shortName: '奇门',
     side: 'east',
-    status: 'active',
+    publicStatus: 'coming-soon',
     tagline: '通过时间、空间与九宫结构观察当前局势与行动方向。',
     description: '通过时间、空间与九宫结构观察当前局势与行动方向。',
     suitableFor: ['时机', '行动', '选择', '局势判断'],
-    inputType: 'question',
-    schemaSupported: true,
-  },
-  {
-    id: 'astrology',
-    slug: 'astrology',
-    name: '西洋占星',
-    shortName: '占星',
-    side: 'west',
-    status: 'active',
-    tagline: '通过出生时刻的行星、星座、宫位与相位探索个人特征与人生主题。',
-    description: '通过出生时刻的行星、星座、宫位与相位探索个人特征与人生主题。',
-    suitableFor: ['自我认识', '情绪', '关系', '学习', '职业', '阶段周期'],
-    inputType: 'birth',
-    schemaSupported: true,
-  },
-  {
-    id: 'tarot',
-    slug: 'tarot',
-    name: '塔罗',
-    shortName: '塔罗',
-    side: 'west',
-    status: 'active',
-    tagline: '通过牌阵与象征系统,从不同角度观察当前问题与行动选择。',
-    description: '通过牌阵与象征系统,从不同角度观察当前问题与行动选择。',
-    suitableFor: ['当前困惑', '选择', '关系', '学习', '行动建议'],
-    inputType: 'question',
-    schemaSupported: true,
-  },
-] as const satisfies readonly ProductMethod[];
-
-/** Coming Soon 方法(可在大厅展示,不进入 V1 用户 Flow) */
-export const COMING_SOON_METHODS = [
-  {
-    id: 'meihua',
-    slug: 'meihua',
-    name: '梅花易数',
-    shortName: '梅花',
-    side: 'east',
-    status: 'coming-soon',
-    tagline: '以时间或数字起卦,通过卦象与体用观察问题。',
-    description: '以时间或数字起卦,通过卦象与体用观察问题。',
-    suitableFor: [],
-    inputType: 'question',
-    schemaSupported: true,
-  },
-  {
-    id: 'liuren',
-    slug: 'liuren',
-    name: '大六壬',
-    shortName: '六壬',
-    side: 'east',
-    status: 'coming-soon',
-    tagline: '古代三式之一,通过天地盘、四课与三传观察时间性问题。',
-    description: '古代三式之一,通过天地盘、四课与三传观察时间性问题。',
-    suitableFor: [],
     inputType: 'question',
     schemaSupported: true,
   },
@@ -171,7 +187,7 @@ export const COMING_SOON_METHODS = [
     name: '小六壬',
     shortName: '小六壬',
     side: 'east',
-    status: 'coming-soon',
+    publicStatus: 'coming-soon',
     tagline: '以月日时掌诀快速推演,观察当下状态。',
     description: '以月日时掌诀快速推演,观察当下状态。',
     suitableFor: [],
@@ -183,7 +199,7 @@ export const COMING_SOON_METHODS = [
     name: '太乙',
     shortName: '太乙',
     side: 'east',
-    status: 'coming-soon',
+    publicStatus: 'coming-soon',
     tagline: '古代三式之一,以数理推演观察格局与趋势。',
     description: '古代三式之一,以数理推演观察格局与趋势。',
     suitableFor: [],
@@ -195,7 +211,7 @@ export const COMING_SOON_METHODS = [
     name: '七政四余',
     shortName: '七政',
     side: 'east',
-    status: 'coming-soon',
+    publicStatus: 'coming-soon',
     tagline: '以七政星曜与四余观察天文视角下的人生周期。',
     description: '以七政星曜与四余观察天文视角下的人生周期。',
     suitableFor: [],
@@ -207,7 +223,7 @@ export const COMING_SOON_METHODS = [
     name: '雷诺曼',
     shortName: '雷诺曼',
     side: 'west',
-    status: 'coming-soon',
+    publicStatus: 'coming-soon',
     tagline: '以 36 张牌与牌阵观察具体事件的细节脉络。',
     description: '以 36 张牌与牌阵观察具体事件的细节脉络。',
     suitableFor: [],
@@ -219,7 +235,7 @@ export const COMING_SOON_METHODS = [
     name: '数字命理',
     shortName: '数字',
     side: 'west',
-    status: 'coming-soon',
+    publicStatus: 'coming-soon',
     tagline: '从出生数字与姓名数字观察性格与周期。',
     description: '从出生数字与姓名数字观察性格与周期。',
     suitableFor: [],
@@ -227,11 +243,14 @@ export const COMING_SOON_METHODS = [
   },
 ] as const satisfies readonly ProductMethod[];
 
-/** 全部产品方法(active + coming-soon) */
+/** 全部产品方法(production + coming-soon) */
 export const ALL_PRODUCT_METHODS: ProductMethod[] = [
-  ...ACTIVE_METHODS,
+  ...PRODUCTION_METHODS,
   ...COMING_SOON_METHODS,
 ];
+
+/** 向后兼容别名(历史导入 ACTIVE_METHODS) */
+export const ACTIVE_METHODS: readonly ProductMethod[] = PRODUCTION_METHODS;
 
 /** 按 id 或 slug 查询方法(未找到返回 undefined) */
 export function getProductMethod(idOrSlug: string): ProductMethod | undefined {
@@ -240,20 +259,27 @@ export function getProductMethod(idOrSlug: string): ProductMethod | undefined {
   );
 }
 
-/** 按体系查询(active / comingSoon 分组) */
+/** 按体系查询(production / comingSoon 分组) */
 export function getMethodsBySide(side: ProductMethodSide): {
   active: ProductMethod[];
   comingSoon: ProductMethod[];
 } {
   return {
-    active: ACTIVE_METHODS.filter((m) => m.side === side),
+    active: PRODUCTION_METHODS.filter((m) => m.side === side),
     comingSoon: COMING_SOON_METHODS.filter((m) => m.side === side),
   };
 }
 
-/** 是否 V1 Active 方法 */
+/** 是否 production/beta(可真实使用) */
 export function isActiveMethod(idOrSlug: string): boolean {
-  return ACTIVE_METHODS.some(
+  return PRODUCTION_METHODS.some(
+    (m) => m.id === idOrSlug || m.slug === idOrSlug,
+  );
+}
+
+/** 是否 production(§8) */
+export function isProductionMethod(idOrSlug: string): boolean {
+  return PRODUCTION_METHODS.some(
     (m) => m.id === idOrSlug || m.slug === idOrSlug,
   );
 }

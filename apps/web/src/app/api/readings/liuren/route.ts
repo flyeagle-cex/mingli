@@ -43,7 +43,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 }
 
-export async function errorResponse(e: unknown): Promise<NextResponse> {
+async function errorResponse(e: unknown): Promise<NextResponse> {
   if (e instanceof PlatformErrorImpl) {
     return NextResponse.json({ error: e.toJSON() }, { status: e.status });
   }

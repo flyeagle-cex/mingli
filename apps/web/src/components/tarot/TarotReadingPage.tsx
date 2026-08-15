@@ -175,7 +175,7 @@ export function TarotReadingPage() {
             <section className="ink-panel mt-4 p-5">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif text-heading-sm font-semibold text-text-primary">AI 解读</h3>
-                {!interp && <Button size="sm" variant="outline" onClick={onInterpret}>生成解读</Button>}
+                {!interp && <Button size="sm" variant="ghost" onClick={onInterpret}>生成解读</Button>}
               </div>
               {interp ? (
                 <div className="mt-3 space-y-3">

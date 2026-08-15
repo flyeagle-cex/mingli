@@ -179,6 +179,23 @@ await check('INVALID_FEATURE_REF + WRONG_METHOD_EVIDENCE', () => {
   assert.ok(issues.some((i) => i.code === 'INVALID_FEATURE_REF' && i.severity === 'error'));
   assert.ok(issues.some((i) => i.code === 'WRONG_METHOD_EVIDENCE' && i.severity === 'error'));
 });
+await check('FOUR_LESSONS_CONFLICT:"第N课X加Y" 配对格式正确解析(§6-H 回归)', () => {
+  const fc = mc.calculateLiurenFortuneChart(INPUT);
+  const f = mc.extractLiurenFeatures(fc.chart);
+  // 正确描述:上下配对;上神与盘面一致 → 无 error
+  const okInterp = badInterp({
+    structure: [{ key: 'l', title: '四课', content: '第一课' + '戌加' + f.fourLessons[0] + ',第二课' + '申加' + f.fourLessons[1] + '。', featureIds: ['liuren.four_lessons'], ruleIds: [], chartRefs: [] }],
+  });
+  const okIssues = ic.checkLiurenConsistency(fc.chart, f, okInterp);
+  assert.ok(!okIssues.some((i) => i.code === 'FOUR_LESSONS_CONFLICT' && i.severity === 'error'), 'correct pair must not conflict');
+  // 错误上神:配对中第二个支与盘面不同 → conflict
+  const wrong = BRANCHES[(BRANCHES.indexOf(f.fourLessons[0]) + 1) % 12];
+  const bad = badInterp({
+    structure: [{ key: 'l', title: '四课', content: '第一课' + '戌加' + wrong + '。', featureIds: ['liuren.four_lessons'], ruleIds: [], chartRefs: [] }],
+  });
+  const badIssues = ic.checkLiurenConsistency(fc.chart, f, bad);
+  assert.ok(badIssues.some((i) => i.code === 'FOUR_LESSONS_CONFLICT' && i.severity === 'error'), 'wrong upper must conflict');
+});
 await check('LESSON_TYPE_CONFLICT', () => {
   const fc = mc.calculateLiurenFortuneChart(INPUT);
   const f = mc.extractLiurenFeatures(fc.chart);
@@ -251,5 +268,5 @@ await check('共享 Rate Limiter / error model 复用', () => {
 
 console.log('');
 console.log('verify-liuren-production: ' + passed + ' checks PASS');
-if (passed < 18) { console.error('FAIL'); process.exit(1); }
+if (passed < 23) { console.error('FAIL'); process.exit(1); }
 console.log('LIUREN PRODUCTION VERIFY PASS');

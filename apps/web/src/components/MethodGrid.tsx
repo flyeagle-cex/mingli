@@ -12,16 +12,17 @@ export interface MethodGridProps {
 
 /**
  * MethodGrid — 方法卡片网格
- * 根据 method.status 决定:
- * - active → 链接到 /method/[slug]
+ * 根据 method.publicStatus 决定:
+ * - production/beta → 链接到 /method/[slug]
  * - coming-soon → disabled(无链接,aria-disabled)
+ * - hidden → 不渲染
  * 状态徽标与适合领域由 Product Config 驱动,页面不写方法名判断。
  */
 export function MethodGrid({ methods, baseHref = '/method', className }: MethodGridProps) {
   return (
     <div className={`grid gap-5 sm:grid-cols-2 ${className ?? ''}`}>
-      {methods.map((method) => {
-        const active = method.status === 'active';
+      {methods.filter((m) => m.publicStatus !== 'hidden').map((method) => {
+        const active = method.publicStatus === 'production' || method.publicStatus === 'beta';
         return (
           <MethodCard
             key={method.id}
@@ -34,7 +35,7 @@ export function MethodGrid({ methods, baseHref = '/method', className }: MethodG
             status={undefined}
             className="h-full"
           >
-            <MethodStatusBadge status={method.status} />
+            <MethodStatusBadge status={method.publicStatus} />
             {method.suitableFor.length > 0 ? (
               <p className="text-body-sm text-text-muted">
                 适合:{method.suitableFor.join(' · ')}

@@ -35,7 +35,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${method.name} — ${method.status === 'active' ? '探索' : '探索中'}`,
+    title: `${method.name} — ${method.publicStatus === 'production' || method.publicStatus === 'beta' ? '探索' : '探索中'}`,
     description: method.description,
   };
 }
@@ -73,7 +73,7 @@ export default async function MethodPage({ params }: MethodPlaceholderPageProps)
     return <MeihuaReadingPage />;
   }
 
-  const isActive = method.status === 'active';
+  const isActive = method.publicStatus === 'production' || method.publicStatus === 'beta';
 
   return (
     <Section spacing="lg">

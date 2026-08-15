@@ -6,6 +6,8 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import {
   createReading,
+  retrieveAstrologyEvidence,
+  createAstrologyKnowledgeBase,
   PlatformObserver,
   PlatformErrorImpl,
 } from '@fate-platform/interpretation-core';
@@ -28,13 +30,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     checkRateLimit(createLimiter, req, 'create');
     const reading = await createReading({ methodId: 'astrology', input, repository: repo, observer, question });
+    // 客户端"为什么这么说"区块需要真实 evidence 数组(Stage 6-B 契约;6-C 迁移漂移修复)
+    const chartData = (reading.chart as { chart: import('@fate-platform/schemas').AstrologyChartData }).chart;
+    const features = reading.features as unknown as import('@fate-platform/schemas').AstrologyFeatureSet;
+    const evidenceBundle = retrieveAstrologyEvidence(createAstrologyKnowledgeBase(), chartData, features);
     return NextResponse.json({
       readingId: reading.readingId,
       chartId: reading.chartId,
       method: reading.methodId,
       chart: reading.chart,
       features: reading.features,
-      evidence: reading.verification as Record<string, unknown>,
+      evidence: evidenceBundle.items,
+      verification: reading.verification as Record<string, unknown>,
       interpretation: reading.interpretation,
       warnings: reading.warnings,
       versions: { engine: reading.engineVersion, schema: reading.schemaVersion },
@@ -44,7 +51,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 }
 
-export async function errorResponse(e: unknown): Promise<NextResponse> {
+async function errorResponse(e: unknown): Promise<NextResponse> {
   if (e instanceof PlatformErrorImpl) {
     return NextResponse.json({ error: e.toJSON() }, { status: e.status });
   }

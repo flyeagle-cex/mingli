@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * /east — 东方体系方法大厅(Stage 1-B)
- * Active:八字 / 紫微斗数 / 六爻 / 奇门遁甲(2×2 桌面布局)
- * Coming Soon:梅花易数 / 大六壬 / 小六壬 / 太乙 / 七政四余
+ * /east — 东方体系方法大厅(Stage 6-H 修订)
+ * Production:八字 / 大六壬 / 梅花易数
+ * Coming Soon:紫微斗数 / 六爻 / 奇门遁甲 / 小六壬 / 太乙 / 七政四余
  */
 export default function EastPage() {
   const { active, comingSoon } = getMethodsBySide('east');
@@ -28,7 +28,7 @@ export default function EastPage() {
       }}
       intro={{
         eyebrow: '可探索体系',
-        title: '东方四大体系',
+        title: '东方三大体系',
         description: '每个体系都以各自的框架组织时间、人格与选择。选择感兴趣的方向开始。',
       }}
       activeMethods={active}

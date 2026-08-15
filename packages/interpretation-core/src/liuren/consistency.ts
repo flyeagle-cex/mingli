@@ -84,18 +84,31 @@ export function checkLiurenConsistency(
     }
   }
 
-  // 3) FOUR_LESSONS_CONFLICT:断言某课上神 ≠ 盘面
-  const lessonNames = ['第一课', '第二课', '第三课', '第四课', '一课', '二课', '三课', '四课'];
-  for (let i = 0; i < features.fourLessons.length; i++) {
+  // 3) FOUR_LESSONS_CONFLICT:断言某课上神 ≠ 盘面(支持 "第N课X加Y" 与 "第N课上神为X" 两种格式)
+  const lessonNames = ['第一课', '第二课', '第三课', '第四课'];
+  for (let i = 0; i < features.fourLessons.length && i < lessonNames.length; i++) {
     const label = lessonNames[i];
-    const expect = features.fourLessons[i];
-    const re = new RegExp(label + '(?:上神|为|是|在)?\s*([子丑寅卯辰巳午未申酉戌亥])', 'g');
-    const ms = allText.match(re);
-    if (ms) {
-      for (const m of ms) {
-        const b = m.replace(label, '').replace(/上神|为|是|在/, '').slice(-1);
-        if (BRANCHES.includes(b) && b !== expect) {
-          issues.push({ severity: 'error', code: 'FOUR_LESSONS_CONFLICT', message: '解释称' + label + '为' + b + ',盘面为' + expect });
+    const expectUpper = features.fourLessons[i];
+    // 格式 1:"第一课戌加申" → lower=戌, upper=申
+    const pairRe = new RegExp(label + '(?:为|是|:)?\s*([子丑寅卯辰巳午未申酉戌亥])\s*(?:加|/|→)\s*([子丑寅卯辰巳午未申酉戌亥])', 'g');
+    const pairMs = allText.match(pairRe);
+    if (pairMs) {
+      for (const m of pairMs) {
+        const mm = /([子丑寅卯辰巳午未申酉戌亥])\s*(?:加|\/|→)\s*([子丑寅卯辰巳午未申酉戌亥])/.exec(m);
+        if (mm && mm[2] !== expectUpper) {
+          issues.push({ severity: 'error', code: 'FOUR_LESSONS_CONFLICT', message: '解释称' + label + '上神为' + mm[2] + ',盘面为' + expectUpper });
+        }
+      }
+      continue;
+    }
+    // 格式 2:"第一课上神为X" / "第一课为X"
+    const singleRe = new RegExp(label + '(?:上神)?(?:为|是)?\s*([子丑寅卯辰巳午未申酉戌亥])', 'g');
+    const singleMs = allText.match(singleRe);
+    if (singleMs) {
+      for (const m of singleMs) {
+        const b = m.replace(label, '').replace(/上神|为|是/, '').slice(-1);
+        if (BRANCHES.includes(b) && b !== expectUpper) {
+          issues.push({ severity: 'error', code: 'FOUR_LESSONS_CONFLICT', message: '解释称' + label + '上神为' + b + ',盘面为' + expectUpper });
         }
       }
     }
