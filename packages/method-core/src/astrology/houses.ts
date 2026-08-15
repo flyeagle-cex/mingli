@@ -1,133 +1,138 @@
 /**
- * Angles + Houses(Stage 6-A)— ASC/MC + Placidus(§15-17/§41-42)
- * - ASC/MC 标准天文公式(恒星时 + 黄赤交角 + 纬度);
- * - Placidus 宫位:半弧比例迭代(§16 冻结 houseSystem=placidus);
+ * Angles + Houses(Stage 6-A;6-A.1 修复)— ASC/MC + Placidus(§15-17/§41-42/§86)
+ *
+ * 6-A.1 修复:Placidus 改用 Swiss Ephemeris 权威算法(极高 pole-height 迭代 + Asc1/Asc2 球面投影)。
+ * 原半弧简化实现对中间宫(2/3/5/6/8/9/11/12)系统性偏差 3-160°,经独立对拍(CNHJS Swiss Ephemeris 移植)
+ * 发现并修复(§86)。
+ * - ASC/MC 标准公式(恒星时 + 黄赤交角 + 纬度);
+ * - Placidus:SWE pole-height 迭代(§16);
  * - 高纬:不静默 fallback(§17 决策 A:HOUSE_SYSTEM_UNAVAILABLE_AT_LATITUDE);
- * - 宫位边界:cusp 精确落在某宫 → 归入该宫(§72,统一规则)。
+ * - 对宫:cusp[4]=cusp[10]+180, cusp[5]=cusp[11]+180, cusp[6]=cusp[12]+180,
+ *        cusp[7]=cusp[1]+180, cusp[8]=cusp[2]+180, cusp[9]=cusp[3]+180(§22)。
  */
-import type { AstroAngle, AstroHouse, ZodiacSign } from '@fate-platform/schemas';
+import type { ZodiacSign } from '@fate-platform/schemas';
 import { norm360, signOf } from './planets.js';
-import { meanObliquity } from './julian.js';
 
-/** 赤经(度)从黄经(度) + 黄赤交角 */
-function raFromEcliptic(lambdaDeg: number, epsDeg: number): number {
-  const l = (lambdaDeg * Math.PI) / 180;
-  const e = (epsDeg * Math.PI) / 180;
-  return norm360((Math.atan2(Math.sin(l) * Math.cos(e), Math.cos(l)) * 180) / Math.PI);
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+const VERY_SMALL = 1e-12;
+
+function sind(d: number) { return Math.sin(d * DEG); }
+function cosd(d: number) { return Math.cos(d * DEG); }
+function tand(d: number) { return Math.tan(d * DEG); }
+function asind(x: number) { return Math.asin(Math.max(-1, Math.min(1, x))) * RAD; }
+function atand(x: number) { return Math.atan(x) * RAD; }
+function acosd(x: number) { return Math.acos(Math.max(-1, Math.min(1, x))) * RAD; }
+function deghnorm(d: number) { return ((d % 360) + 360) % 360; }
+
+/** Asc1: 象限处理 + Asc2(§86;Swiss Ephemeris) */
+function Asc1(x1: number, f: number, sine: number, cose: number) {
+  let ass;
+  x1 = deghnorm(x1);
+  const n = Math.floor(x1 / 90) + 1;
+  if (Math.abs(90 - f) < VERY_SMALL) return 180;
+  if (Math.abs(90 + f) < VERY_SMALL) return 0;
+  if (n === 1) ass = Asc2(x1, f, sine, cose);
+  else if (n === 2) ass = 180 - Asc2(180 - x1, -f, sine, cose);
+  else if (n === 3) ass = 180 + Asc2(x1 - 180, -f, sine, cose);
+  else ass = 360 - Asc2(360 - x1, f, sine, cose);
+  ass = deghnorm(ass);
+  if (Math.abs(ass - 90) < VERY_SMALL) ass = 90;
+  if (Math.abs(ass - 270) < VERY_SMALL) ass = 270;
+  return ass;
 }
 
-/** 黄经(度)从赤经(度) + 黄赤交角 */
-function eclipticFromRA(raDeg: number, epsDeg: number): number {
-  const r = (raDeg * Math.PI) / 180;
-  const e = (epsDeg * Math.PI) / 180;
-  return norm360((Math.atan2(Math.sin(r) * Math.cos(e), Math.cos(r)) * 180) / Math.PI);
-}
-
-/** 赤纬(度)从黄经(度) + 黄赤交角 */
-function decFromEcliptic(lambdaDeg: number, epsDeg: number): number {
-  const l = (lambdaDeg * Math.PI) / 180;
-  const e = (epsDeg * Math.PI) / 180;
-  return (Math.asin(Math.sin(l) * Math.sin(e)) * 180) / Math.PI;
+/** Asc2: 球面投影(§86;Swiss Ephemeris CT5) */
+function Asc2(x: number, f: number, sine: number, cose: number) {
+  let ass = -tand(f) * sine + cose * cosd(x);
+  if (Math.abs(ass) < VERY_SMALL) ass = 0;
+  let sinx = sind(x);
+  if (Math.abs(sinx) < VERY_SMALL) sinx = 0;
+  if (sinx === 0) {
+    ass = ass < 0 ? -VERY_SMALL : VERY_SMALL;
+  } else if (ass === 0) {
+    ass = sinx < 0 ? -90 : 90;
+  } else {
+    ass = atand(sinx / ass);
+  }
+  if (ass < 0) ass = 180 + ass;
+  return ass;
 }
 
 /**
  * ASC 计算(§15)。
- * tan(ASC) = -cos(RAMC) / (sin(RAMC)·cos ε + tan φ·sin ε)
  */
-export function ascendant(ramcDeg: number, latDeg: number, epsDeg: number): number {
-  const ramc = (ramcDeg * Math.PI) / 180;
-  const e = (epsDeg * Math.PI) / 180;
-  const phi = (latDeg * Math.PI) / 180;
-  const x = -Math.cos(ramc);
-  const y = Math.sin(ramc) * Math.cos(e) + Math.tan(phi) * Math.sin(e);
-  return norm360((Math.atan2(x, y) * 180) / Math.PI);
+export function ascendant(ramcDeg: number, latDeg: number, epsDeg: number) {
+  const sine = sind(epsDeg);
+  const cose = cosd(epsDeg);
+  return Asc1(ramcDeg + 90, latDeg, sine, cose);
+}
+
+/** MC(§15) */
+export function midheaven(ramcDeg: number, epsDeg: number) {
+  const cose = cosd(epsDeg);
+  const mc = atand(tand(ramcDeg) / cose);
+  if (ramcDeg > 90 && ramcDeg <= 270) return deghnorm(mc + 180);
+  if (Math.abs(ramcDeg - 90) <= VERY_SMALL) return 90;
+  if (Math.abs(ramcDeg - 270) <= VERY_SMALL) return 270;
+  return deghnorm(mc);
 }
 
 /**
- * MC 计算(§15)。
- * tan(MC) = tan(RAMC) / cos ε;用 atan2 处理象限。
+ * Placidus cusp 11/12/2/3(Swiss Ephemeris pole-height 迭代,§86)。
+ * rectascBase + offset(RAMC+30/+60/+120/+150);pole 由迭代确定。
  */
-export function midheaven(ramcDeg: number, epsDeg: number): number {
-  const ramc = (ramcDeg * Math.PI) / 180;
-  const e = (epsDeg * Math.PI) / 180;
-  return norm360((Math.atan2(Math.sin(ramc), Math.cos(ramc) * Math.cos(e)) * 180) / Math.PI);
-}
-
-/**
- * Placidus 宫位(§16)。
- * 迭代:对宫位 11/12(MC→ASC 象限)与 2/3(ASC→IC 象限),
- * 找黄道上满足'半弧比例'的点(§26/§107 风险段)。
- * 高纬:若 AD 无定义(|tan φ·tan δ|>1)→ 抛 HOUSE_SYSTEM_UNAVAILABLE_AT_LATITUDE(§17 决策 A)。
- */
-function placidusCusp(ramcDeg: number, latDeg: number, epsDeg: number, house: 11 | 12 | 2 | 3): number {
-  const phi = (latDeg * Math.PI) / 180;
-  const e = (epsDeg * Math.PI) / 180;
-  const ramc = ramcDeg;
-  // 初始估计:按 30° 等分
-  let lambda: number;
-  if (house === 11) lambda = ramcDeg + 30;
-  else if (house === 12) lambda = ramcDeg + 60;
-  else if (house === 2) lambda = ramcDeg + 180 + 30;
-  else lambda = ramcDeg + 180 + 60;
-  lambda = norm360(lambda);
-  for (let iter = 0; iter < 30; iter++) {
-    const dec = (decFromEcliptic(lambda, epsDeg) * Math.PI) / 180;
-    const t = Math.tan(phi) * Math.tan(dec);
-    if (Math.abs(t) > 1) {
-      throw new Error('HOUSE_SYSTEM_UNAVAILABLE_AT_LATITUDE');
-    }
-    const ad = (Math.asin(t) * 180) / Math.PI; // ascensional difference
-    const ra = raFromEcliptic(lambda, epsDeg);
-    // 半弧比例:对 11/12(上半,MC 之后),目标 RA = RAMC + f·(90+AD);
-    // 对 2/3(下半,ASC 之后),目标 RA = RA_asc + f·(90-AD),其中 RA_asc = RAMC - (90+AD_asc)。
-    let targetRA: number;
-    if (house === 11) targetRA = ramc + (90 + ad) / 3;
-    else if (house === 12) targetRA = ramc + (2 * (90 + ad)) / 3;
-    else if (house === 2) {
-      // 2 宫:ASC 之后 1/3 夜弧
-      const ascLon = ascendant(ramc, latDeg, epsDeg);
-      const ascDec = (decFromEcliptic(ascLon, epsDeg) * Math.PI) / 180;
-      const ascAD = (Math.asin(Math.tan(phi) * Math.tan(ascDec)) * 180) / Math.PI;
-      const ascRA = raFromEcliptic(ascLon, epsDeg);
-      targetRA = ascRA + (90 - ascAD) / 3;
-    } else {
-      const ascLon = ascendant(ramc, latDeg, epsDeg);
-      const ascDec = (decFromEcliptic(ascLon, epsDeg) * Math.PI) / 180;
-      const ascAD = (Math.asin(Math.tan(phi) * Math.tan(ascDec)) * 180) / Math.PI;
-      const ascRA = raFromEcliptic(ascLon, epsDeg);
-      targetRA = ascRA + (2 * (90 - ascAD)) / 3;
-    }
-    const newLambda = eclipticFromRA(norm360(targetRA), epsDeg);
-    if (Math.abs(norm360(newLambda - lambda)) < 1e-9) {
-      lambda = newLambda;
-      break;
-    }
-    lambda = newLambda;
+function placidusCuspSWE(ramcDeg: number, latDeg: number, epsDeg: number, offsetDeg: number, divisor: number, fh: number) {
+  const sine = sind(epsDeg);
+  const cose = cosd(epsDeg);
+  const tanfi = tand(latDeg);
+  const rectasc = deghnorm(offsetDeg + ramcDeg);
+  const tane = tand(epsDeg);
+  // 高纬:极圈内拒绝(§17)
+  if (Math.abs(latDeg) >= 90 - epsDeg) throw new Error('HOUSE_SYSTEM_UNAVAILABLE_AT_LATITUDE');
+  let tant = tand(asind(sine * sind(Asc1(rectasc, fh, sine, cose))));
+  if (Math.abs(tant) < VERY_SMALL) return rectasc;
+  let f = atand(sind(asind(tanfi * tant) / divisor) / tant);
+  let cusp = Asc1(rectasc, f, sine, cose);
+  let cuspsv = 0;
+  const niterMax = 30;
+  let i;
+  for (i = 1; i <= niterMax; i++) {
+    tant = tand(asind(sine * sind(cusp)));
+    if (Math.abs(tant) < VERY_SMALL) { cusp = rectasc; break; }
+    f = atand(sind(asind(tanfi * tant) / divisor) / tant);
+    cusp = Asc1(rectasc, f, sine, cose);
+    if (i > 1 && Math.abs(deghnorm(cusp) - cuspsv) < 1.0 / 360000.0) break;
+    cuspsv = deghnorm(cusp);
   }
-  return norm360(lambda);
+  if (i >= niterMax) throw new Error('HOUSE_SYSTEM_UNAVAILABLE_AT_LATITUDE');
+  return deghnorm(cusp);
 }
 
 /**
- * 完整角度 + 宫位(§41-42)。
- * 返回 { angles, houses } — houses 1..12 完整且唯一。
- * 宫位定义:ASC=1, MC=10, DSC=7, IC=4;11/12/2/3 迭代;其余为对宫。
+ * 完整角度 + 宫位(§41-42/§86)。
+ * 现代编号:house 1 = ASC, 10 = MC, 4 = IC, 7 = DSC。
  */
-export function anglesAndHouses(ramcDeg: number, latDeg: number, epsDeg: number): {
-  angles: { ascendant: { absoluteLongitude: number; sign: ZodiacSign; degreeWithinSign: number }; midheaven: { absoluteLongitude: number; sign: ZodiacSign; degreeWithinSign: number } };
-  houses: Array<{ houseNumber: number; absoluteLongitude: number; sign: ZodiacSign; degreeWithinSign: number }>;
-} {
-  const asc = ascendant(ramcDeg, latDeg, epsDeg);
+export function anglesAndHouses(ramcDeg: number, latDeg: number, epsDeg: number) {
+  const sine = sind(epsDeg);
+  const cose = cosd(epsDeg);
+  const asc = Asc1(ramcDeg + 90, latDeg, sine, cose);
   const mc = midheaven(ramcDeg, epsDeg);
-  const c11 = placidusCusp(ramcDeg, latDeg, epsDeg, 11);
-  const c12 = placidusCusp(ramcDeg, latDeg, epsDeg, 12);
-  const c2 = placidusCusp(ramcDeg, latDeg, epsDeg, 2);
-  const c3 = placidusCusp(ramcDeg, latDeg, epsDeg, 3);
+  // SWE Placidus: fh1/fh2 pole precompute
+  const tane = tand(epsDeg);
+  const a = asind(tand(latDeg) * tane);
+  const fh1 = atand(sind(a / 3) / tane);
+  const fh2 = atand(sind((a * 2) / 3) / tane);
+  const c11 = placidusCuspSWE(ramcDeg, latDeg, epsDeg, 30, 3, fh1);
+  const c12 = placidusCuspSWE(ramcDeg, latDeg, epsDeg, 60, 1.5, fh2);
+  const c2 = placidusCuspSWE(ramcDeg, latDeg, epsDeg, 120, 1.5, fh2);
+  const c3 = placidusCuspSWE(ramcDeg, latDeg, epsDeg, 150, 3, fh1);
   const longs: Record<number, number> = {
-    1: asc, 10: mc, 11: c11, 12: c12, 2: c2, 3: c3,
-    4: norm360(mc + 180), 5: norm360(c3 + 180), 6: norm360(c2 + 180),
-    7: norm360(asc + 180), 8: norm360(c12 + 180), 9: norm360(c11 + 180),
+    1: asc, 2: c2, 3: c3, 4: deghnorm(mc + 180),
+    5: deghnorm(c11 + 180), 6: deghnorm(c12 + 180), 7: deghnorm(asc + 180),
+    8: deghnorm(c2 + 180), 9: deghnorm(c3 + 180), 10: mc, 11: c11, 12: c12,
   };
-  const houses: Array<{ houseNumber: number; absoluteLongitude: number; sign: ZodiacSign; degreeWithinSign: number }> = [];
+  const houses = [];
   for (let n = 1; n <= 12; n++) {
     const lon = longs[n];
     const s = signOf(lon);
@@ -146,19 +151,21 @@ export function anglesAndHouses(ramcDeg: number, latDeg: number, epsDeg: number)
 
 /**
  * 星体入宫(§43):确定性 House placement。
- * 规则:行星黄经落入 (cusp_n, cusp_{n+1}] → house n;
- * 精确落在 cusp 上 → 归入该 cusp 的宫(§72)。
+ * 规则:行星黄经落入 (cusp_n, cusp_{n+1}] → house n;精确 cusp → 新宫(§72)。
  */
-export function planetHouse(planetLon: number, houses: Array<{ houseNumber: number; absoluteLongitude: number }>): number {
+export function planetHouse(planetLon: number, houses: Array<{ houseNumber: number; absoluteLongitude: number }>) {
   const lon = norm360(planetLon);
   for (let n = 1; n <= 12; n++) {
-    const start = houses.find((h) => h.houseNumber === n)!.absoluteLongitude;
-    const end = houses.find((h) => h.houseNumber === (n % 12) + 1)!.absoluteLongitude;
+    const hStart = houses.find((h) => h.houseNumber === n);
+    const hEnd = houses.find((h) => h.houseNumber === (n % 12) + 1);
+    if (!hStart || !hEnd) continue;
+    const start = hStart.absoluteLongitude;
+    const end = hEnd.absoluteLongitude;
     if (start <= end) {
       if (lon > start && lon <= end) return n;
     } else {
       if (lon > start || lon <= end) return n;
     }
   }
-  return 1; // fallback(理论不可达)
+  return 1;
 }
