@@ -14,6 +14,8 @@ export interface AstrologyChatTurn {
   features: AstrologyFeatureSet;
   question: string;
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
+  /** WP-C:query-aware 选中的证据(默认不注入全量 bundle) */
+  selectedEvidence?: import('@fate-platform/schemas').AstrologyEvidenceItem[];
 }
 
 export interface AstrologyChatResponse {
@@ -31,10 +33,10 @@ export async function runAstrologyChat(
 ): Promise<AstrologyChatResponse> {
   const provider = deps.provider ?? new DeepSeekProvider();
   loadAstrologySkill();
-  const evidence = retrieveAstrologyEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.chart, input.features);
+  const evidence: import('@fate-platform/schemas').AstrologyEvidenceItem[] = input.selectedEvidence ?? retrieveAstrologyEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.chart, input.features).items;
   const chartFacts = input.chart.planets.map((p) => p.body + '=' + p.sign + ' ' + p.degreeWithinSign.toFixed(1) + ' h' + p.house).join('; ');
   const conv = input.conversation.slice(-4).map((m) => m.role + ': ' + m.content.slice(0, 200)).join(String.fromCharCode(10));
-  const evidenceTxt = evidence.items.map((e) => e.ruleId + ':' + e.content).join(' | ');
+  const evidenceTxt = evidence.map((e) => e.ruleId + ':' + e.content).join(' | ');
   const parts: string[] = [];
   parts.push('== SYSTEM POLICY ==');
   parts.push('你是占星文化解读助手,基于当前 chartId 的同一份 Chart(immutable)回答追问。绝不重新排盘;绝不修改 Chart facts;只解释。');

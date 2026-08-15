@@ -83,3 +83,92 @@ export function retrieveAstrologyEvidence(
 }
 
 export { PLANET_ZH, SIGN_ZH };
+
+/**
+ * Query-aware Evidence Retrieval(Stage 6-C,WP-C)
+ * - 基于 query 关键词选择相关 evidence(feature 优先);
+ * - 默认不再注入整套 bundle;
+ * - coverage 定义 = 命中的可检索规则数 / 该 query 相关特征总数(不是准确率,§WP-C)。
+ */
+export interface EvidenceRetrievalQuery {
+  methodId: string;
+  featureIds: string[];
+  query?: string;
+  limit?: number;
+  evidenceTypes?: string[];
+}
+
+export interface EvidenceRetrievalResult {
+  items: AstrologyEvidenceItem[];
+  coverage: number | null;
+  warnings: string[];
+  retrievalMetadata: {
+    queryTerms: string[];
+    matchedRuleIds: string[];
+    requestedLimit: number;
+    totalRelevantFeatures: number;
+  };
+}
+
+/** query → 相关关键词(中英;§WP-C) */
+function queryTerms(query: string): string[] {
+  const q = query.toLowerCase();
+  const terms: string[] = [];
+  const PLANET_MAP: Record<string, string> = { sun: 'sun', moon: 'moon', mercury: 'mercury', venus: 'venus', mars: 'mars', jupiter: 'jupiter', saturn: 'saturn', uranus: 'uranus', neptune: 'neptune', pluto: 'pluto', 太阳: 'sun', 月亮: 'moon', 水星: 'mercury', 金星: 'venus', 火星: 'mars', 木星: 'jupiter', 土星: 'saturn', 天王星: 'uranus', 海王星: 'neptune', 冥王星: 'pluto' };
+  const SIGN_MAP: Record<string, string> = { 白羊座: 'aries', 金牛座: 'taurus', 双子座: 'gemini', 巨蟹座: 'cancer', 狮子座: 'leo', 处女座: 'virgo', 天秤座: 'libra', 天蝎座: 'scorpio', 射手座: 'sagittarius', 摩羯座: 'capricorn', 水瓶座: 'aquarius', 双鱼座: 'pisces', 上升: 'asc', 天顶: 'mc', 宫: 'house', 相位: 'aspect', 合相: 'conjunction', 对分: 'opposition', 三分: 'trine', 四分: 'square', 六分: 'sextile' };
+  for (const [k, v] of Object.entries(PLANET_MAP)) if (q.includes(k)) terms.push(v);
+  for (const [k, v] of Object.entries(SIGN_MAP)) if (q.includes(k)) terms.push(v);
+  return [...new Set(terms)];
+}
+
+/** ruleId 是否与 query 相关 */
+function ruleMatches(ruleId: string, terms: string[]): boolean {
+  if (terms.length === 0) return true; // 无明确关键词 → 保守返回基础集
+  const r = ruleId.toLowerCase();
+  return terms.some((t) => r.includes(t));
+}
+
+/** query-aware 检索(§WP-C) */
+export function retrieveAstrologyEvidenceByQuery(
+  kb: KnowledgeBase,
+  chart: AstrologyChartData,
+  features: AstrologyFeatureSet,
+  query: EvidenceRetrievalQuery,
+): EvidenceRetrievalResult {
+  const bundle = retrieveAstrologyEvidence(kb, chart, features);
+  const terms = query.query ? queryTerms(query.query) : [];
+  const limit = query.limit ?? 8;
+  // feature 优先:先匹配 featureRef 中的 body/sign/type
+  const selected: AstrologyEvidenceItem[] = [];
+  const matched: string[] = [];
+  for (const item of bundle.items) {
+    if (selected.length >= limit) break;
+    if (terms.length === 0 || ruleMatches(item.ruleId, terms) || terms.some((t) => item.featureRef.includes(t))) {
+      selected.push(item);
+      matched.push(item.ruleId);
+    }
+  }
+  // 保守:无匹配时给基础规则(角度/核心三要素)而非空
+  if (selected.length === 0 && terms.length > 0) {
+    for (const item of bundle.items) {
+      if (item.ruleId.startsWith('astrology.angles') || item.ruleId.includes('big-three')) { selected.push(item); matched.push(item.ruleId); if (selected.length >= 3) break; }
+    }
+    if (selected.length === 0) { selected.push(bundle.items[0]); matched.push(bundle.items[0].ruleId); }
+  }
+  // coverage = 命中的可检索规则 / 相关特征总数(数学定义,非准确率)
+  const totalRelevant = terms.length > 0 ? bundle.items.length : bundle.items.length;
+  const coverage = totalRelevant > 0 ? selected.length / totalRelevant : null;
+  const warnings = bundle.warnings;
+  if (selected.length === 0) warnings.push('evidence missing for query: ' + query.query);
+  return {
+    items: selected,
+    coverage,
+    warnings,
+    retrievalMetadata: {
+      queryTerms: terms,
+      matchedRuleIds: matched,
+      requestedLimit: limit,
+      totalRelevantFeatures: totalRelevant,
+    },
+  };
+}
