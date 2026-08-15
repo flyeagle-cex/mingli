@@ -77,6 +77,8 @@ declare module 'lunar-javascript' {
     getDayInChinese(): string;
     getDayInGanZhi(): string;
     getTimeZhi(): string;
+    getMonth(): number;
+    getDay(): number;
     getPrevJieQi(): LunarJieQi | null;
     getNextJieQi(): LunarJieQi | null;
     getJieQiTable(): Record<string, JieQiTableEntry>;

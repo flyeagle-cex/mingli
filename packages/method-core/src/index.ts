@@ -7,7 +7,9 @@ export * from './bazi/index.js';
 export * from './astrology/index.js';
 export * from './liuren/index.js';
 export { calculateTarotFortuneChart } from './tarot/fortune-chart.js';
+export { calculateMeihuaFortuneChart } from './meihua/fortune-chart.js';
 export * from './tarot/index.js';
+export * from './meihua/index.js';
 /** 引擎包加载即注册 bazi Adapter(确定性 Calculator;见 ADR-009) */
 export { registerBaziAdapter };
 import { registerBaziAdapter } from './bazi/index.js';
