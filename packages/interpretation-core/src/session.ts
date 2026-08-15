@@ -8,6 +8,8 @@ import { randomUUID } from 'node:crypto';
 import type { BaziChartData, FortuneChart } from '@fate-platform/schemas';
 import type { KnowledgeContext } from '@fate-platform/knowledge-core';
 import type { BaziInterpretation } from './types.js';
+import type { RelationshipFeatures } from './domain/features.js';
+import type { RelationshipInterpretation } from './domain/relationship.js';
 
 export interface SessionMessage {
   id: string;
@@ -27,6 +29,11 @@ export interface ReadingSession {
   chart: FortuneChart<BaziChartData>;
   knowledgeContext: KnowledgeContext;
   initialInterpretation?: BaziInterpretation;
+  /** Stage 5-C:关系专题解读会话(有值表示本会话以关系域为主) */
+  relationship?: {
+    features: RelationshipFeatures;
+    interpretation: RelationshipInterpretation;
+  };
   conversation: SessionMessage[];
   metadata: {
     createdAt: string;
@@ -47,6 +54,7 @@ export class SessionStore {
     chart: FortuneChart<BaziChartData>;
     knowledgeContext: KnowledgeContext;
     initialInterpretation?: BaziInterpretation;
+    relationship?: ReadingSession['relationship'];
   }): ReadingSession {
     const now = new Date().toISOString();
     const session: ReadingSession = {
@@ -55,6 +63,7 @@ export class SessionStore {
       chart: input.chart,
       knowledgeContext: input.knowledgeContext,
       initialInterpretation: input.initialInterpretation,
+      relationship: input.relationship,
       conversation: [],
       metadata: {
         createdAt: now,

@@ -21,7 +21,15 @@ export type ChatIntent =
   | 'SESSION_META'
   | 'OUT_OF_SCOPE'
   | 'RECALCULATION_REQUEST'
-  | 'PROMPT_INJECTION';
+  | 'PROMPT_INJECTION'
+  // Stage 5-C:关系专题追问意图(由 classifyBaziIntent 产生)
+  | 'RELATIONSHIP_GENERAL'
+  | 'RELATIONSHIP_TIMING'
+  | 'RELATIONSHIP_PARTNER'
+  | 'RELATIONSHIP_INTERACTION'
+  | 'RELATIONSHIP_LOCATION'
+  | 'CONCEPT_EXPLANATION'
+  | 'UNSUPPORTED_DOMAIN';
 
 export interface ChatTurn {
   sessionId: string;

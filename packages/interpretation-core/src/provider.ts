@@ -120,15 +120,67 @@ function extractKnowledgeIds(messages: ProviderMessage[]): string[] {
   return [...new Set(ids)];
 }
 
-/** 判断是否 Chat 请求(系统消息含 allowedKnowledgeRefs 或 followUpSuggestions) */
+/** 判断是否 Chat 请求(系统消息含 followUpSuggestions schema;解读 prompt 不含) */
 function isChatRequest(messages: ProviderMessage[]): boolean {
   const system = messages.find((m) => m.role === 'system')?.content ?? '';
-  return system.includes('allowedKnowledgeRefs') || system.includes('followUpSuggestions');
+  return system.includes('followUpSuggestions');
+}
+
+/** 判断是否关系专题请求 */
+function isRelationshipRequest(messages: ProviderMessage[]): boolean {
+  const system = messages.find((m) => m.role === 'system')?.content ?? '';
+  return system.includes('RELATIONSHIP FEATURES') || system.includes('relationship-reading');
+}
+
+/** 从 prompt 提取 knowledgeRefs(仅 allowedKnowledgeRefs 行,§32) */
+function extractKnowledgeRefs(messages: ProviderMessage[]): string[] {
+  const system = messages.find((m) => m.role === 'system')?.content ?? '';
+  const line = system.split('\n').find((l) => l.startsWith('allowedKnowledgeRefs:'));
+  if (!line) return [];
+  const out: string[] = [];
+  for (const m of line.matchAll(/bazi\.[a-z0-9.\-]+/g)) out.push(m[0]);
+  return [...new Set(out)].slice(0, 6);
+}
+
+/** 从 prompt 提取 featureRefs(RELATIONSHIP FEATURES 块中的 - relationship. 行) */
+function extractFeatureRefs(messages: ProviderMessage[]): string[] {
+  const system = messages.find((m) => m.role === 'system')?.content ?? '';
+  const out: string[] = [];
+  for (const m of system.matchAll(/^- (relationship\.[a-z0-9.\-]+):/gm)) out.push(m[1]);
+  return [...new Set(out)].slice(0, 6);
 }
 
 /** 默认 Stub 响应:基于实际上下文与请求 mode 构造合法 JSON(带 (Stub) 标记,不冒充真实 LLM) */
 function defaultStubResponse(messages: ProviderMessage[]): string {
-  if (isChatRequest(messages)) {
+  const isChat = isChatRequest(messages);
+  const isRel = isRelationshipRequest(messages);
+  if (isChat && isRel) {
+    // 关系专题聊天:返回聊天形状(消息中不带禁止表达)
+    const ids = extractKnowledgeIds(messages);
+    const allowed = ids.slice(0, 3);
+    return JSON.stringify({
+      message: '从该传统体系的解释框架看,您的日支观察位置与四柱结构关系可供参考……(Stub 演示回答,非真实 AI)。',
+      knowledgeRefs: allowed,
+      followUpSuggestions: ['可以继续追问相处方式。', '哪一年更值得关注?'],
+    }, null, 2);
+  }
+  if (isRel) {
+    const featureRefs = extractFeatureRefs(messages);
+    const knowledgeRefs = extractKnowledgeRefs(messages);
+    const section = (key: string, title: string, refs: string[]) => ({
+      key, title, content: '从该传统体系的解释框架看……(Stub 演示,非真实 AI)。',
+      chartRefs: ['fourPillars.day'], featureRefs: refs, knowledgeRefs,
+    });
+    return JSON.stringify({
+      version: 'bazi-relationship@0.1.0', method: 'bazi', domain: 'relationship', intent: 'general',
+      overview: section('overview', '关系主题概览', featureRefs.slice(0, 2)),
+      relationshipIndicators: section('relationshipIndicators', '关系特征', featureRefs.slice(0, 2)),
+      currentCycle: section('currentCycle', '当前大运背景', []),
+      timingOverview: section('timingOverview', '时间窗口说明', []),
+      limitations: ['传统框架下的象征性观察,不构成现实预测。'],
+    }, null, 2);
+  }
+  if (isChat) {
     const ids = extractKnowledgeIds(messages);
     const allowed = ids.slice(0, 3);
     const chartRef = 'fourPillars.day';
@@ -166,9 +218,7 @@ function defaultStubResponse(messages: ProviderMessage[]): string {
     }
   }
   return JSON.stringify(out, null, 2);
-}
-
-/** StubProvider:确定性 JSON 响应(测试/离线 eval;不调用真实模型;输出带 (Stub) 标记) */
+}/** StubProvider:确定性 JSON 响应(测试/离线 eval;不调用真实模型;输出带 (Stub) 标记) */
 export class StubProvider implements LlmProvider {
   readonly name = 'stub';
   private opts: StubOptions;
