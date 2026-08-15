@@ -4,11 +4,25 @@
 
 ## Current Stage
 
-**Stage 6-0 V2 — Platform + Domain Replication Gate(已完成,待 checkpoint;READY_FOR_SECOND_METHOD)**
+**Stage 6-A — Western Astrology Deterministic Calculator(已完成,待 checkpoint;READY_FOR_STAGE6_B)**
 
 
 
 
+
+
+## Stage 6-A 进度
+
+- [x] Dependency Admission:astronomy-engine@2.1.19(MIT,零依赖,不捆绑 Swiss Ephemeris)APPROVED;astronomia@4.2.0(MIT)dev-only 独立对拍;Swiss Ephemeris REJECTED(AGPL+native);THIRD_PARTY 更新
+- [x] ADR-013 冻结:Tropical/Natal/Geocentric/Placidus/10 星/5 major/Orb(8/8/8/7/6)/IANA tz/DST reject/坐标约定/1600-2200 范围
+- [x] Calculator:时区归一化(Intl+DST 歧义/不存在拒绝)/JD/10 星(astronomy-engine)/ASC/MC/Placidus 12 宫/行星入宫/5 major aspects/evidence/provenance
+- [x] schemas:AstrologyInput + AstrologyChartData(正式进入 packages/schemas)
+- [x] Method Adapter 注册 + POST /api/calculators/astrology + UI(/method/astrology Calculator Beta:行星表/角度/宫位/相位)
+- [x] verify-astrology-calculator 26/26(输入校验/UTC/JD/行星/角度/宫位/相位/确定性/高纬/契约)
+- [x] verify-astrology-golden 48/48(独立对拍 astronomia;MAX 0.0172°;Planet VERIFIED;ASC/MC/Houses IMPLEMENTED+人工核验)
+- [x] API smoke 5/5 charts + 错误语义(DST 422/高纬 422/非法 400);确定性 100 次一致;TZ 独立
+- [x] 全回归:16 verify 全 PASS;Bazi + platform gate 无破坏;lint/typecheck/build PASS
+- [x] STAGE6_A_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE6_B)
 
 ## Stage 6-0 V2 进度
 

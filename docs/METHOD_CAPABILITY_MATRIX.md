@@ -6,7 +6,7 @@
 | Method    | Calculator | Knowledge | Interpretation | Chat | Domains      | 备注 |
 | --------- | ---------- | --------- | -------------- | ---- | ------------ | ---- |
 | bazi      | yes        | yes       | yes            | yes  | relationship | 首个完整 Method(Vertical Slice + Domain) |
-| astrology | no         | no        | no             | no   | none         | Stage 6-A 目标;本 Gate 不实现 |
+| astrology | **yes**    | no        | no             | no   | none         | Stage 6-A 完成(确定性 Natal Calculator;Knowledge/Interpretation/Chat 后续阶段) |
 | ziwei     | no         | no        | no             | no   | none         | Schema 支持,产品 coming-soon |
 | liuyao    | no         | no        | no             | no   | none         | Schema 支持,产品 coming-soon |
 | qimen     | no         | no        | no             | no   | none         | Schema 支持,产品 coming-soon |
