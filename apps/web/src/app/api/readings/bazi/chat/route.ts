@@ -1,0 +1,48 @@
+/**
+ * POST /api/readings/bazi/chat — Grounded Follow-up Chat(Stage 5-B)
+ * { sessionId, message } → 基于不可变 session chart + 知识 + 会话上下文回答。
+ * 禁止提交 chartOverride/knowledgeOverride/systemPrompt(仅 sessionId+message)。
+ */
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { globalSessionStore, runChatTurn } from '@fate-platform/interpretation-core';
+import type { GroundedChatResponse } from '@fate-platform/interpretation-core';
+
+export const runtime = 'nodejs';
+
+export type ChatApiResponse =
+  | { response: GroundedChatResponse; messageId: string }
+  | { error: { code: string; message: string } };
+
+export async function POST(req: NextRequest): Promise<NextResponse<ChatApiResponse>> {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: { code: 'invalid_json', message: '请求体不是合法 JSON。' } }, { status: 400 });
+  }
+  const record = (body ?? {}) as Record<string, unknown>;
+  const sessionId = typeof record.sessionId === 'string' ? record.sessionId.trim() : '';
+  const message = typeof record.message === 'string' ? record.message.trim() : '';
+  if (!sessionId) return NextResponse.json({ error: { code: 'missing_session', message: '缺少 sessionId。' } }, { status: 400 });
+  if (!message) return NextResponse.json({ error: { code: 'missing_message', message: '缺少 message。' } }, { status: 400 });
+  if (message.length > 1000) return NextResponse.json({ error: { code: 'message_too_long', message: '消息过长(上限 1000 字)。' } }, { status: 400 });
+
+  const session = globalSessionStore.get(sessionId);
+  if (!session) {
+    return NextResponse.json({ error: { code: 'session_expired', message: '当前会话已过期,请重新排盘或重新生成解读。' } }, { status: 410 });
+  }
+
+  try {
+    const { response } = await runChatTurn(session, message);
+    const messageId = 'chat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    session.conversation.push(
+      { id: messageId + '-u', role: 'user', content: message, createdAt: new Date().toISOString(), sequence: session.conversation.length },
+      { id: messageId, role: 'assistant', content: response.message, createdAt: new Date().toISOString(), sequence: session.conversation.length + 1, chartRefs: response.chartRefs, knowledgeRefs: response.knowledgeRefs, warnings: response.warnings },
+    );
+    return NextResponse.json({ response, messageId });
+  } catch (err) {
+    const m = err instanceof Error ? err.message : '追问失败。';
+    return NextResponse.json({ error: { code: 'chat', message: '这次追问没有生成可靠回答,请重试。(' + m.slice(0, 120) + ')' } }, { status: 500 });
+  }
+}
