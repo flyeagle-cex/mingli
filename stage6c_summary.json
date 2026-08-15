@@ -1,0 +1,39 @@
+{
+  "stage": "6-C",
+  "verdict": "PASS_WITH_WARNINGS",
+  "baseTag": "stage6b-astrology-vertical-slice",
+  "baseCommit": "3cca517",
+  "finalCommit": "af5ace0",
+  "calculatorRegression": true,
+  "repository": true,
+  "persistence": true,
+  "methodRuntime": true,
+  "queryAwareEvidence": true,
+  "chatOptimized": true,
+  "reliability": true,
+  "observability": true,
+  "privacy": true,
+  "wheel": true,
+  "e2e": true,
+  "verifyScripts": 21,
+  "verifyChecks": {
+    "production": 27,
+    "wheel": 7,
+    "calculator": 26,
+    "golden": "35 charts",
+    "houses": 12,
+    "regression": 9,
+    "verticalSlice": 20,
+    "platformGate": 17
+  },
+  "e2eCases": "E2E-01..09 (11 checks)",
+  "evidenceReduction": "avg ~90% chars on chat queries",
+  "warnings": [
+    "knowledge MVP 43 entries",
+    "in-process rate limiter (single instance; Redis for multi-instance)",
+    "no second-LLM cross-check / load test / prompt caching",
+    "pluto/retrograde IMPLEMENTED",
+    "SVG wheel visualization-only, no interaction",
+    "browser manual QA not automatable in sandbox"
+  ]
+}

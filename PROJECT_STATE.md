@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 6-B — Astrology Knowledge + Skill + Vertical Slice(已完成,待 checkpoint;READY_FOR_STAGE6_C)**
+**Stage 6-C — Astrology Production Hardening + Reusable Method Infrastructure(已完成,待 checkpoint;READY_FOR_STAGE6_D)**
 
 
 
@@ -12,6 +12,20 @@
 
 
 
+
+
+## Stage 6-C 进度
+
+- [x] WP-A Repository+Persistence:FileSystemReadingRepository(重启恢复)+ InMemory;create/read 共享实例(E2E 修复跨实例不可见)
+- [x] WP-B Lifecycle + MethodRuntime:registerAstrologyRuntime 适配公共 contract;create/interpret/chat/delete 全在 service 层
+- [x] WP-C Query-aware Evidence:retrieveAstrologyEvidenceByQuery(中英映射/feature 优先/保守回退/coverage 指标);chat 用 selectedEvidence
+- [x] WP-D Reliability:PlatformErrorImpl + statusOf + isRetryable;withBoundedRetry(绝不重试 deterministic rejection)+ withTimeout;FixedWindowRateLimiter(429,create/interpret/chat 接入);ValidationError→400;guard-fail 不持久化
+- [x] WP-E Observability:PlatformObserver(requestId/事件/计时)+ redact(脱敏)+ VersionAudit 落地(reading/interpretation 记录)
+- [x] WP-F Privacy:PII 最小化(birthPlaceLabel 不落盘);prompt injection 边界;secrets 不进 response
+- [x] WP-G SVG Wheel:AstrologyWheel 纯可视化(不计算任何角度;(270-lon) 映射与验证器一致);ReadingPage 渲染
+- [x] 验证:verify-astrology-production 27/27 + verify-astrology-wheel 7/7;21 项 verify 全 PASS;lint/typecheck/build PASS;E2E-01..09 全通过(真实 DeepSeek)
+- [x] 性能:chat evidence 注入削减 ~90%(34→1-6 items;1081→40-239 chars)
+- [x] STAGE6C_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE6_D)+ stage6c_summary.json
 
 ## Stage 6-B 进度
 
