@@ -4,12 +4,24 @@
 
 ## Current Stage
 
-**Stage 6-A — Western Astrology Deterministic Calculator(已完成,待 checkpoint;READY_FOR_STAGE6_B)**
+**Stage 6-A.1 — Western Astrology Independent Verification Gate(已完成,待 checkpoint;READY_FOR_STAGE6_B)**
 
 
 
 
 
+
+
+## Stage 6-A.1 进度
+
+- [x] 独立验证源:astronomia VSOP87B+ELP2000+IAU82(SOURCE_A)+ 独立参考实现(SWE 算法,SOURCE_B)+ CNHJS Unlicense(SOURCE_C,dev-only)
+- [x] **发现并修复 2 个 Calculator bug**(§86):① ASC 公式 180° 错误(返回 DSC 而非 ASC);② Placidus 中间宫系统性偏差(3-160°,旧半弧简化对 2/3/5/6/8/9/11/12 错误)。改用 Swiss Ephemeris 权威算法(pole-height 迭代 + Asc1/Asc2)修复
+- [x] 35 完整 charts fixtures(跨 East Asia/Europe/N.America/S.Hemisphere/Equator/High-lat/DST/±180°/near-0/时间精度);含 Moon(ELP2000,35/35,maxErr 0.0149°)
+- [x] verify-astrology-golden 升级:315 行星 + 35 Moon + 35 ASC + 35 MC + 420 house cusps + 350 planet-house 全 PASS;ASC/MC/houses maxErr <0.014°
+- [x] verify-astrology-houses 12/12(独立对拍/结构/高纬不静默 fallback/收敛/planet assignment)
+- [x] ADR-013 修正记录(ASC + Placidus bug 修复);THIRD_PARTY 登记 CNHJS
+- [x] 全回归:17 verify 全 PASS;Bazi + platform gate 无破坏;lint/typecheck/build PASS;API smoke 5/5(ASC 修复后正确);determinism 100 次;TZ 独立
+- [x] STAGE6_A1_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE6_B)
 
 ## Stage 6-A 进度
 
