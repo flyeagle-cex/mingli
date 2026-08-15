@@ -1,0 +1,274 @@
+'use client';
+
+import { useState } from 'react';
+import { Button, Container, LoadingState, ErrorState, Section } from '@fate-platform/ui';
+import type { MeihuaDivinationState } from '@fate-platform/schemas';
+
+const ELEMENT_ZH: Record<string, string> = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+const RELATION_ZH: Record<string, string> = {
+  bihe: '比和',
+  body_generates_use: '体生用',
+  use_generates_body: '用生体',
+  body_controls_use: '体克用',
+  use_controls_body: '用克体',
+  unknown: '未知',
+};
+
+/** 六爻渲染(Visualization Only;§44:不是第二 Calculator) */
+function HexagramLines({ pattern, movingLine }: { pattern: number[]; movingLine?: number }) {
+  return (
+    <div className="inline-flex flex-col-reverse gap-1">
+      {pattern.map((v, i) => {
+        const lineNo = i + 1;
+        const isMoving = movingLine === lineNo;
+        return (
+          <div key={i} className="flex items-center justify-center gap-1">
+            {v === 1 ? (
+              <div className={'h-1.5 w-16 rounded bg-text-primary' + (isMoving ? ' outline outline-2 outline-offset-2 outline-seal' : '')} />
+            ) : (
+              <div className="flex w-16 gap-2">
+                <div className={'h-1.5 flex-1 rounded bg-text-primary' + (isMoving ? ' outline outline-2 outline-offset-2 outline-seal' : '')} />
+                <div className={'h-1.5 flex-1 rounded bg-text-primary' + (isMoving ? ' outline outline-2 outline-offset-2 outline-seal' : '')} />
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+interface ReadingApiShape {
+  readingId?: string;
+  chartId?: string;
+  chart?: { chart?: MeihuaDivinationState };
+  features?: Record<string, unknown>;
+  interpretation?: unknown;
+  conversation?: unknown[];
+  warnings?: string[];
+  error?: { code: string; message: string };
+}
+
+type Flow = 'idle' | 'loading' | 'result' | 'error';
+
+export function MeihuaReadingPage() {
+  const [flow, setFlow] = useState<Flow>('idle');
+  const [error, setError] = useState<string | null>(null);
+  const [modeId, setModeId] = useState<'number' | 'time'>('number');
+  const [numberA, setNumberA] = useState('123');
+  const [numberB, setNumberB] = useState('456');
+  const [date, setDate] = useState('2026-08-15');
+  const [time, setTime] = useState('16:00');
+  const [question, setQuestion] = useState('');
+  const [result, setResult] = useState<ReadingApiShape | null>(null);
+  const [interp, setInterp] = useState<{ summary?: { content?: string }; hexagramSection?: { content?: string }; changeSection?: { content?: string }; bodyUseSection?: { content?: string }; limitations?: string[]; sources?: Array<{ ruleId?: string }> } | null>(null);
+  const [chatMsgs, setChatMsgs] = useState<Array<{ role: string; content: string }>>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [chatSending, setChatSending] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setFlow('loading');
+    setError(null);
+    setInterp(null);
+    setChatMsgs([]);
+    try {
+      const body: Record<string, unknown> = { modeId };
+      if (modeId === 'number') { body.numberA = Number(numberA); body.numberB = Number(numberB); }
+      else { body.date = date; body.time = time; }
+      if (question.trim()) body.question = question.trim();
+      const res = await fetch('/api/readings/meihua', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = (await res.json()) as ReadingApiShape;
+      if (!res.ok || !data.readingId) {
+        setError(data.error?.message ?? '起卦失败。');
+        setFlow('error');
+        return;
+      }
+      setResult(data);
+      setFlow('result');
+    } catch {
+      setError('网络错误,请重试。');
+      setFlow('error');
+    }
+  }
+
+  async function onInterpret() {
+    if (!result?.readingId) return;
+    try {
+      const res = await fetch('/api/readings/meihua/' + result.readingId + '/interpret', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'concise' }),
+      });
+      const data = (await res.json()) as { interpretation?: unknown; error?: { code: string; message: string } };
+      if (!res.ok || !data.interpretation) {
+        setInterp({ summary: { content: data.error?.message ?? '解读暂不可用,卦象与依据仍可查看。' }, limitations: [] });
+        return;
+      }
+      setInterp(data.interpretation as typeof interp);
+    } catch {
+      setInterp({ summary: { content: '解读暂不可用,卦象与依据仍可查看。' }, limitations: [] });
+    }
+  }
+
+  async function onChat() {
+    const q = chatInput.trim();
+    if (!q || !result?.readingId || chatSending) return;
+    setChatSending(true);
+    setChatMsgs((prev) => [...prev, { role: 'user', content: q }]);
+    setChatInput('');
+    try {
+      const res = await fetch('/api/readings/meihua/' + result.readingId + '/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: q }),
+      });
+      const data = (await res.json()) as { response?: { message: string }; error?: { message: string } };
+      if (!res.ok || !data.response) throw new Error(data.error?.message ?? '追问失败。');
+      setChatMsgs((prev) => [...prev, { role: 'assistant', content: data.response!.message }]);
+    } catch {
+      setChatMsgs((prev) => [...prev, { role: 'assistant', content: '追问暂不可用,请重试。' }]);
+    } finally {
+      setChatSending(false);
+    }
+  }
+
+  const state = result?.chart?.chart;
+  const feats = result?.features as { elementRelation?: string; bodyElement?: string; useElement?: string } | undefined;
+
+  if (flow === 'loading') {
+    return <Container size="md"><LoadingState label="正在起卦…" /></Container>;
+  }
+
+  if (flow === 'error') {
+    return (
+      <Container size="md">
+        <ErrorState title="梅花易数起卦失败" message={error ?? '发生错误。'} action={<Button variant="ghost" size="sm" onClick={() => setFlow('idle')}>返回修改</Button>} />
+      </Container>
+    );
+  }
+
+  return (
+    <Section spacing="lg">
+      <Container size="md">
+        <p className="text-label font-medium uppercase tracking-widest text-text-muted">东方 · 术数</p>
+        <h1 className="mt-3 font-serif text-display-sm font-semibold text-text-primary">梅花易数</h1>
+        <p className="mt-3 text-body text-text-secondary">选择起卦方式与输入,卦象由确定性起卦引擎计算;AI 只解释已经生成的卦象,绝不起卦。</p>
+
+        {flow !== 'result' ? (
+          <form onSubmit={onSubmit} className="ink-panel mt-8 space-y-4 p-6">
+            <label className="block">
+              <span className="text-label font-medium text-text-primary">起卦方式</span>
+              <select value={modeId} onChange={(e) => setModeId(e.target.value as 'number' | 'time')} className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary">
+                <option value="number">数字起卦(两数)</option>
+                <option value="time">时间起卦(农历)</option>
+              </select>
+            </label>
+            {modeId === 'number' ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-label font-medium text-text-primary">数字一</span>
+                  <input type="number" min="1" max="1000000" value={numberA} onChange={(e) => setNumberA(e.target.value)} required className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
+                </label>
+                <label className="block">
+                  <span className="text-label font-medium text-text-primary">数字二</span>
+                  <input type="number" min="1" max="1000000" value={numberB} onChange={(e) => setNumberB(e.target.value)} required className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
+                </label>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-label font-medium text-text-primary">日期</span>
+                  <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
+                </label>
+                <label className="block">
+                  <span className="text-label font-medium text-text-primary">时间</span>
+                  <input type="time" value={time} onChange={(e) => setTime(e.target.value)} required className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
+                </label>
+              </div>
+            )}
+            <label className="block">
+              <span className="text-label font-medium text-text-primary">所问之事(可选)</span>
+              <input type="text" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="例如:最近的选择?" className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
+            </label>
+            <Button type="submit" size="md">开始起卦</Button>
+          </form>
+        ) : null}
+
+        {flow === 'result' && result && state ? (
+          <div className="mt-8 space-y-4">
+            {/* 01 核心摘要 */}
+            <section className="ink-panel mt-6 p-5">
+              <h3 className="font-serif text-heading-sm font-semibold text-text-primary">卦象</h3>
+              <p className="mt-2 text-body-sm text-text-muted">divinationId: {state.divinationId} · 起卦方式: {state.modeId}</p>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-lg border border-border bg-surface-raised px-4 py-3 text-center">
+                  <div className="text-label text-text-muted">本卦 · {state.originalHexagram.canonicalName}(#{state.originalHexagram.number})</div>
+                  <div className="mt-2"><HexagramLines pattern={state.originalHexagram.linePattern} movingLine={state.movingLine} /></div>
+                  <div className="mt-2 text-body-sm text-text-secondary">上 {state.upperTrigram.canonicalName}{state.upperTrigram.symbol} · 下 {state.lowerTrigram.canonicalName}{state.lowerTrigram.symbol} · 动爻 第{state.movingLine}爻</div>
+                </div>
+                <div className="rounded-lg border border-border bg-surface-raised px-4 py-3 text-center">
+                  <div className="text-label text-text-muted">变卦 · {state.changedHexagram.canonicalName}(#{state.changedHexagram.number})</div>
+                  <div className="mt-2"><HexagramLines pattern={state.changedHexagram.linePattern} /></div>
+                  <div className="mt-2 text-body-sm text-text-secondary">互卦 {state.mutualHexagram.canonicalName}(#{state.mutualHexagram.number})</div>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span className="rounded-full bg-border/60 px-2 py-0.5 text-label text-text-muted">体卦 {state.bodyTrigram.canonicalName}({ELEMENT_ZH[state.bodyTrigram.element] ?? ''})</span>
+                <span className="rounded-full bg-border/60 px-2 py-0.5 text-label text-text-muted">用卦 {state.useTrigram.canonicalName}({ELEMENT_ZH[state.useTrigram.element] ?? ''})</span>
+                {feats?.elementRelation ? (<span className="rounded-full bg-border/60 px-2 py-0.5 text-label text-text-muted">体用: {RELATION_ZH[feats.elementRelation] ?? feats.elementRelation}</span>) : null}
+              </div>
+            </section>
+
+            {/* 02 盘面状态 */}
+            <section className="ink-panel mt-4 p-5">
+              <h3 className="font-serif text-heading-sm font-semibold text-text-primary">盘面状态</h3>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span className="rounded-full bg-border/60 px-2 py-0.5 text-label text-text-muted">卦象 VERIFIED(引擎确定并记录)</span>
+                <span className="rounded-full bg-border/60 px-2 py-0.5 text-label text-text-muted">体用 IMPLEMENTED(主流口径)</span>
+              </div>
+            </section>
+
+            {/* 03 AI 解读 */}
+            <section className="ink-panel mt-4 p-5">
+              <div className="flex items-center justify-between">
+                <h3 className="font-serif text-heading-sm font-semibold text-text-primary">AI 解读</h3>
+                {!interp && <Button size="sm" variant="outline" onClick={onInterpret}>生成解读</Button>}
+              </div>
+              {interp ? (
+                <div className="mt-3 space-y-3">
+                  <p className="text-body text-text-primary">{interp.summary?.content}</p>
+                  {interp.hexagramSection ? <p className="text-body text-text-secondary">{interp.hexagramSection.content}</p> : null}
+                  {interp.changeSection ? <p className="text-body text-text-secondary">{interp.changeSection.content}</p> : null}
+                  {interp.bodyUseSection?.content ? <p className="text-body text-text-secondary">{interp.bodyUseSection.content}</p> : null}
+                  {interp.sources && interp.sources.length > 0 ? (
+                    <div className="rounded-lg border border-border bg-surface-raised px-3 py-2">
+                      <p className="text-label text-text-muted">依据: {interp.sources.map((s) => s.ruleId).slice(0, 6).join(' · ')}</p>
+                    </div>
+                  ) : null}
+                  {interp.limitations?.length ? <p className="text-body-sm text-text-muted">{interp.limitations.join(' ')}</p> : null}
+                </div>
+              ) : (
+                <p className="mt-3 text-body-sm text-text-muted">点击「生成解读」获得基于已生成卦象的文化解释(不重新起卦)。</p>
+              )}
+            </section>
+
+            {/* 04 继续追问 */}
+            <section className="ink-panel mt-4 p-5">
+              <h3 className="font-serif text-heading-sm font-semibold text-text-primary">继续追问</h3>
+              <div className="mt-3 space-y-2">
+                {chatMsgs.map((m, i) => (
+                  <div key={i} className={m.role === 'user' ? 'text-right text-body-sm text-text-primary' : 'rounded-lg border border-border bg-surface-raised px-3 py-2 text-body-sm text-text-secondary'}>
+                    {m.role === 'user' ? '你: ' + m.content : m.content}
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex gap-2">
+                <input type="text" value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && onChat()} placeholder="例如:刚才我的本卦是什么?" className="flex-1 rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
+                <Button size="sm" onClick={onChat} disabled={chatSending}>追问</Button>
+              </div>
+            </section>
+
+            <Button variant="ghost" size="sm" onClick={() => { setFlow('idle'); setResult(null); }}>← 重新起卦</Button>
+          </div>
+        ) : null}
+      </Container>
+    </Section>
+  );
+}

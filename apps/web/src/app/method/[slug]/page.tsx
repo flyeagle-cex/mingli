@@ -6,6 +6,7 @@ import { BaziReadingPage } from '@/components/bazi/BaziReadingPage';
 import { AstrologyReadingPage } from '@/components/astrology/AstrologyReadingPage';
 import { LiurenReadingPage } from '@/components/liuren/LiurenReadingPage';
 import { TarotReadingPage } from '@/components/tarot/TarotReadingPage';
+import { MeihuaReadingPage } from '@/components/meihua/MeihuaReadingPage';
 
 interface MethodPlaceholderPageProps {
   params: Promise<{ slug: string }>;
@@ -65,6 +66,11 @@ export default async function MethodPage({ params }: MethodPlaceholderPageProps)
   // 塔罗 Vertical Slice(Stage 6-F:受控抽牌 + 解读 + 追问)
   if (slug === 'tarot') {
     return <TarotReadingPage />;
+  }
+
+  // 梅花易数 Vertical Slice(Stage 6-G:确定性起卦 + 解读 + 追问)
+  if (slug === 'meihua') {
+    return <MeihuaReadingPage />;
   }
 
   const isActive = method.status === 'active';
