@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 6-C — Astrology Production Hardening + Reusable Method Infrastructure(已完成,待 checkpoint;READY_FOR_STAGE6_D)**
+**Stage 6-D — Bazi Knowledge + Skill + Reusable Platform Vertical Slice(已完成,待 checkpoint;READY_FOR_STAGE6_E)**
 
 
 
@@ -13,6 +13,24 @@
 
 
 
+
+## Stage 6-D 进度
+
+- [x] Bazi Calculator 审计并冻结(WP-A):四柱/五行/十神/大运(56 VERIFIED Golden + 74 Regression;十神 100 组合全表一致)
+- [x] Bazi Reading Schema(WP-B):packages/schemas/src/bazi-reading.ts;复用公共 VerificationStatus
+- [x] Deterministic Feature Extractor(WP-C):method-core/src/bazi/features.ts;稳定 featureIds 白名单;Feature 层无人生结论
+- [x] Knowledge MVP(WP-D):knowledge/bazi 70 条,全部 provenance
+- [x] Query-aware Evidence(WP-E):retrieval.ts;methodId=bazi 强制;coverage 指标
+- [x] Cross-Method Isolation(P0):Bazi↔Astrology evidence/feature/skill 全隔离
+- [x] Bazi Skill(WP-F):skills/eastern/bazi/core-reading(HARD RULES + 安全边界)
+- [x] Consistency Guard(§16):FOUR_PILLAR_CONFLICT/DAY_MASTER_CONFLICT/INVALID_FEATURE_REF/WRONG_METHOD_EVIDENCE/UNSUPPORTED_FACT_CLAIM;fail closed
+- [x] Prompt Injection Boundary(§17):恶意 evidence 不改变 Calculator Truth
+- [x] MethodRuntime 注册(WP-G):bazi + astrology 并存;共享 lifecycle/repository/observer/error/rate-limit/provider 全复用;platform 核心零修改
+- [x] Bazi API(WP-H):POST create / GET [id] / interpret / chat / delete
+- [x] Bazi UI:BaziReadingPage(结构化表单 + 四柱/日主/五行/十神/解读/追问);旧 Mock 组件移除
+- [x] E2E-01..10 全 PASS(真实 DeepSeek);Astrology 全量回归 22/22 PASS
+- [x] Platform Reuse Audit:STRONG_REUSE(stage6d_platform_reuse_report.json)
+- [x] STAGE6D_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE6_E)+ stage6d_summary.json
 
 ## Stage 6-C 进度
 

@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 2026-08-15 — Stage 6-D: Bazi Knowledge + Skill + Reusable Platform Vertical Slice
+
+- Bazi 成为第二个真实 Method,验证 Stage 6-C 公共 Method Platform 可复用(STRONG_REUSE,platform core 零修改);
+- Bazi Calculator 冻结(继承 stage3/5):四柱/五行/十神/大运,lunar-javascript@1.7.7,56 VERIFIED Golden + 74 Regression;
+- New schema:packages/schemas/src/bazi-reading.ts(BaziReading/BaziFeatureSet/BaziInterpretation,复用 VerificationStatus);
+- New deterministic features:method-core/src/bazi/features.ts(featureIds 白名单,无 LLM);
+- New interpretation-core/src/bazi/:retrieval(query-aware)/consistency(guard)/interpretation/chat/method-runtime;
+- New skill:skills/eastern/bazi/core-reading(HARD RULES + 非宿命化安全边界);
+- New API:/api/readings/bazi(create/get/interpret/chat/delete,共享 lifecycle + 限流 + 结构化错误);
+- New UI:/method/bazi → BaziReadingPage(结构化表单 + 四柱/日主/五行/十神/解读/追问);
+- Cross-method isolation(Bazi↔Astrology evidence/feature/skill 全隔离)+ prompt injection boundary + guard fail-closed;
+- Verification:verify-bazi-production 22 checks;全量 22 个 verify 脚本 PASS;E2E-01..10(真实 DeepSeek)全通过;Astrology 全回归 PASS;
+- Platform reuse:sharedFilesChanged=3(index 导出),platformCore=0;methodSpecific=18 files/~1947 lines;
+- Known warnings:knowledge MVP / 大运数值对拍待补 / 藏干十神 V1 外 / 进程内限流 / 无第二 LLM;
+- Next stage:Stage 6-E(第三 Method 或 Bazi 增强)。
+
 ## 2026-08-15 — Stage 6-C: Astrology Production Hardening + Reusable Method Infrastructure
 
 - Method Platform(interpretation-core/src/platform):errors(PlatformErrorImpl/statusOf/isRetryable/isDeterministicRejection)、observability(PlatformObserver requestId/events/timing/redact + VersionAudit)、repository(FileSystem 持久化 + 重启恢复 + InMemory)、method-registry(MethodRuntime contract + 注册表)、lifecycle(create/interpret/chat/delete + graceful degradation + withBoundedRetry + withTimeout)、rate-limit(FixedWindowRateLimiter,429 RATE_LIMITED);

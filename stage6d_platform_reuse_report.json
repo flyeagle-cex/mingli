@@ -1,0 +1,57 @@
+{
+  "verdict": "STRONG_REUSE",
+  "generatedAt": "2026-08-15T12:55:33.982Z",
+  "baseTag": "stage6c-production-hardening",
+  "sharedModulesReused": [
+    "ReadingRepository (FileSystemReadingRepository + InMemoryReadingRepository)",
+    "Reading Lifecycle (createReading/interpretReading/chatWithReading/getReading/deleteReading)",
+    "MethodRuntime registry (registerMethodRuntime/getMethodRuntime)",
+    "PlatformObserver (requestId/events/timing/redact)",
+    "PlatformErrorImpl + statusOf + isRetryable + isDeterministicRejection",
+    "withBoundedRetry + withTimeout",
+    "FixedWindowRateLimiter + clientRateLimitKey",
+    "Model Provider abstraction (DeepSeekProvider/StubProvider)",
+    "parseModelJson/validate shared utilities",
+    "VersionAudit wiring (versionAudit on reading/interpretation records)",
+    "Conversation framework (appendChatMessage on same readingId)",
+    "Citation framework (evidenceRefs + sources trace)"
+  ],
+  "sharedModulesModified": [],
+  "modificationReasons": [],
+  "methodSpecificFiles": {
+    "total": 18,
+    "lines": 1947,
+    "breakdown": {
+      "packages/schemas/src/bazi-reading.ts": 122,
+      "packages/method-core/src/bazi/features.ts": 97,
+      "packages/interpretation-core/src/bazi/retrieval.ts": 197,
+      "packages/interpretation-core/src/bazi/consistency.ts": 113,
+      "packages/interpretation-core/src/bazi/interpretation.ts": 190,
+      "packages/interpretation-core/src/bazi/chat.ts": 82,
+      "packages/interpretation-core/src/bazi/method-runtime.ts": 86,
+      "packages/interpretation-core/src/bazi/index.ts": 10,
+      "api routes (7 files)": 212,
+      "apps/web/src/components/bazi/BaziReadingPage.tsx (UI)": 286,
+      "skills/eastern/bazi/core-reading/SKILL.md": 89,
+      "scripts/verify-bazi-production.mjs": 270,
+      "scripts/e2e-bazi-6d.mjs": 193
+    }
+  },
+  "sharedFilesChanged": {
+    "count": 3,
+    "details": [
+      "packages/schemas/src/index.ts (+1 export line: bazi-reading)",
+      "packages/method-core/src/bazi/index.ts (+1 export line: extractBaziFeatures)",
+      "packages/interpretation-core/src/index.ts (+1 export line: bazi/index)"
+    ],
+    "platformCoreFilesChanged": 0,
+    "note": "零共享 Platform 核心修改(packages/interpretation-core/src/platform/ 未动);仅 index 聚合导出行新增。"
+  },
+  "crossMethodChecks": {
+    "baziEvidenceHasAstrology": 0,
+    "astrologyEvidenceHasBazi": 0,
+    "baziFeatureRefsFromAstrology": 0,
+    "astrologyFeatureRefsFromBazi": 0,
+    "skillCrossContamination": 0
+  }
+}
