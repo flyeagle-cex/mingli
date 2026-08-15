@@ -94,7 +94,15 @@ Schema 保留完整浮点精度(不提前四舍五入);UI 层负责 format。
 
 行星黄经落入 (cusp_n, cusp_{n+1}] → house n;精确落在 cusp 上 → 归入该 cusp 所在宫(统一规则,无歧义)。
 
-## 规则落地
+## 修正记录(Stage 6-A.1,2026-08-15)",
+  "",
+  "独立对拍(§86)发现并修复两个 Calculator bug:",
+  "1. **ASC 公式 180° 错误**:旧实现(atan2 简化)返回 DSC(西点)而非 ASC(东点)。修复:改用 Swiss Ephemeris 权威公式 Asc1(ramc+90, lat)(返回 ASC)。修复后 ASC=巨蟹 15.39°(2004-03-02 南京),与 Swiss Ephemeris/CNHJS 一致。",
+  "2. **Placidus 中间宫系统性偏差(3-160°)**:旧半弧简化实现对 2/3/5/6/8/9/11/12 宫 cusp 错误。修复:改用 Swiss Ephemeris pole-height 迭代算法(§86)。修复后全部 12 cusp 与独立参考(Swiss Ephemeris)对拍误差 <0.014°。",
+  "",
+  "> 影响:ASC/MC/宫位为 Calculator 核心事实;修复保证 Stage 6-B Knowledge/AI 使用正确宫位。旧 golden/verify 断言(ASC=capricorn)为错误值,已随修复更新。",
+  "",
+  "## 规则落地
 
 - packages/method-core/src/astrology/:normalize-input(时区/DST)/ julian / planets / houses / aspects / calculator / evidence / fortune-chart / adapter;
 - packages/schemas/src/astrology.ts:AstrologyInput + AstrologyChartData;
