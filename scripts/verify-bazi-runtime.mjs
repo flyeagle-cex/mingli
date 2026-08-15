@@ -52,22 +52,22 @@ const out = await ic.runInterpretationPipeline({ mode: 'simple', input: INPUT },
 const store = new ic.SessionStore();
 const session = store.create({ chart: out.chart, knowledgeContext: out.context, initialInterpretation: out.interpretation });
 await check('core session 初始无 relationship(复现 QA 场景)', () => {
-  assert.equal(session.relationship, undefined);
+  assert.equal(session.domains['bazi.relationship'], undefined);
 });
 await check('ensureRelationshipOnSession 挂载到同一 canonical session(不建第二套)', () => {
   const id = session.id;
   ic.ensureRelationshipOnSession(session, { knowledgeBase: kb });
-  assert.ok(session.relationship);
+  assert.ok(session.domains['bazi.relationship']);
   assert.equal(session.id, id);
   assert.ok(session.chart.chart.fourPillars.day.branch === '辰', 'immutable chart 未被修改');
 });
 await check('features 含 timingWindows(2029/2030/2032/2033/2035 high)', () => {
-  const wins = session.relationship.features.timingWindows.filter((w) => w.attentionLevel === 'high');
+  const wins = session.domains['bazi.relationship'].features.timingWindows.filter((w) => w.attentionLevel === 'high');
   const years = wins.map((w) => w.year);
   for (const y of [2029, 2030, 2032, 2033, 2035]) assert.ok(years.includes(y), 'missing ' + y);
 });
 await check('features 含 branchRelations(寅申冲/刑)', () => {
-  const rels = session.relationship.features.branchRelations;
+  const rels = session.domains['bazi.relationship'].features.branchRelations;
   assert.ok(rels.length >= 2, 'got ' + rels.length);
   const text = JSON.stringify(rels);
   assert.ok(text.includes('寅') && text.includes('申'), 'branch relations must involve 寅申');
@@ -119,12 +119,12 @@ await check('对象具体特征 → 模板短路,不调用 LLM', async () => {
 console.log('验证无数据时的诚实回答(§I/§J)...');
 await check('timingWindows=[] fixture → prompt 明示缺少 Evidence(不拿大运替代)', async () => {
   const emptyFeatures = {
-    ...session.relationship.features,
+    ...session.domains['bazi.relationship'].features,
     timingWindows: [],
     branchRelations: [],
     dayBranchRelations: [],
   };
-  const sess2 = store.create({ chart: out.chart, knowledgeContext: out.context, relationship: { features: emptyFeatures } });
+  const sess2 = store.create({ chart: out.chart, knowledgeContext: out.context, domains: { 'bazi.relationship': { features: emptyFeatures, createdAt: new Date().toISOString(), version: 't' } } });
   const cap2 = { prompt: '' };
   const stub2 = captureStub(cap2);
   const res = await ic.runRelationshipChatTurn(sess2, '哪几年值得关注?', { provider: stub2, knowledgeBase: kb });
@@ -133,11 +133,11 @@ await check('timingWindows=[] fixture → prompt 明示缺少 Evidence(不拿大
 });
 await check('branchRelations=[] fixture → prompt 明示无结构关系(不说平台不支持)', async () => {
   const emptyFeatures = {
-    ...session.relationship.features,
+    ...session.domains['bazi.relationship'].features,
     branchRelations: [],
     dayBranchRelations: [],
   };
-  const sess3 = store.create({ chart: out.chart, knowledgeContext: out.context, relationship: { features: emptyFeatures } });
+  const sess3 = store.create({ chart: out.chart, knowledgeContext: out.context, domains: { 'bazi.relationship': { features: emptyFeatures, createdAt: new Date().toISOString(), version: 't' } } });
   const cap3 = { prompt: '' };
   const stub3 = captureStub(cap3);
   const res = await ic.runRelationshipChatTurn(sess3, '我的地支有哪些关系?', { provider: stub3, knowledgeBase: kb });

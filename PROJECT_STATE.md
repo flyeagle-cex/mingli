@@ -4,10 +4,23 @@
 
 ## Current Stage
 
-**Stage 5-C — Bazi Intent-aware Domain Interpretation(已完成 + Session Hotfix + Runtime Hotfix;RELATIONSHIP_DOMAIN_READY)**
+**Stage 6-0 V2 — Platform + Domain Replication Gate(已完成,待 checkpoint;READY_FOR_SECOND_METHOD)**
 
 
 
+
+
+## Stage 6-0 V2 进度
+
+- [x] Method/Domain Coupling Audit(§7-11):A/B/C 三分类 + relationship-specific/domain-generic/partial
+- [x] ReadingSession<TChart> 泛化 + session.domains['methodId.domainId'] 通用存储(§22/§43/§87)
+- [x] Domain Runtime(interpretation-core/src/domain/runtime.ts):MethodDomain 契约 + DomainRegistry + resolveDomainIntent(contextual) + ensureDomainOnSession(lazy) + dispatchDomainChat(§46-47 冻结)
+- [x] bazi.relationship 注册为第一个 MethodDomain(自动注册,幂等);chat route 改用 dispatchDomainChat
+- [x] Fake Method Probe(probe,非四柱 chart)+ Fake Domain Probe(probe.topic-x:generic→intent→lazy→same session→chat)均 PASS
+- [x] verify-platform-replication-gate 17/17(FortuneChart 泛型/Provider/Session generic/Domain Registry/lazy enrichment/dispatch/probe/knowledge+skill isolation)
+- [x] ADR-012(Method Platform + Domain Platform 边界);docs/METHOD_CAPABILITY_MATRIX.md + DOMAIN_CAPABILITY_MATRIX.md + PLATFORM_REPLICATION_SPEC.md
+- [x] Bazi 全回归 14 个 verify 全 PASS(含 verify-bazi-runtime 红线 13/13);lint/typecheck/build PASS
+- [x] STAGE6_0_PLATFORM_DOMAIN_REPLICATION_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_SECOND_METHOD)
 
 ## Stage 5-C Runtime Hotfix 进度
 

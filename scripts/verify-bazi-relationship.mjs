@@ -160,7 +160,9 @@ const store = new ic.SessionStore();
 const rSession = store.create({
   chart: relOut.chart,
   knowledgeContext: relOut.context,
-  relationship: { features: relOut.features, interpretation: relOut.interpretation },
+  domains: {
+    'bazi.relationship': { features: relOut.features, interpretation: relOut.interpretation, createdAt: new Date().toISOString(), version: 'bazi.relationship@0.1.0' },
+  },
 });
 const c1 = await ic.runRelationshipChatTurn(rSession, '我会在哪个城市遇到对象?', { provider: stub });
 await check('地点问题 → 模板短路,不调用 LLM(§29)', () => {

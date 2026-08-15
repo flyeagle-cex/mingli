@@ -80,13 +80,15 @@ const relOut = await ic.runRelationshipAnalysis({ input: INPUT, question: '我�
 const relSession = store.create({
   chart: relOut.chart,
   knowledgeContext: relOut.context,
-  relationship: { features: relOut.features, interpretation: relOut.interpretation },
+  domains: {
+    'bazi.relationship': { features: relOut.features, interpretation: relOut.interpretation, createdAt: new Date().toISOString(), version: 'bazi.relationship@0.1.0' },
+  },
 });
 await check('relationship session 只有一个 canonical id,不建第二套', () => {
-  assert.ok(relSession.relationship);
+  assert.ok(relSession.domains['bazi.relationship']);
   const r = store.lookup(relSession.id);
   assert.equal(r.status, 'ok');
-  assert.ok(r.session.relationship, 'relationship 数据挂在同一 session 上');
+  assert.ok(r.session.domains['bazi.relationship'], 'relationship 数据挂在同一 session 的 domains 上');
 });
 await check('relationship 追问可继续(模板短路/LLM)', () => {
   const t = ic.runRelationshipChatTurn(relSession, '我会在哪个城市遇到对象?', { provider: stub });
