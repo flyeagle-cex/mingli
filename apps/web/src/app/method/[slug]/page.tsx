@@ -4,6 +4,7 @@ import { Button, Container, Section } from '@fate-platform/ui';
 import { getProductMethod } from '@/config/methods';
 import { BaziReadingPage } from '@/components/bazi/BaziReadingPage';
 import { AstrologyReadingPage } from '@/components/astrology/AstrologyReadingPage';
+import { LiurenReadingPage } from '@/components/liuren/LiurenReadingPage';
 
 interface MethodPlaceholderPageProps {
   params: Promise<{ slug: string }>;
@@ -53,6 +54,11 @@ export default async function MethodPage({ params }: MethodPlaceholderPageProps)
   // 西方占星 Natal Vertical Slice(Stage 6-B:真实 Calculator + 解读 + 追问)
   if (slug === 'astrology') {
     return <AstrologyReadingPage />;
+  }
+
+  // 大六壬 Vertical Slice(Stage 6-E:确定性起课 + 解读 + 追问)
+  if (slug === 'liuren') {
+    return <LiurenReadingPage />;
   }
 
   const isActive = method.status === 'active';
