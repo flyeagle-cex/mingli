@@ -5,6 +5,7 @@
 export { baziAdapter, BaziAdapter } from './adapter.js';
 export { calculateBaziFortuneChart, buildBaziFortuneChart } from './fortune-chart.js';
 export { calculateBaziChart } from './calculator.js';
+export { extractBaziFeatures, baziFeatureIds } from './features.js';
 export { validateBaziInput, normalizeBaziInput } from './normalize-input.js';
 export { buildBaziEvidence } from './evidence.js';
 export { mapFourPillars, mapFiveElements, mapTenGods } from './mapper.js';
