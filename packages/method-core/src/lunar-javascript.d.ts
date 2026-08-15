@@ -44,14 +44,42 @@ declare module 'lunar-javascript' {
     getDaYun(): DaYun[];
   }
 
+  export interface JieQiTableEntry {
+    toYmd(): string;
+    getYear(): number;
+    getMonth(): number;
+    getDay(): number;
+    getHour(): number;
+    getMinute(): number;
+    getSecond(): number;
+  }
+
+  export class Solar {
+    static fromYmd(year: number, month: number, day: number): Solar;
+    static fromYmdHms(year: number, month: number, day: number, hour: number, minute: number, second: number): Solar;
+    getLunar(): Lunar;
+    getDayInGanZhi(): string;
+    getTimeZhi(): string;
+  }
+
+  export interface LunarJieQi {
+    getName(): string;
+    getSolar(): { toYmd(): string; toYmdHms(): string };
+    getPrevJieQi(): LunarJieQi | null;
+  }
+
   export class Lunar {
     static fromDate(date: Date): Lunar;
+    static fromYmdHms(year: number, month: number, day: number, hour: number, minute: number, second: number): Lunar;
     getEightChar(): EightChar;
     getYearInGanZhi(): string;
     getMonthInChinese(): string;
     getDayInChinese(): string;
-    getPrevJieQi(): SolarLike | null;
-    getNextJieQi(): SolarLike | null;
+    getDayInGanZhi(): string;
+    getTimeZhi(): string;
+    getPrevJieQi(): LunarJieQi | null;
+    getNextJieQi(): LunarJieQi | null;
+    getJieQiTable(): Record<string, JieQiTableEntry>;
   }
 
   export const LunarUtil: {

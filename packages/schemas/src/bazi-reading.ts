@@ -5,7 +5,6 @@
  * - BaziReading = FortuneChart<BaziChartData> + derived features + evidence + interpretation;
  * - AI 文本绝不写入 Calculator Chart Truth(fourPillars 等只读)。
  */
-import type { FortuneChart } from './fortune-chart.js';
 import type { BaziChartData, BaziFourPillars, EarthlyBranch, HeavenlyStem, TenGod, WuxingElement } from './bazi.js';
 import type { VerificationStatus } from './astrology-reading.js';
 
@@ -117,5 +116,4 @@ export interface BaziReading {
   interpretation?: BaziInterpretation;
 }
 
-/** Bazi Calculator 标准输出容器(与 astrology 对齐) */
-export type BaziFortuneChart = FortuneChart<BaziChartData>;
+/** 注:BaziFortuneChart 在 bazi.ts 定义,此处不重复导出(避免 export * 冲突) */

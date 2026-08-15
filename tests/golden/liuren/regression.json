@@ -1,0 +1,288 @@
+{
+ "schema": "liuren-regression-v1",
+ "kind": "REGRESSION",
+ "generatedBy": "Stage 6-E",
+ "note": "确定性自洽回归(非独立对拍);三传九宗门为 IMPLEMENTED 状态",
+ "cases": [
+  {
+   "id": "lr-reg-001",
+   "method": "liuren",
+   "status": "REGRESSION",
+   "category": "normal",
+   "input": {
+    "date": "2026-08-15",
+    "time": "16:00",
+    "timezone": "Asia/Shanghai"
+   },
+   "expected": {
+    "dayGanzhi": "辛酉",
+    "hourGanzhi": "丙申",
+    "monthGeneral": "胜光",
+    "monthGeneralBranch": "午",
+    "zhanShi": "申",
+    "period": "day",
+    "heavenPlate": "戌亥子丑寅卯辰巳午未申酉",
+    "fourLessons": "申午未巳",
+    "transmissions": "午辰寅",
+    "lessonType": "zei-ke",
+    "activeGui": "午"
+   },
+   "source": {
+    "name": "本项目 liuren Calculator(liuren@0.1.0,《六壬大全》主流口径,确定性自洽)",
+    "type": "project-calculator"
+   }
+  },
+  {
+   "id": "lr-reg-002",
+   "method": "liuren",
+   "status": "REGRESSION",
+   "category": "normal",
+   "input": {
+    "date": "2026-02-05",
+    "time": "10:00",
+    "timezone": "Asia/Shanghai"
+   },
+   "expected": {
+    "dayGanzhi": "庚戌",
+    "hourGanzhi": "辛巳",
+    "monthGeneral": "神后",
+    "monthGeneralBranch": "子",
+    "zhanShi": "巳",
+    "period": "day",
+    "heavenPlate": "未申酉戌亥子丑寅卯辰巳午",
+    "fourLessons": "卯戌巳子",
+    "transmissions": "申卯戌",
+    "lessonType": "bi-yong",
+    "activeGui": "丑"
+   },
+   "source": {
+    "name": "本项目 liuren Calculator(liuren@0.1.0,《六壬大全》主流口径,确定性自洽)",
+    "type": "project-calculator"
+   }
+  },
+  {
+   "id": "lr-reg-003",
+   "method": "liuren",
+   "status": "REGRESSION",
+   "category": "zhongqi-boundary",
+   "input": {
+    "date": "2026-03-01",
+    "time": "09:30",
+    "timezone": "Asia/Shanghai"
+   },
+   "expected": {
+    "dayGanzhi": "甲戌",
+    "hourGanzhi": "己巳",
+    "monthGeneral": "登明",
+    "monthGeneralBranch": "亥",
+    "zhanShi": "巳",
+    "period": "day",
+    "heavenPlate": "午未申酉戌亥子丑寅卯辰巳",
+    "fourLessons": "申寅辰戌",
+    "transmissions": "申寅申",
+    "lessonType": "fan-yin",
+    "activeGui": "丑"
+   },
+   "source": {
+    "name": "本项目 liuren Calculator(liuren@0.1.0,《六壬大全》主流口径,确定性自洽)",
+    "type": "project-calculator"
+   }
+  },
+  {
+   "id": "lr-reg-004",
+   "method": "liuren",
+   "status": "REGRESSION",
+   "category": "zi-hour",
+   "input": {
+    "date": "2026-12-22",
+    "time": "23:30",
+    "timezone": "Asia/Shanghai"
+   },
+   "expected": {
+    "dayGanzhi": "庚午",
+    "hourGanzhi": "戊子",
+    "monthGeneral": "大吉",
+    "monthGeneralBranch": "丑",
+    "zhanShi": "子",
+    "period": "night",
+    "heavenPlate": "丑寅卯辰巳午未申酉戌亥子",
+    "fourLessons": "酉戌未申",
+    "transmissions": "戌亥子",
+    "lessonType": "mao-xing",
+    "activeGui": "未"
+   },
+   "source": {
+    "name": "本项目 liuren Calculator(liuren@0.1.0,《六壬大全》主流口径,确定性自洽)",
+    "type": "project-calculator"
+   }
+  },
+  {
+   "id": "lr-reg-005",
+   "method": "liuren",
+   "status": "REGRESSION",
+   "category": "day",
+   "input": {
+    "date": "2026-08-15",
+    "time": "10:00",
+    "timezone": "Asia/Shanghai"
+   },
+   "expected": {
+    "dayGanzhi": "辛酉",
+    "hourGanzhi": "癸巳",
+    "monthGeneral": "胜光",
+    "monthGeneralBranch": "午",
+    "zhanShi": "巳",
+    "period": "day",
+    "heavenPlate": "丑寅卯辰巳午未申酉戌亥子",
+    "fourLessons": "亥子戌亥",
+    "transmissions": "戌亥子",
+    "lessonType": "bi-yong",
+    "activeGui": "午"
+   },
+   "source": {
+    "name": "本项目 liuren Calculator(liuren@0.1.0,《六壬大全》主流口径,确定性自洽)",
+    "type": "project-calculator"
+   }
+  },
+  {
+   "id": "lr-reg-006",
+   "method": "liuren",
+   "status": "REGRESSION",
+   "category": "night",
+   "input": {
+    "date": "2026-08-15",
+    "time": "02:00",
+    "timezone": "Asia/Shanghai"
+   },
+   "expected": {
+    "dayGanzhi": "辛酉",
+    "hourGanzhi": "己丑",
+    "monthGeneral": "胜光",
+    "monthGeneralBranch": "午",
+    "zhanShi": "丑",
+    "period": "night",
+    "heavenPlate": "巳午未申酉戌亥子丑寅卯辰",
+    "fourLessons": "卯申寅未",
+    "transmissions": "酉寅未",
+    "lessonType": "bi-yong",
+    "activeGui": "寅"
+   },
+   "source": {
+    "name": "本项目 liuren Calculator(liuren@0.1.0,《六壬大全》主流口径,确定性自洽)",
+    "type": "project-calculator"
+   }
+  },
+  {
+   "id": "lr-reg-007",
+   "method": "liuren",
+   "status": "REGRESSION",
+   "category": "western-tz",
+   "input": {
+    "date": "2026-08-15",
+    "time": "16:00",
+    "timezone": "America/New_York"
+   },
+   "expected": {
+    "dayGanzhi": "辛酉",
+    "hourGanzhi": "丙申",
+    "monthGeneral": "胜光",
+    "monthGeneralBranch": "午",
+    "zhanShi": "申",
+    "period": "day",
+    "heavenPlate": "戌亥子丑寅卯辰巳午未申酉",
+    "fourLessons": "申午未巳",
+    "transmissions": "午辰寅",
+    "lessonType": "zei-ke",
+    "activeGui": "午"
+   },
+   "source": {
+    "name": "本项目 liuren Calculator(liuren@0.1.0,《六壬大全》主流口径,确定性自洽)",
+    "type": "project-calculator"
+   }
+  },
+  {
+   "id": "lr-reg-008",
+   "method": "liuren",
+   "status": "REGRESSION",
+   "category": "leap",
+   "input": {
+    "date": "2024-02-29",
+    "time": "12:00",
+    "timezone": "Asia/Shanghai"
+   },
+   "expected": {
+    "dayGanzhi": "癸亥",
+    "hourGanzhi": "戊午",
+    "monthGeneral": "登明",
+    "monthGeneralBranch": "亥",
+    "zhanShi": "午",
+    "period": "day",
+    "heavenPlate": "巳午未申酉戌亥子丑寅卯辰",
+    "fourLessons": "午亥辰酉",
+    "transmissions": "亥辰酉",
+    "lessonType": "bi-yong",
+    "activeGui": "巳"
+   },
+   "source": {
+    "name": "本项目 liuren Calculator(liuren@0.1.0,《六壬大全》主流口径,确定性自洽)",
+    "type": "project-calculator"
+   }
+  },
+  {
+   "id": "lr-reg-009",
+   "method": "liuren",
+   "status": "REGRESSION",
+   "category": "year-boundary",
+   "input": {
+    "date": "2026-01-01",
+    "time": "08:00",
+    "timezone": "Asia/Shanghai"
+   },
+   "expected": {
+    "dayGanzhi": "乙亥",
+    "hourGanzhi": "庚辰",
+    "monthGeneral": "大吉",
+    "monthGeneralBranch": "丑",
+    "zhanShi": "辰",
+    "period": "day",
+    "heavenPlate": "酉戌亥子丑寅卯辰巳午未申",
+    "fourLessons": "丑戌申巳",
+    "transmissions": "巳寅亥",
+    "lessonType": "zei-ke",
+    "activeGui": "子"
+   },
+   "source": {
+    "name": "本项目 liuren Calculator(liuren@0.1.0,《六壬大全》主流口径,确定性自洽)",
+    "type": "project-calculator"
+   }
+  },
+  {
+   "id": "lr-reg-010",
+   "method": "liuren",
+   "status": "REGRESSION",
+   "category": "month-general-switch",
+   "input": {
+    "date": "2026-02-18",
+    "time": "12:00",
+    "timezone": "Asia/Shanghai"
+   },
+   "expected": {
+    "dayGanzhi": "癸亥",
+    "hourGanzhi": "戊午",
+    "monthGeneral": "登明",
+    "monthGeneralBranch": "亥",
+    "zhanShi": "午",
+    "period": "day",
+    "heavenPlate": "巳午未申酉戌亥子丑寅卯辰",
+    "fourLessons": "午亥辰酉",
+    "transmissions": "亥辰酉",
+    "lessonType": "bi-yong",
+    "activeGui": "巳"
+   },
+   "source": {
+    "name": "本项目 liuren Calculator(liuren@0.1.0,《六壬大全》主流口径,确定性自洽)",
+    "type": "project-calculator"
+   }
+  }
+ ]
+}
