@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Button, Container, Section } from '@fate-platform/ui';
 import { getProductMethod } from '@/config/methods';
-import { BaziMethodPage } from '@/components/bazi/BaziMethodPage';
+import { BaziReadingPage } from '@/components/bazi/BaziReadingPage';
 import { AstrologyReadingPage } from '@/components/astrology/AstrologyReadingPage';
 
 interface MethodPlaceholderPageProps {
@@ -12,7 +12,7 @@ interface MethodPlaceholderPageProps {
 /**
  * /method/[slug] — 方法详情页
  *
- * - bazi:完整 UX Prototype(Stage 1-C,见 BaziMethodPage)
+ * - bazi:Platform Vertical Slice(Stage 6-D,见 BaziReadingPage)
  * - 其他 active 方法:Placeholder(Stage 1-C 占位,后续逐个升级)
  * - coming-soon 方法(如 liuren):显示"探索中",不提供 CTA 进入正式流程
  * - 未知 slug:404
@@ -45,9 +45,9 @@ export default async function MethodPage({ params }: MethodPlaceholderPageProps)
     notFound();
   }
 
-  // 八字完整 UX Prototype(Stage 1-C)
+  // 八字 Platform Vertical Slice(Stage 6-D:真实 Calculator + 解读 + 追问)
   if (slug === 'bazi') {
-    return <BaziMethodPage />;
+    return <BaziReadingPage />;
   }
 
   // 西方占星 Natal Vertical Slice(Stage 6-B:真实 Calculator + 解读 + 追问)
