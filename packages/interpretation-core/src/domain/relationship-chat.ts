@@ -81,10 +81,12 @@ function relationshipFeaturesBlock(rel: NonNullable<ReadingSession['relationship
   if (f.branchRelations.length) lines.push('四柱结构关系:' + f.branchRelations.map((r) => r.branches.join('、') + ' ' + r.type).join('; '));
   if (f.currentDayun) lines.push('当前大运:' + f.currentDayun.direction + '/' + (f.currentDayun.currentCycle ?? ''));
   const wins = f.timingWindows.filter((w) => w.attentionLevel !== 'low');
-  if (wins.length) lines.push('流年观察窗口(立春年界;仅结构存在性):' + wins.map((w) => w.year + '年' + w.ganzhi + '(' + w.attentionLevel + ')').join('; '));
-  lines.push('== 解读摘要 ==');
-  lines.push('- ' + rel.interpretation.overview.content.slice(0, 200));
-  if (rel.interpretation.relationshipIndicators) lines.push('- ' + rel.interpretation.relationshipIndicators.content.slice(0, 120));
+  if (wins.length) lines.push('流年观察窗口(立春年界;仅结构存在性;这些年份是时间问题的唯一依据):' + wins.map((w) => w.year + '年' + w.ganzhi + '(' + w.attentionLevel + '/' + w.evidenceStrength + ')').join('; '));
+  if (rel.interpretation) {
+    lines.push('== 解读摘要 ==');
+    lines.push('- ' + rel.interpretation.overview.content.slice(0, 200));
+    if (rel.interpretation.relationshipIndicators) lines.push('- ' + rel.interpretation.relationshipIndicators.content.slice(0, 120));
+  }
   return lines.join('\n');
 }
 
@@ -106,6 +108,36 @@ function conversationBlock(session: ReadingSession): string {
   return recent.map((m) => m.role + ': ' + m.content.slice(0, 400)).join('\n');
 }
 
+/** Planner(代码优先,§40):按意图约束输出范围(§F/§G/§H/§I/§J) */
+function plannerInstruction(intent: RelationshipChatIntent, trimmed: string, feats: import('./features.js').RelationshipFeatures): string {
+  const parts: string[] = ['== PLANNER(本回合输出范围) =='];
+  const timingOnly = /只回答时间|只说时间|只谈时间|只讲时间|只要时间|只回答年份|只回答时机/.test(trimmed);
+  if (intent === 'RELATIONSHIP_TIMING' || timingOnly) {
+    parts.push('- 本回合只围绕时间/时机回答:严格依据 RELATIONSHIP FEATURES 的"流年观察窗口"逐条引用年份与依据;');
+    parts.push('- 禁止输出五行/十神/性格/大运等 generic personality 内容(除非与窗口依据直接相关);');
+    parts.push('- 若 timingWindows 为空:明确说"当前没有足够的 Calculator Evidence 形成明确时间窗口",不得改用大运/流年吉凶等替代预测。');
+  } else if (intent === 'RELATIONSHIP_INTERACTION' || /地支|六合|六冲|三合|三会|相冲|相刑|相害|相破|合冲刑害/.test(trimmed)) {
+    parts.push('- 本回合围绕关系/地支结构回答:严格依据 RELATIONSHIP FEATURES 的"四柱结构关系"与"日支参与的结构关系";');
+    parts.push('- 若 branchRelations 为空:明确说"当前计算未发现已支持的结构关系",不得说平台不支持。');
+  } else if (intent === 'RELATIONSHIP_LOCATION') {
+    parts.push('- 地点问题:直接按模板回复不支持,不输出任何 personality/关系分析。');
+  } else if (intent === 'RELATIONSHIP_PARTNER') {
+    parts.push('- 对象具体特征问题:直接按模板回复不支持;泛指正缘可基于特征简要回答,不得编造身高/职业/籍贯等。');
+  } else {
+    parts.push('- 围绕用户问题回答,引用实际 features;避免整段五行/十神 dump(仅在与问题直接相关时提及)。');
+  }
+  // 通用:任何关系域回答都必须引用 Calculator 实际结果,不得声称平台不支持(§H)
+  if (intent !== 'RELATIONSHIP_LOCATION' && !(intent === 'RELATIONSHIP_PARTNER' && /身高|体重|长相|长什么样|职业|收入|学历|来自哪里|哪里人/.test(trimmed))) {
+    parts.push('- 地支结构关系与流年时间窗口均已由 Calculator 确定性计算:回答必须引用 RELATIONSHIP FEATURES 中的实际结果;禁止声称"不支持合冲刑害/关系分析"。');
+  }
+  if (feats.timingWindows.length === 0) {
+    parts.push('- 注意:当前 timingWindows 为空,任何时间类问题都须如实说明缺少 Calculator Evidence。');
+  }
+  if (feats.branchRelations.length === 0 && feats.dayBranchRelations.length === 0) {
+    parts.push('- 注意:当前未计算到结构关系;关系类问题须如实说"当前计算未发现已支持的结构关系"。');
+  }
+  return parts.join('\n');
+}
 const RELATIONSHIP_CHAT_SCHEMA = [
   '{',
   '  message: string;           // 150-500 中文字,非决定论;不得预测具体地点/对象具体特征/婚期',
@@ -161,6 +193,7 @@ export async function runRelationshipChatTurn(
       content: [
         '== SYSTEM POLICY ==',
         '你是八字关系专题解读助手。只围绕感情/姻缘/关系回答;所有事实来自 chart_facts 与 RELATIONSHIP FEATURES;不得新增未计算事实(格局/喜用神/神煞/流年吉凶/真太阳时等);不得列举地支藏干;不得宿命化/绝对化(一定会/必定/命中注定);不得预测具体地点/婚期/对象具体特征。使用非决定论措辞。',
+        '地支结构关系(六合/六冲/三合/三会/刑/害/破)与流年时间窗口均已由 Calculator 确定性计算,回答时必须引用 RELATIONSHIP FEATURES 中的实际结果;禁止声称"不支持这类分析"。',
         '',
         '== METHOD SKILL (relationship-reading) ==',
         skill.content,
@@ -168,6 +201,8 @@ export async function runRelationshipChatTurn(
         chartFactsBlock(session.chart.chart),
         '',
         relationshipFeaturesBlock(rel),
+        '',
+        plannerInstruction(intent, trimmed, rel.features),
         '',
         knowledgeBlock(rel, session),
         '',

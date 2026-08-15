@@ -193,6 +193,35 @@ function relTypeLabel(t: string): string {
 const VALID_RELATIONSHIP_INTENTS = new Set(['RELATIONSHIP_GENERAL', 'RELATIONSHIP_TIMING', 'RELATIONSHIP_PARTNER', 'RELATIONSHIP_INTERACTION']);
 
 /** 运行关系专题解读(输入 chart 或出生信息;服务器重建可信 chart) */
+
+/**
+ * Runtime Hotfix(Stage 5-C):确保 ReadingSession 具备关系域数据(§3/§4/§C)。
+ * - 若 session.relationship 已存在 → 直接返回;
+ * - 否则从 session 的 immutable chart 现算 RelationshipFeatures(不调 LLM,不改 chart),
+ *   并用 preferTopics=['relationship'] 构建关系知识上下文,挂到 session.relationship;
+ * - interpretation 置为 undefined(features-only;解读摘要由 features 呈现),
+ *   关系聊天/解读随后从 features + knowledge 生成。
+ */
+export function ensureRelationshipOnSession(
+  session: import('../session.js').ReadingSession,
+  deps: RelationshipDeps = {},
+): void {
+  if (session.relationship) return;
+  const kb = deps.knowledgeBase ?? new KnowledgeBase();
+  const features = extractRelationshipFeatures(session.chart.chart);
+  const context = buildKnowledgeContext(kb, session.chart.chart, { preferTopics: ['relationship'] });
+  // 关系知识上下文与既有核心知识合并(同一 canonical session;关系条目优先)
+  const relIds = new Set(context.entries.map((e) => e.id));
+  const merged = {
+    ...session.knowledgeContext,
+    entries: [...context.entries, ...session.knowledgeContext.entries.filter((e) => !relIds.has(e.id))].slice(0, 12),
+  };
+  session.knowledgeContext = merged;
+  session.relationship = {
+    features,
+    interpretation: undefined,
+  };
+}
 export async function runRelationshipAnalysis(
   input: RelationshipAnalysisInput,
   deps: RelationshipDeps = {},
@@ -209,7 +238,7 @@ export async function runRelationshipAnalysis(
     : 'general';
 
   const features = extractRelationshipFeatures(chart.chart);
-  const context = buildKnowledgeContext(kb, chart.chart);
+  const context = buildKnowledgeContext(kb, chart.chart, { preferTopics: ['relationship'] });
   const allowedKnowledgeRefs = context.entries.map((e) => e.id);
   const featureRefs = featureRefsOf(features);
   const schema = RELATIONSHIP_SCHEMA;

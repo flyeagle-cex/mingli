@@ -66,6 +66,16 @@ export function mapChartToKnowledgeRefs(chart: BaziChartData): MapResult {
     add('bazi.dayun.age', 'context', 'chart has dayun (age)');
   }
 
+  // 关系专题(Stage 5-C):日支观察位置 / 十神与性别星 / 关系域边界(§10/§35)
+  // 结构关系与流年窗口由 method-core relations/liunian Calculator 产出,
+  // 不在本映射中伪造 —— 仅在 chart 字段存在时引用对应知识条目。
+  add('bazi.relationship.palace', 'context', 'relationship observation: day branch exists');
+  add('bazi.relationship.ten-gods', 'definition', 'relationship topic: relevant ten gods');
+  add('bazi.relationship.gender-note', 'context', 'relationship topic: gender star mapping (REVIEW_REQUIRED)');
+  add('bazi.relationship.branch-relations', 'definition', 'relationship topic: structural branch relations');
+  add('bazi.relationship.liunian', 'rule', 'relationship topic: liunian timing windows');
+  add('bazi.relationship.limits', 'rule', 'relationship topic: domain boundary');
+
   // 长度控制(§62):引用上限 24 条
   if (refs.length > 24) {
     warnings.push(`knowledge references truncated: ${refs.length} → 24`);

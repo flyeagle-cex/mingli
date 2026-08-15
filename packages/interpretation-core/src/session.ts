@@ -32,7 +32,8 @@ export interface ReadingSession {
   /** Stage 5-C:关系专题解读会话(有值表示本会话以关系域为主) */
   relationship?: {
     features: RelationshipFeatures;
-    interpretation: RelationshipInterpretation;
+    /** 可缺:features-only 升级(ensureRelationshipOnSession)时无既有 LLM 解读 */
+    interpretation?: RelationshipInterpretation;
   };
   conversation: SessionMessage[];
   metadata: {

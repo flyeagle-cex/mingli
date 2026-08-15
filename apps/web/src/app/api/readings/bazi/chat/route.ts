@@ -5,7 +5,7 @@
  */
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { globalSessionStore, runChatTurn, runRelationshipChatTurn } from '@fate-platform/interpretation-core';
+import { globalSessionStore, runChatTurn, runRelationshipChatTurn, ensureRelationshipOnSession, classifyBaziIntent } from '@fate-platform/interpretation-core';
 import type { GroundedChatResponse } from '@fate-platform/interpretation-core';
 
 export const runtime = 'nodejs';
@@ -42,10 +42,25 @@ export async function POST(req: NextRequest): Promise<NextResponse<ChatApiRespon
   const session = lookup.session;
 
   try {
-    // Stage 5-C:关系专题会话(domain=relationship 生成)→ 关系域聊天(意图路由+模板短路+守卫)
-    const { response } = session.relationship
-      ? await runRelationshipChatTurn(session, message)
-      : await runChatTurn(session, message);
+    // Stage 5-C Runtime Hotfix:意图感知分发。
+    // 关系域意图(姻缘/时机/相处/对象/地点/概念)即使来自 core session(未点「姻缘专题」),
+    // 也从 session 的 immutable chart 现算 RelationshipFeatures 并挂载到同一 canonical session,
+    // 再走关系域聊天 —— 不再退回 generic Bazi chat(修复真实 QA 5 个症状)。
+    const history = session.conversation.filter((m) => m.role === 'user').map((m) => m.content).slice(-3);
+    const rawIntent = classifyBaziIntent(message, history);
+    const RELATIONSHIP_INTENTS = ['RELATIONSHIP_GENERAL', 'RELATIONSHIP_TIMING', 'RELATIONSHIP_PARTNER', 'RELATIONSHIP_INTERACTION', 'RELATIONSHIP_LOCATION', 'CONCEPT_EXPLANATION'];
+    const isRelationship = RELATIONSHIP_INTENTS.includes(rawIntent) || (session.relationship && rawIntent !== 'PROMPT_INJECTION' && rawIntent !== 'RECALCULATION_REQUEST');
+    if (isRelationship) {
+      ensureRelationshipOnSession(session);
+      const { response } = await runRelationshipChatTurn(session, message);
+      const messageId = 'chat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      session.conversation.push(
+        { id: messageId + '-u', role: 'user', content: message, createdAt: new Date().toISOString(), sequence: session.conversation.length },
+        { id: messageId, role: 'assistant', content: response.message, createdAt: new Date().toISOString(), sequence: session.conversation.length + 1, chartRefs: response.chartRefs, knowledgeRefs: response.knowledgeRefs, warnings: response.warnings },
+      );
+      return NextResponse.json({ response, messageId });
+    }
+    const { response } = await runChatTurn(session, message);
     const messageId = 'chat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     session.conversation.push(
       { id: messageId + '-u', role: 'user', content: message, createdAt: new Date().toISOString(), sequence: session.conversation.length },

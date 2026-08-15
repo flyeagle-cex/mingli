@@ -15,6 +15,7 @@ export const CONTEXT_ENTRY_LIMIT = 12;
 export function buildKnowledgeContext(
   kb: KnowledgeBase,
   chart: BaziChartData,
+  options: { preferTopics?: string[] } = {},
 ): KnowledgeContext {
   const warnings: string[] = [...kb.loadWarnings];
 
@@ -22,9 +23,15 @@ export function buildKnowledgeContext(
   warnings.push(...mapWarnings);
 
   // 解析引用 → 条目(默认排除 DRAFT)
+  // preferTopics(Stage 5-C 关系域):指定主题的条目优先保留,避免被 CONTEXT_ENTRY_LIMIT 截断
+  const preferTopics = options.preferTopics ?? [];
+  const preferRe = preferTopics.length > 0 ? new RegExp('^bazi\\.(' + preferTopics.join('|') + ')\\.') : null;
   const entries: KnowledgeEntry[] = [];
   const sourceIds = new Set<string>();
-  for (const ref of refs) {
+  const refsSorted = preferRe
+    ? [...refs].sort((a, b) => (preferRe.test(a.id) ? -1 : 0) - (preferRe.test(b.id) ? -1 : 0))
+    : refs;
+  for (const ref of refsSorted) {
     const entry = kb.getKnowledgeById(ref.id);
     if (!entry) {
       warnings.push(`knowledge coverage missing: entry "${ref.id}"`);

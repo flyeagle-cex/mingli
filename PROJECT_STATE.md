@@ -4,9 +4,21 @@
 
 ## Current Stage
 
-**Stage 5-C — Bazi Intent-aware Domain Interpretation(已完成 + Session Hotfix;RELATIONSHIP_DOMAIN_READY)**
+**Stage 5-C — Bazi Intent-aware Domain Interpretation(已完成 + Session Hotfix + Runtime Hotfix;RELATIONSHIP_DOMAIN_READY)**
 
 
+
+
+## Stage 5-C Runtime Hotfix 进度
+
+- [x] 根因:core session(普通解读)问关系问题 → chat 按 session.relationship 分发走 generic chat → 5 个 QA 症状(只回大运/说不支持地支关系/地点无模板/只答时间仍 dump/总结退化为五行十神)
+- [x] Fix A:knowledge mapping 补 bazi.relationship.* 映射 + context preferTopics(关系条目不被 12 条截断)
+- [x] Fix B:chat 意图感知分发(classifyBaziIntent)+ ensureRelationshipOnSession(core session 从 immutable chart 现算 features 挂同一 canonical session)
+- [x] Fix C:relationship-chat planner 按 intent 限制 section(时机只列窗口/关系引用实际结构/无数据诚实说明/禁 generic dump/禁"不支持合冲刑害")
+- [x] verify-bazi-runtime 13/13(新增集成回归)
+- [x] 真实 HTTP 6 轮连问 9/9 PASS(时机/地支关系/地点/只答时间/总结/为什么);Calculator 核对:寅申冲刑 = 实际输出,辰无关系被如实说明;无 fake year/relation/dump;citation 100%
+- [x] 全回归:lint/typecheck/build PASS;12 个 verify 脚本全 PASS;git diff --check 干净
+- [x] STAGE5_C_RUNTIME_HOTFIX_REPORT.md(Verdict: PASS)
 
 ## Stage 5-C Session Hotfix 进度
 
