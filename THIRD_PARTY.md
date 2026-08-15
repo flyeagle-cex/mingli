@@ -79,6 +79,21 @@
 - MIT / CC Skill
 - 自行整理知识
 - 仅供研究的版权不明确资料(不可进生产)
+## circular-natal-horoscope-js Admission(Stage 6-A.1,2026-08-15)
+
+| 项 | 值 |
+|---|---|
+| Name | circular-natal-horoscope-js |
+| Repository | https://github.com/Phaen/CircularNatalHoroscopeJS |
+| Version | 1.1.0(package-lock 精确锁定) |
+| License | **Unlicense(公域)**(§7 检查:无版权约束;内部捆绑 Swiss Ephemeris 的 JS 移植 ephemeris-1.2.1 — 该移植属公域项目衍生,Unlicense 覆盖) |
+| Native dependency | 无 |
+| Maintenance | 2022 停更(仅作 dev-only 验证源,不生产使用) |
+| Usage | **dev-only**:独立 Placidus/ASC/MC 对拍(§60-66;发现并确认生产 ASC/宫位 bug 的关键独立源) |
+| Approved | **APPROVED(dev-only)**:仅验证脚本使用,不进生产依赖/浏览器 bundle |
+| CheckedAt | 2026-08-15 |
+| Notes | 依赖 moment/moment-timezone/tz-lookup(仅验证脚本);若未来需 Swiss Ephemeris 本尊精度,仍须 AGPL/商业许可决策(§6) |
+
 ## lunar-javascript Admission(Stage 3-A,2026-08-14)
 
 | 项 | 值 |
