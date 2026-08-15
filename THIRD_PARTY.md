@@ -14,7 +14,8 @@
 | lunar-javascript | 八字 Calculator 历法/干支/节气(Stage 3-A 已安装) | MIT ✅ | 1.7.7(精确锁定) | **已安装**(runtime,method-core) | 见 §lunar-javascript Admission;仓库 6tail/lunar-javascript;2025-11 仍在维护 |
 | lunar-typescript | 同上(TS 版) | MIT(待确认) | 待定 | 候选 | 若 JS 版不可用再评估 |
 | solarlunar | **独立历法验证库**(Stage 3-B Golden 独立对拍用) | ISC ✅ | 3.1.0(精确锁定) | **已安装(dev-only,根 devDependency)** | 作者 yize,独立代码库;仅验证脚本使用,不进生产依赖/浏览器 bundle |
-| astronomia | 星历/天文计算 | MIT | 待定 | 候选 | astrology 主候选,无授权风险 |
+| astronomia | 独立星历对拍(astrology Golden 验证) | MIT | 4.2.0(精确锁定) | **已安装(dev-only,method-core devDependency)** | 见 §astronomia Admission;Swiss Ephemeris 算法独立 TS 移植,不捆绑原始库;仅验证脚本使用,不进生产 bundle |
+| astronomy-engine | astrology Calculator 星历引擎 | MIT | 2.1.19(精确锁定) | **已安装(runtime,method-core)** | 见 §astronomy-engine Admission;VSOP87/ELP2000 自研实现,不捆绑 Swiss Ephemeris |
 | Swiss Ephemeris | 高精度星历 | AGPL-3.0 / 商业双轨 | 待定 | 谨慎 | 商用需购买 Astrodienst 商业授权或法务确认 |
 | flatlib | Python 占星 | MIT | 待定 | 谨慎 | 运行时依赖 AGPL 的 pyswisseph,授权传染 |
 | AstroDraw/AstroChart | SVG 星盘可视化 | MPL-2.0 | 待定 | 候选 | 仅绘制,不负责星历计算 |
@@ -33,6 +34,38 @@
 | react | UI | MIT | 待定 | 已选 | Stage 1 安装 |
 | zod | 校验 | MIT | 待定 | 已选 | |
 | luxon | 时间/时区 | MIT | 待定 | 候选 | time-engine |
+
+## astronomy-engine Admission(Stage 6-A,2026-08-15)
+
+| 项 | 值 |
+|---|---|
+| Name | astronomy-engine |
+| Repository | https://github.com/cosinekitty/astronomy |
+| Version | 2.1.19(package-lock 精确锁定,--save-exact) |
+| License | MIT(npm 元数据 + 仓库 LICENSE 已确认) |
+| Underlying engine | 无(自研 VSOP87/ELP2000;**不捆绑 Swiss Ephemeris**,§7) |
+| Native dependency | 无(纯 JS,§92:Windows/Linux/Next.js 全兼容) |
+| Maintenance | 活跃(2023-12 更新;Don Cross 长期维护) |
+| Usage | astrology Calculator 行星位置/恒星时/黄道坐标(§5/§36) |
+| Approved | **APPROVED**(MIT,零依赖,无 AGPL 传染) |
+| CheckedAt | 2026-08-15 |
+| Notes | ASC/MC/宫位/相位由本项目确定性代码实现(基于引擎原语);npm audit 无新增风险 |
+
+## astronomia Admission(Stage 6-A,2026-08-15)
+
+| 项 | 值 |
+|---|---|
+| Name | astronomia |
+| Repository | https://github.com/commenthol/astronomia |
+| Version | 4.2.0(package-lock 精确锁定) |
+| License | MIT(npm 元数据 + 仓库 LICENSE 已确认) |
+| Underlying engine | Swiss Ephemeris 算法的**独立 TS 移植**(commenthol 自研;不捆绑原始 Swiss Ephemeris 库,§7) |
+| Native dependency | 无(纯 TS) |
+| Maintenance | 活跃(2025-08 更新) |
+| Usage | **dev-only**:astrology Golden 独立对拍(§60-66;与 astronomy-engine 双独立实现交叉验证) |
+| Approved | **APPROVED(dev-only)**:仅验证脚本使用,不进生产依赖/浏览器 bundle |
+| CheckedAt | 2026-08-15 |
+| Notes | 若未来需 Swiss Ephemeris 本尊精度,需重新做 AGPL/商业许可决策(§6) |
 
 ## RWS 卡图版权提示
 
