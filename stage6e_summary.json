@@ -4,7 +4,7 @@
   "platformReuse": "STRONG_REUSE",
   "baseTag": "stage6d-bazi-vertical-slice",
   "baseCommit": "50ad45f",
-  "finalCommit": "8931970",
+  "finalCommit": "2a97cf2",
   "calculatorRegression": true,
   "liurenCalculator": true,
   "liurenRegression": true,
