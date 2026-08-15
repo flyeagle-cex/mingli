@@ -10,4 +10,4 @@ export * from './provider.js';
 export * from './pipeline.js';
 export * from './session.js';
 export * from './chat.js';
-export * from './domain/index.js';export * from './astrology/index.js';export * from './bazi/index.js';export * from './liuren/index.js';export * from './platform/index.js';
+export * from './domain/index.js';export * from './astrology/index.js';export * from './bazi/index.js';export * from './liuren/index.js';export * from './tarot/index.js';export * from './platform/index.js';
