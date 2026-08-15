@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Button, Container, Section } from '@fate-platform/ui';
 import { getProductMethod } from '@/config/methods';
 import { BaziMethodPage } from '@/components/bazi/BaziMethodPage';
-import { AstrologyMethodPage } from '@/components/astrology/AstrologyMethodPage';
+import { AstrologyReadingPage } from '@/components/astrology/AstrologyReadingPage';
 
 interface MethodPlaceholderPageProps {
   params: Promise<{ slug: string }>;
@@ -50,9 +50,9 @@ export default async function MethodPage({ params }: MethodPlaceholderPageProps)
     return <BaziMethodPage />;
   }
 
-  // 西方占星 Natal Calculator(Stage 6-A;Interpretation/Knowledge/Chat 未实现)
+  // 西方占星 Natal Vertical Slice(Stage 6-B:真实 Calculator + 解读 + 追问)
   if (slug === 'astrology') {
-    return <AstrologyMethodPage />;
+    return <AstrologyReadingPage />;
   }
 
   const isActive = method.status === 'active';
