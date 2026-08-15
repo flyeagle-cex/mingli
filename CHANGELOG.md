@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## 2026-08-15 — Stage 6-F: Tarot Knowledge + Skill + Controlled Draw Vertical Slice
+
+- Tarot 成为第四个真实 Method,验证公共 Method Platform 支持"受控随机状态"(STRONG_REUSE,platform core 零修改);
+- LLM 只解释已抽出的牌,绝不负责抽牌;Controlled Draw Engine 独立于 LLM,输出 immutable Draw State;
+- Canonical Deck:78 张(RWS style 22 Major + 56 Minor),cardId 稳定主键;Spread Registry:single-card + three-card(past/present/future);
+- Draw Engine:crypto(生产)/seeded-test(可复现回归);without replacement;orientation 引擎决定;upright-only 尊重用户;
+- New schema:packages/schemas/src/tarot.ts(TarotDrawState/TarotFeatureSet/TarotInterpretation);
+- New features:method-core/src/tarot/features.ts(tarot.* 白名单);
+- New interpretation-core/src/tarot/:retrieval(query-aware)/consistency(guard)/interpretation/chat/method-runtime;
+- New knowledge:knowledge/tarot(89 条,项目自建摘要,现代牌义书不进入 Production);
+- New skill:skills/western/tarot/core-reading(HARD RULES:NEVER draw/redraw/alter cards/orientation/positions/drawId…);
+- New API:/api/readings/tarot(create/get/interpret/chat/delete;不接受客户端指定牌);
+- New UI:/method/tarot → TarotReadingPage(牌阵选择 → 翻牌 → 解读 → 追问;Frontend 零 Truth);
+- Four-method isolation(Astrology/Bazi/Liuren/Tarot)+ prompt injection boundary + guard fail-closed;
+- Verification:verify-tarot-engine 12 + verify-tarot-production 17;全量 26 个 verify 脚本 PASS;E2E-01..12(真实 DeepSeek)全通过;前三 Method 全回归 PASS;
+- Platform reuse:sharedFilesChanged=5(index 导出/页面接线/golden 回填),platformCore=0;methodSpecific=21 files/~1998 lines + 89 knowledge;
+- ADR-014:Tarot Controlled Draw Truth Model;
+- Known warnings:knowledge MVP / 只有 single+three-card / 文字卡片 / 进程内限流 / 无第二 LLM;
+- Next stage:Stage 6-G(第五 Method 或平台增强)。
 ## 2026-08-15 — Stage 6-E: Liuren Knowledge + Skill + Reusable Platform Vertical Slice
 
 - Liuren(大六壬)成为第三个真实 Method,验证 Stage 6-C/6-D 公共 Method Platform 跨方法复用(STRONG_REUSE,platform core 零修改);

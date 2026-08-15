@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 6-E — Liuren Knowledge + Skill + Reusable Platform Vertical Slice(已完成,待 checkpoint;READY_FOR_STAGE6_F)**
+**Stage 6-F — Tarot Knowledge + Skill + Controlled Draw Vertical Slice(已完成,待 checkpoint;READY_FOR_STAGE6_G)**
 
 
 
@@ -13,6 +13,29 @@
 
 
 
+
+## Stage 6-F 进度
+
+- [x] Canonical Deck(WP-A):Rider–Waite–Smith style 78 张(22 Major + 56 Minor),cardId 稳定主键
+- [x] Spread Registry(WP-B):single-card + three-card-past-present-future(past/present/future)
+- [x] Controlled Draw Engine(WP-C):drawTarot(spreadId/orientationMode/randomness);crypto(生产)/seeded-test(可复现);without replacement;orientation 引擎决定;immutable Draw State
+- [x] Randomness Regression(§44):同 seed 同输出;golden-001 回填真实 seeded expected
+- [x] Tarot Schema(WP-D):packages/schemas/src/tarot.ts;复用公共 VerificationStatus
+- [x] Deterministic Features(WP-E):extractTarotFeatures;tarot.* 白名单;无人生结论
+- [x] Knowledge MVP(WP-F):89 条(22 major + 56 minor + 4 suit + 4 position + 3 rules)+ SOURCES;项目自建摘要;现代牌义书不进入 Production(§8)
+- [x] Query-aware Evidence(WP-G):retrieval.ts;methodId=tarot 强制
+- [x] Four-Method Isolation(§21):Astrology/Bazi/Liuren/Tarot 证据/Feature/Skill 全隔离
+- [x] Tarot Skill(WP-H):skills/western/tarot/core-reading(HARD RULES + 非宿命化边界)
+- [x] Consistency Guard(§25-26):CARD/ORIENTATION/POSITION/SPREAD/DRAW_ID_CONFLICT + INVALID_FEATURE_REF/WRONG_METHOD_EVIDENCE/UNSUPPORTED_FACT_CLAIM;fail closed
+- [x] Prompt Injection(§28):Redraw the cards 无效
+- [x] MethodRuntime 注册(WP-J):tarot + astrology + bazi + liuren 四 Method;platform core 零修改
+- [x] Tarot API(WP-K):POST create / GET [id] / interpret / chat / delete;不接受客户端指定牌
+- [x] Tarot UI(WP-L):TarotReadingPage(牌阵/正逆位/问题 → 翻牌 → 解读 → 追问);Frontend 零 Truth
+- [x] Tarot Chat(WP-M):同 drawId,不重抽;多轮 chat 回归
+- [x] E2E-01..12 全 PASS(真实 DeepSeek);前三 Method 全量回归 26/26 PASS
+- [x] Platform Reuse Audit:STRONG_REUSE(stage6f_platform_reuse_report.json;platform core 0 修改)
+- [x] ADR-014(Tarot Controlled Draw Truth Model)
+- [x] STAGE6F_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE6_G)+ stage6f_summary.json
 
 ## Stage 6-E 进度
 

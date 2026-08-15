@@ -1,0 +1,61 @@
+{
+  "verdict": "STRONG_REUSE",
+  "generatedAt": "2026-08-15T14:25:56.721Z",
+  "baseTag": "stage6e-liuren-vertical-slice",
+  "sharedModulesReused": [
+    "ReadingRepository (FileSystemReadingRepository + InMemoryReadingRepository)",
+    "Reading Lifecycle (createReading/interpretReading/chatWithReading/getReading/deleteReading)",
+    "MethodRuntime registry (registerMethodRuntime/getMethodRuntime)",
+    "PlatformObserver (requestId/events/timing/redact)",
+    "PlatformErrorImpl + statusOf + isRetryable + isDeterministicRejection",
+    "withBoundedRetry + withTimeout",
+    "FixedWindowRateLimiter + clientRateLimitKey",
+    "Model Provider abstraction (DeepSeekProvider/StubProvider)",
+    "parseModelJson/validate shared utilities",
+    "VersionAudit wiring",
+    "Conversation framework (appendChatMessage on same readingId)",
+    "Citation framework (evidenceRefs + sources trace)",
+    "VerificationStatus enum (reused, no new enum)"
+  ],
+  "sharedModulesModified": [],
+  "modificationReasons": [],
+  "methodSpecificFiles": {
+    "count": 21,
+    "lines": 1998,
+    "knowledgeEntries": 89,
+    "breakdown": {
+      "schemas": 124,
+      "method-core tarot (6 files)": 270,
+      "interpretation-core tarot (6 files)": 618,
+      "api routes (7 files)": 192,
+      "UI TarotReadingPage": 201,
+      "skill SKILL.md": 61,
+      "verify scripts": 326,
+      "e2e script": 206
+    }
+  },
+  "sharedFilesChanged": {
+    "count": 5,
+    "platformCoreFilesChanged": 0,
+    "linesAdded": 21,
+    "linesModified": 10,
+    "details": [
+      "packages/interpretation-core/src/index.ts (+1 export line: tarot/index)",
+      "packages/method-core/src/index.ts (+2: tarot export + calculateTarotFortuneChart export)",
+      "packages/schemas/src/index.ts (+1 export line: tarot)",
+      "apps/web/src/app/method/[slug]/page.tsx (+6: tarot → TarotReadingPage)",
+      "tests/golden/tarot/golden-001.json (回填真实 seeded expected;由 UNVERIFIED 占位 → VERIFIED 确定性抽取)"
+    ],
+    "note": "零共享 Platform 核心修改(packages/interpretation-core/src/platform/ 未动);全部为 index 聚合导出/页面接线/测试数据回填。"
+  },
+  "crossMethodChecks": {
+    "tarotEvidenceHasAstrology": 0,
+    "tarotEvidenceHasBazi": 0,
+    "tarotEvidenceHasLiuren": 0,
+    "astrologyEvidenceHasTarot": 0,
+    "baziEvidenceHasTarot": 0,
+    "liurenEvidenceHasTarot": 0,
+    "featureIdCrossContamination": 0,
+    "skillCrossContamination": 0
+  }
+}
