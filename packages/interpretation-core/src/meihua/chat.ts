@@ -1,0 +1,78 @@
+/**
+ * Meihua Follow-up Chat(Stage 6-G,§45)
+ * - 同一 readingId + divinationId + 卦象 + 动爻 + 变卦;绝不重新起卦;
+ * - query-aware meihua evidence;复用共享 provider / validate。
+ */
+import type { KnowledgeBase } from '@fate-platform/knowledge-core';
+import type { MeihuaDivinationState, MeihuaFeatureSet, MeihuaEvidenceItem } from '@fate-platform/schemas';
+import { DeepSeekProvider, type LlmProvider } from '../provider.js';
+import { parseModelJson } from '../validate.js';
+import { loadMeihuaSkill, MEIHUA_SKILL_VERSION, MEIHUA_KNOWLEDGE_VERSION } from './interpretation.js';
+import { retrieveMeihuaEvidence } from './retrieval.js';
+
+export interface MeihuaChatTurn {
+  chartId: string;
+  state: MeihuaDivinationState;
+  features: MeihuaFeatureSet;
+  question: string;
+  conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
+  selectedEvidence?: MeihuaEvidenceItem[];
+}
+
+export interface MeihuaChatResponse {
+  message: string;
+  evidenceRefs: string[];
+  warnings: string[];
+  metadata: { model: string; provider: string; skillVersion: string; knowledgeVersion: string; latencyMs: number };
+}
+
+export async function runMeihuaChat(
+  input: MeihuaChatTurn,
+  deps: { provider?: LlmProvider; knowledgeBase?: KnowledgeBase } = {},
+): Promise<MeihuaChatResponse> {
+  const provider = deps.provider ?? new DeepSeekProvider();
+  loadMeihuaSkill();
+  const evidence: MeihuaEvidenceItem[] = input.selectedEvidence ?? retrieveMeihuaEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.state, input.features).items;
+  const facts = '本卦' + input.state.originalHexagram.canonicalName + '; 动爻' + input.state.movingLine + '; 变卦' + input.state.changedHexagram.canonicalName + '; 互卦' + input.state.mutualHexagram.canonicalName + '; 体' + input.state.bodyTrigram.canonicalName + '/用' + input.state.useTrigram.canonicalName;
+  const conv = input.conversation.slice(-4).map((m) => m.role + ': ' + m.content.slice(0, 200)).join(String.fromCharCode(10));
+  const evidenceTxt = evidence.map((e) => e.ruleId + ':' + e.content).join(' | ');
+  const parts: string[] = [];
+  parts.push('== SYSTEM POLICY ==');
+  parts.push('你是梅花易数文化解读助手,基于当前 divinationId 的同一份卦象(immutable)回答追问。绝不重新起卦;绝不修改上下卦/本卦/动爻/变卦/互卦/体用/divinationId;绝不注入 astrology/bazi/liuren/tarot 证据。');
+  parts.push('使用非决定论措辞;不预测具体现实事件;不构成专业建议。');
+  parts.push('divinationId=' + input.state.divinationId);
+  parts.push('divination_facts: ' + facts);
+  parts.push('evidence(规则依据,仅 meihua.*): ' + evidenceTxt);
+  parts.push('最近对话: ' + conv);
+  parts.push('只输出 JSON:{ message:string, evidenceRefs:string[], followUpSuggestions:string[] }');
+  parts.push('evidenceRefs 只能从上述 evidence ruleId 复制;没有则空数组。');
+  const messages = [
+    { role: 'system' as const, content: parts.join(String.fromCharCode(10)) },
+    { role: 'user' as const, content: input.question },
+  ];
+  const started = Date.now();
+  const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+  let parsed = parseModelJson(result.text);
+  const ok = (p: unknown) => {
+    if (!p || typeof p !== 'object') return false;
+    const o = p as Record<string, unknown>;
+    return typeof o.message === 'string' && o.message.length > 0;
+  };
+  if (!ok(parsed)) {
+    const repair = '上次输出未通过校验。修复:只输出 JSON;不得重新起卦;不得修改卦象/动爻;不得注入其他方法证据。';
+    const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 900, timeoutMs: 60000 });
+    parsed = parseModelJson(repairResult.text);
+  }
+  if (!ok(parsed)) throw new Error('Meihua chat 校验失败');
+  const out = parsed as { message: string; evidenceRefs: string[] };
+  return {
+    message: out.message,
+    evidenceRefs: (out.evidenceRefs ?? []).slice(0, 5),
+    warnings: [],
+    metadata: {
+      model: result.model, provider: provider.name,
+      skillVersion: MEIHUA_SKILL_VERSION, knowledgeVersion: MEIHUA_KNOWLEDGE_VERSION,
+      latencyMs: Date.now() - started,
+    },
+  };
+}
