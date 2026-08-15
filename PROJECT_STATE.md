@@ -4,8 +4,18 @@
 
 ## Current Stage
 
-**Stage 5-C — Bazi Intent-aware Domain Interpretation(已完成,待 checkpoint;RELATIONSHIP_DOMAIN_READY)**
+**Stage 5-C — Bazi Intent-aware Domain Interpretation(已完成 + Session Hotfix;RELATIONSHIP_DOMAIN_READY)**
 
+
+
+## Stage 5-C Session Hotfix 进度
+
+- [x] 根因:Next.js 每 route 独立打包 interpretation-core → interpret/chat 各持一份 SessionStore Map → chat 永远读不到 → 误报 session_expired(构建产物实证:两 route 各 1 份 class SessionStore,无共享 chunk;生产构建共享 chunk 445 所以 prod 正常,dev 必现)
+- [x] 修复:session.ts 用 globalThis 唯一 shared singleton(__FATE_GLOBAL_SESSION_STORE__)+ lookup() 结构化查询(ok/not_found/expired)+ 可注入时钟;chat 路由错误语义 SESSION_ID_MISSING(400)/SESSION_NOT_FOUND(404)/SESSION_EXPIRED(410)
+- [x] verify-bazi-session 15/15(create→get→chat→same id;TTL 59min ok/61min expired;未知 id not_found;relationship 挂同一 session;物理双份 dist 拷贝跨 chunk 共享)
+- [x] 真实 HTTP smoke 10/10(next start + fetch:排盘→解读→立即追问×2→姻缘专题→时间→互动;无 session expired;错误语义正确)
+- [x] 全回归:lint/typecheck/build PASS;12 个 verify 脚本全 PASS;git diff --check 干净
+- [x] STAGE5_C_SESSION_HOTFIX_REPORT.md(Verdict: PASS)
 
 ## Stage 5-C 进度
 

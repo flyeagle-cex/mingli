@@ -24,14 +24,22 @@ export async function POST(req: NextRequest): Promise<NextResponse<ChatApiRespon
   const record = (body ?? {}) as Record<string, unknown>;
   const sessionId = typeof record.sessionId === 'string' ? record.sessionId.trim() : '';
   const message = typeof record.message === 'string' ? record.message.trim() : '';
-  if (!sessionId) return NextResponse.json({ error: { code: 'missing_session', message: '缺少 sessionId。' } }, { status: 400 });
-  if (!message) return NextResponse.json({ error: { code: 'missing_message', message: '缺少 message。' } }, { status: 400 });
-  if (message.length > 1000) return NextResponse.json({ error: { code: 'message_too_long', message: '消息过长(上限 1000 字)。' } }, { status: 400 });
-
-  const session = globalSessionStore.get(sessionId);
-  if (!session) {
-    return NextResponse.json({ error: { code: 'session_expired', message: '当前会话已过期,请重新排盘或重新生成解读。' } }, { status: 410 });
+  if (!sessionId) {
+    // §7:真实错误码,不伪装成 expired
+    return NextResponse.json({ error: { code: 'SESSION_ID_MISSING', message: '缺少 sessionId,请重新生成解读。' } }, { status: 400 });
   }
+  if (!message) return NextResponse.json({ error: { code: 'SESSION_MESSAGE_MISSING', message: '缺少 message。' } }, { status: 400 });
+  if (message.length > 1000) return NextResponse.json({ error: { code: 'MESSAGE_TOO_LONG', message: '消息过长(上限 1000 字)。' } }, { status: 400 });
+
+  // §7:结构化 lookup,区分 not_found / expired
+  const lookup = globalSessionStore.lookup(sessionId);
+  if (lookup.status === 'not_found') {
+    return NextResponse.json({ error: { code: 'SESSION_NOT_FOUND', message: '未找到该会话,请重新排盘或重新生成解读。' } }, { status: 404 });
+  }
+  if (lookup.status === 'expired') {
+    return NextResponse.json({ error: { code: 'SESSION_EXPIRED', message: '当前会话已过期,请重新排盘或重新生成解读。' } }, { status: 410 });
+  }
+  const session = lookup.session;
 
   try {
     // Stage 5-C:关系专题会话(domain=relationship 生成)→ 关系域聊天(意图路由+模板短路+守卫)

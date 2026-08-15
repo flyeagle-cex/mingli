@@ -44,11 +44,23 @@ export interface ReadingSession {
   };
 }
 
-export const SESSION_TTL_MS = 60 * 60 * 1000; // 60 分钟
+export const SESSION_TTL_MS = 60 * 60 * 1000; // 60 分钟(保持,§11)
+
+/** lookup 结果:区分 未找到 / 已过期(§7:不再把所有失败伪装成 expired) */
+export type SessionLookupResult =
+  | { status: 'ok'; session: ReadingSession }
+  | { status: 'not_found' }
+  | { status: 'expired' };
 
 /** 内存 Session 存储(开发期临时;重启失效;单实例;无索引列举) */
 export class SessionStore {
   private sessions = new Map<string, { session: ReadingSession; expiresAt: number }>();
+  private nowFn: () => number;
+
+  /** now 可注入(测试用;生产用 Date.now()) */
+  constructor(options: { now?: () => number } = {}) {
+    this.nowFn = options.now ?? (() => Date.now());
+  }
 
   create(input: {
     chart: FortuneChart<BaziChartData>;
@@ -73,21 +85,28 @@ export class SessionStore {
         interpretationVersion: input.initialInterpretation?.metadata.interpretationVersion ?? 'bazi-interpretation@0.1.0',
       },
     };
-    this.sessions.set(session.id, { session, expiresAt: Date.now() + SESSION_TTL_MS });
+    this.sessions.set(session.id, { session, expiresAt: this.nowFn() + SESSION_TTL_MS });
     this.sweep();
     return session;
   }
 
-  get(id: string): ReadingSession | null {
+  /** 结构化查询:ok / not_found / expired(§7 错误语义) */
+  lookup(id: string): SessionLookupResult {
     const entry = this.sessions.get(id);
-    if (!entry) return null;
-    if (Date.now() > entry.expiresAt) {
+    if (!entry) return { status: 'not_found' };
+    if (this.nowFn() > entry.expiresAt) {
       this.sessions.delete(id);
-      return null;
+      return { status: 'expired' };
     }
-    entry.expiresAt = Date.now() + SESSION_TTL_MS;
+    entry.expiresAt = this.nowFn() + SESSION_TTL_MS;
     entry.session.metadata.lastActiveAt = new Date().toISOString();
-    return entry.session;
+    return { status: 'ok', session: entry.session };
+  }
+
+  /** 兼容接口:ok → session,否则 null */
+  get(id: string): ReadingSession | null {
+    const r = this.lookup(id);
+    return r.status === 'ok' ? r.session : null;
   }
 
   /** 删除(重新排盘时清理旧会话) */
@@ -96,11 +115,34 @@ export class SessionStore {
   }
 
   private sweep(): void {
-    const now = Date.now();
+    const now = this.nowFn();
     for (const [id, entry] of this.sessions) {
       if (now > entry.expiresAt) this.sessions.delete(id);
     }
   }
 }
 
-export const globalSessionStore = new SessionStore();
+/**
+ * 唯一 server-side shared session store(§3/§4 Hotfix):
+ * Next.js 对每个 API route 独立打包,若模块顶层 new SessionStore(),
+ * interpret 与 chat 会各自持有一份 Map → session 永远找不到。
+ * 通过 globalThis 持有唯一实例:无论模块被加载几份(dev/HMR/多 chunk),
+ * 都共享同一个 store。server-only(仅被 server route 引用);不泄露到 client;
+ * 不声称生产级持久化;TTL/UUID/no-listing 保持不变。
+ */
+const GLOBAL_SESSION_STORE_KEY = '__FATE_GLOBAL_SESSION_STORE__';
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __FATE_GLOBAL_SESSION_STORE__: SessionStore | undefined;
+}
+
+export function getGlobalSessionStore(): SessionStore {
+  const existing = globalThis[GLOBAL_SESSION_STORE_KEY];
+  if (existing) return existing;
+  const store = new SessionStore();
+  globalThis[GLOBAL_SESSION_STORE_KEY] = store;
+  return store;
+}
+
+export const globalSessionStore: SessionStore = getGlobalSessionStore();
