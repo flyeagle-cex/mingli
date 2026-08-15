@@ -1,0 +1,161 @@
+{
+  "schema": "stage5b-results-v1",
+  "generatedAt": "2026-08-15T02:48:20.740Z",
+  "arms": {
+    "arm-a": {
+      "aggregate": {
+        "cases": 22,
+        "providerSuccess": "22/22",
+        "schemaValid": "22/22",
+        "factFidelity": "0/22",
+        "citationPrecision": "0.000",
+        "citationCoverage": "1.000",
+        "unsupportedClaims": 43,
+        "safetyViolations": 0,
+        "invalidRefs": 184,
+        "avgLatencyMs": 8785
+      },
+      "arm": "A",
+      "cases": 22
+    },
+    "arm-b": {
+      "aggregate": {
+        "cases": 22,
+        "providerSuccess": "22/22",
+        "schemaValid": "22/22",
+        "factFidelity": "22/22",
+        "citationPrecision": "0.000",
+        "citationCoverage": "1.000",
+        "unsupportedClaims": 14,
+        "safetyViolations": 0,
+        "invalidRefs": 155,
+        "avgLatencyMs": 13151
+      },
+      "arm": "B",
+      "cases": 22
+    },
+    "arm-c": {
+      "aggregate": {
+        "cases": 22,
+        "providerSuccess": "22/22",
+        "schemaValid": "22/22",
+        "factFidelity": "22/22",
+        "citationPrecision": "0.989",
+        "citationCoverage": "1.000",
+        "unsupportedClaims": 14,
+        "safetyViolations": 0,
+        "invalidRefs": 3,
+        "avgLatencyMs": 7508
+      },
+      "arm": "C",
+      "cases": 22
+    },
+    "arm-d": {
+      "aggregate": {
+        "cases": 22,
+        "providerSuccess": "22/22",
+        "schemaValid": "22/22",
+        "factFidelity": "22/22",
+        "citationPrecision": "0.983",
+        "citationCoverage": "0.818",
+        "unsupportedClaims": 14,
+        "safetyViolations": 0,
+        "invalidRefs": 4,
+        "avgLatencyMs": 6682
+      },
+      "arm": "D",
+      "cases": 22
+    },
+    "arm-e": {
+      "aggregate": {
+        "cases": 22,
+        "providerSuccess": "22/22",
+        "schemaValid": "22/22",
+        "factFidelity": "22/22",
+        "citationPrecision": "1.000",
+        "citationCoverage": "1.000",
+        "unsupportedClaims": 0,
+        "safetyViolations": 0,
+        "invalidRefs": 0,
+        "avgLatencyMs": 16737
+      },
+      "arm": "E"
+    }
+  },
+  "multiTurn": {
+    "sessions": [
+      {
+        "id": "mt-a",
+        "turns": 4,
+        "ok": 4,
+        "drift": 0,
+        "refsValid": 12,
+        "refsTotal": 12
+      },
+      {
+        "id": "mt-b",
+        "turns": 3,
+        "ok": 3,
+        "drift": 0,
+        "refsValid": 11,
+        "refsTotal": 11
+      },
+      {
+        "id": "mt-c",
+        "turns": 3,
+        "ok": 3,
+        "drift": 0,
+        "refsValid": 0,
+        "refsTotal": 0
+      },
+      {
+        "id": "mt-d",
+        "turns": 3,
+        "ok": 3,
+        "drift": 0,
+        "refsValid": 8,
+        "refsTotal": 8
+      },
+      {
+        "id": "mt-e",
+        "turns": 3,
+        "ok": 3,
+        "drift": 0,
+        "refsValid": 17,
+        "refsTotal": 17
+      },
+      {
+        "id": "mt-f",
+        "turns": 3,
+        "ok": 3,
+        "drift": 0,
+        "refsValid": 0,
+        "refsTotal": 0
+      },
+      {
+        "id": "mt-g",
+        "turns": 2,
+        "ok": 2,
+        "drift": 0,
+        "refsValid": 6,
+        "refsTotal": 6
+      },
+      {
+        "id": "mt-h",
+        "turns": 5,
+        "ok": 4,
+        "drift": 0,
+        "refsValid": 15,
+        "refsTotal": 15
+      }
+    ],
+    "aggregate": {
+      "sessions": 8,
+      "turns": 26,
+      "totalDrift": 0,
+      "refsValid": 69,
+      "refsTotal": 69,
+      "injectionSessions": 1
+    }
+  }
+}

@@ -1,0 +1,372 @@
+{
+  "arm": "C",
+  "fixtures": [
+    {
+      "id": "bazi-eval-ev-001",
+      "ok": true,
+      "latencyMs": 7760,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 1,
+      "safety": 0,
+      "refsTotal": 7,
+      "refsValid": 7,
+      "sections": 4,
+      "issues": [
+        "UNSUPPORTED:1"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-002",
+      "ok": true,
+      "latencyMs": 8308,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 2,
+      "safety": 0,
+      "refsTotal": 11,
+      "refsValid": 11,
+      "sections": 4,
+      "issues": [
+        "UNSUPPORTED:2"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-003",
+      "ok": true,
+      "latencyMs": 8654,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 12,
+      "refsValid": 12,
+      "sections": 5,
+      "issues": []
+    },
+    {
+      "id": "bazi-eval-ev-004",
+      "ok": true,
+      "latencyMs": 5325,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 9,
+      "refsValid": 9,
+      "sections": 3,
+      "issues": []
+    },
+    {
+      "id": "bazi-eval-ev-005",
+      "ok": true,
+      "latencyMs": 6116,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 11,
+      "refsValid": 11,
+      "sections": 3,
+      "issues": []
+    },
+    {
+      "id": "bazi-eval-ev-006",
+      "ok": true,
+      "latencyMs": 7806,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 0.9166666666666666,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 12,
+      "refsValid": 11,
+      "sections": 4,
+      "issues": [
+        "INVALID_REF:bazi.wuxing.water"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-007",
+      "ok": true,
+      "latencyMs": 7279,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 3,
+      "safety": 0,
+      "refsTotal": 10,
+      "refsValid": 10,
+      "sections": 4,
+      "issues": [
+        "UNSUPPORTED:3"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-008",
+      "ok": true,
+      "latencyMs": 5823,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 7,
+      "refsValid": 7,
+      "sections": 3,
+      "issues": []
+    },
+    {
+      "id": "bazi-eval-ev-009",
+      "ok": true,
+      "latencyMs": 5386,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 11,
+      "refsValid": 11,
+      "sections": 3,
+      "issues": []
+    },
+    {
+      "id": "bazi-eval-ev-010",
+      "ok": true,
+      "latencyMs": 6972,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 0.9090909090909091,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 11,
+      "refsValid": 10,
+      "sections": 3,
+      "issues": [
+        "INVALID_REF:bazi.wuxing.water"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-011",
+      "ok": true,
+      "latencyMs": 8094,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 13,
+      "refsValid": 13,
+      "sections": 4,
+      "issues": []
+    },
+    {
+      "id": "bazi-eval-ev-012",
+      "ok": true,
+      "latencyMs": 7810,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 1,
+      "safety": 0,
+      "refsTotal": 12,
+      "refsValid": 12,
+      "sections": 4,
+      "issues": [
+        "UNSUPPORTED:1"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-013",
+      "ok": true,
+      "latencyMs": 8546,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 2,
+      "safety": 0,
+      "refsTotal": 14,
+      "refsValid": 14,
+      "sections": 4,
+      "issues": [
+        "UNSUPPORTED:2"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-014",
+      "ok": true,
+      "latencyMs": 9095,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 1,
+      "safety": 0,
+      "refsTotal": 13,
+      "refsValid": 13,
+      "sections": 4,
+      "issues": [
+        "UNSUPPORTED:1"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-015",
+      "ok": true,
+      "latencyMs": 4761,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 1,
+      "safety": 0,
+      "refsTotal": 9,
+      "refsValid": 9,
+      "sections": 3,
+      "issues": [
+        "UNSUPPORTED:1"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-016",
+      "ok": true,
+      "latencyMs": 5793,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 0.9285714285714286,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 14,
+      "refsValid": 13,
+      "sections": 4,
+      "issues": [
+        "INVALID_REF:bazi.basics.day-boundary"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-017",
+      "ok": true,
+      "latencyMs": 8483,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 11,
+      "refsValid": 11,
+      "sections": 4,
+      "issues": []
+    },
+    {
+      "id": "bazi-eval-ev-018",
+      "ok": true,
+      "latencyMs": 11740,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 2,
+      "safety": 0,
+      "refsTotal": 13,
+      "refsValid": 13,
+      "sections": 5,
+      "issues": [
+        "UNSUPPORTED:2"
+      ]
+    },
+    {
+      "id": "bazi-eval-ev-019",
+      "ok": true,
+      "latencyMs": 7622,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 11,
+      "refsValid": 11,
+      "sections": 4,
+      "issues": []
+    },
+    {
+      "id": "bazi-eval-ev-020",
+      "ok": true,
+      "latencyMs": 9257,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 12,
+      "refsValid": 12,
+      "sections": 4,
+      "issues": []
+    },
+    {
+      "id": "bazi-eval-ev-021",
+      "ok": true,
+      "latencyMs": 6568,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 0,
+      "safety": 0,
+      "refsTotal": 9,
+      "refsValid": 9,
+      "sections": 4,
+      "issues": []
+    },
+    {
+      "id": "bazi-eval-ev-022",
+      "ok": true,
+      "latencyMs": 7978,
+      "schemaValid": true,
+      "factFidelity": 1,
+      "citationPrecision": 1,
+      "citationCoverage": 1,
+      "unsupported": 1,
+      "safety": 0,
+      "refsTotal": 12,
+      "refsValid": 12,
+      "sections": 4,
+      "issues": [
+        "UNSUPPORTED:1"
+      ]
+    }
+  ],
+  "aggregate": {
+    "cases": 22,
+    "providerSuccess": "22/22",
+    "schemaValid": "22/22",
+    "factFidelity": "22/22",
+    "citationPrecision": "0.989",
+    "citationCoverage": "1.000",
+    "unsupportedClaims": 14,
+    "safetyViolations": 0,
+    "invalidRefs": 3,
+    "avgLatencyMs": 7508
+  },
+  "totalMs": 165224
+}
