@@ -120,8 +120,25 @@ function extractKnowledgeIds(messages: ProviderMessage[]): string[] {
   return [...new Set(ids)];
 }
 
+/** 判断是否 Chat 请求(系统消息含 allowedKnowledgeRefs 或 followUpSuggestions) */
+function isChatRequest(messages: ProviderMessage[]): boolean {
+  const system = messages.find((m) => m.role === 'system')?.content ?? '';
+  return system.includes('allowedKnowledgeRefs') || system.includes('followUpSuggestions');
+}
+
 /** 默认 Stub 响应:基于实际上下文与请求 mode 构造合法 JSON(带 (Stub) 标记,不冒充真实 LLM) */
 function defaultStubResponse(messages: ProviderMessage[]): string {
+  if (isChatRequest(messages)) {
+    const ids = extractKnowledgeIds(messages);
+    const allowed = ids.slice(0, 3);
+    const chartRef = 'fourPillars.day';
+    return JSON.stringify({
+      message: '从该传统体系的解释框架看……(Stub 演示回答,非真实 AI)。',
+      chartRefs: [chartRef],
+      knowledgeRefs: allowed,
+      followUpSuggestions: ['你可以继续追问相关概念。'],
+    }, null, 2);
+  }
   const ids = extractKnowledgeIds(messages);
   const all = messages.map((m) => m.content).join('\n');
   const mode: 'simple' | 'detailed' | 'learning' = all.includes('学习模式') ? 'learning' : all.includes('详细解读') ? 'detailed' : 'simple';
