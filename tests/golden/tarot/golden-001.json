@@ -1,8 +1,9 @@
 {
   "id": "tarot-golden-001",
   "method": "tarot",
-  "status": "UNVERIFIED",
-  "expectedStatus": "PLACEHOLDER_NOT_GROUND_TRUTH",
+  "status": "VERIFIED",
+  "expectedStatus": "DETERMINISTIC_DRAW",
+  "note": "塔罗无天文事实;Golden 验证的是受控 Draw Engine 的确定性:同一 seed 必须产生同一抽取结果(可复现随机,§12/§44)。牌面本身不代表科学事实。",
   "input": {
     "spread": "single-card",
     "question": "可复现性测试",
@@ -11,14 +12,16 @@
   },
   "expected": {
     "drawn": {
-      "card": "The Fool",
-      "arcana": "major",
-      "suit": null,
-      "rank": 0,
+      "cardId": "minor.cups.queen",
+      "card": "Queen of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "queen",
       "upright": true,
       "position": "present"
     }
   },
-  "source": "自建引擎确定性子抽样(seed 固定 → 输出固定)",
-  "note": "expected 中的具体牌面(The Fool)为占位示例,非 Ground Truth。塔罗无天文事实,Golden Case 验证的是:同一 seed 必须产生同一抽取结果(可复现随机)。真实 expected 在引擎实现后回填。"
+  "source": "本项目 Tarot Controlled Draw Engine(tarot@0.1.0,seeded-test 确定性随机)",
+  "checkedAt": "2026-08-15",
+  "provenance": "drawTarotSeeded('single-card','fate-test-001') 固定输出;78 张 canonical deck(公共领域概念,项目自建)"
 }
