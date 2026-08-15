@@ -10,3 +10,6 @@ coverage/
 .env.*.local
 .DS_Store
 *.tsbuildinfo
+
+# Stage 6-C:runtime persistence(测试/本地数据,不入库)
+**/.data/

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Button, Container, Input, LoadingState, ErrorState, Section } from '@fate-platform/ui';
 import type { AstrologyChartData, AstrologyFeatureSet, AstrologyInterpretation, AstrologyEvidenceItem, FortuneChart, ZodiacSign } from '@fate-platform/schemas';
+import { AstrologyWheel } from '@/components/astrology/AstrologyWheel';
 
 const SIGN_NAMES: Record<ZodiacSign, string> = {
   aries: '白羊座', taurus: '金牛座', gemini: '双子座', cancer: '巨蟹座',
@@ -99,7 +100,8 @@ export function AstrologyReadingPage() {
       if (!res.ok || !('interpretation' in data)) throw new Error('error' in data ? data.error.message : '解读失败。');
       setResult({ ...result, interpretation: data.interpretation });
     } catch (err) {
-      setError(err instanceof Error ? err.message : '解读失败。');
+      // partial failure(§WP-D):AI 失败但盘面保留
+      setError('解读暂不可用,盘面与依据仍可查看。(' + (err instanceof Error ? err.message : '') + ')');
     } finally { setInterpLoading(false); }
   }
 
@@ -118,7 +120,7 @@ export function AstrologyReadingPage() {
       const data = (await res.json()) as { response: { message: string; evidenceRefs: string[] } } | { error: { code: string; message: string } };
       if (!res.ok || !('response' in data)) throw new Error('error' in data ? data.error.message : '追问失败。');
       setChatMsgs((prev) => [...prev, { role: 'assistant', content: data.response.message }]);
-    } catch (err) {
+    } catch {
       setChatMsgs((prev) => [...prev, { role: 'assistant', content: '追问暂不可用,请重试。' }]);
     } finally { setChatSending(false); }
   }
@@ -158,9 +160,13 @@ export function AstrologyReadingPage() {
           </div>
         </section>
 
-        {/* 02 行星位置(含 verification 徽标) */}
+        {/* Natal Wheel(可视化 only;WP-G:不计算任何角度,全部来自 Chart JSON) */}
         <section className="ink-panel mt-4 p-5">
-          <h3 className="font-serif text-heading-sm font-semibold text-text-primary">行星位置</h3>
+          <h3 className="font-serif text-heading-sm font-semibold text-text-primary">星盘轮盘</h3>
+          <div className="mt-3 flex flex-col items-center gap-4 lg:flex-row lg:items-start">
+            <AstrologyWheel chart={c} />
+          </div>
+          <h4 className="mt-4 font-serif text-heading-sm font-semibold text-text-primary">行星位置</h4>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-body-sm">
               <thead><tr className="border-b border-border text-label text-text-muted">

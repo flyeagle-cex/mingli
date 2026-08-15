@@ -1,19 +1,23 @@
 /**
- * GET /api/readings/astrology/[id] — 读取已创建 Reading(§22)
+ * GET /api/readings/astrology/[id](Stage 6-C)— 持久化读取
  */
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { globalAstrologyStore } from '@fate-platform/interpretation-core';
+import { getReading, PlatformErrorImpl } from '@fate-platform/interpretation-core';
+import { astrologyRepo } from '../_repo';
 
 export const runtime = 'nodejs';
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }): Promise<NextResponse> {
   const { id } = await ctx.params;
-  const r = globalAstrologyStore.get(id);
-  if (!r) return NextResponse.json({ error: { code: 'SESSION_NOT_FOUND', message: 'Reading 不存在或已过期。' } }, { status: 404 });
+  const r = await getReading(astrologyRepo, id);
+  if (!r) {
+    const err = new PlatformErrorImpl({ code: 'READING_NOT_FOUND', message: 'Reading 不存在或已删除。', status: 404 });
+    return NextResponse.json({ error: err.toJSON() }, { status: 404 });
+  }
   return NextResponse.json({
-    readingId: r.readingId, chartId: r.chartId, method: r.method,
-    chart: r.chart, features: r.features, evidence: r.evidence,
+    readingId: r.readingId, chartId: r.chartId, method: r.methodId,
+    chart: r.chart, features: r.features,
     interpretation: r.interpretation, conversation: r.conversation,
     warnings: r.warnings, createdAt: r.createdAt,
   });

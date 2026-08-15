@@ -31,7 +31,6 @@ function fmtDMS(deg: number): string {
   return d + '°' + String(m).padStart(2, '0') + "'" + String(s).padStart(2, '0') + '"';
 }
 
-const ZODIAC_SIGN_LIST: ZodiacSign[] = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
 
 export type AstrologyFlowState = 'idle' | 'loading' | 'success' | 'error';
 

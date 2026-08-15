@@ -1,33 +1,44 @@
 /**
- * POST /api/readings/astrology/[id]/chat — 追问(同一 chartId,§32)
+ * POST /api/readings/astrology/[id]/chat(Stage 6-C)— 同一 readingId;query-aware evidence;不重排。
  */
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { globalAstrologyStore, runAstrologyChat } from '@fate-platform/interpretation-core';
-import { createAstrologyKnowledgeBase } from '@fate-platform/interpretation-core';
+import { chatWithReading, getReading, PlatformErrorImpl, PlatformObserver } from '@fate-platform/interpretation-core';
+import { withBoundedRetry } from '@fate-platform/interpretation-core';
+import { astrologyRepo } from '../../_repo';
+import { chatLimiter, checkRateLimit } from '../../_limiter';
 
 export const runtime = 'nodejs';
 
-const kb = createAstrologyKnowledgeBase();
-
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }): Promise<NextResponse> {
   const { id } = await ctx.params;
-  const r = globalAstrologyStore.get(id);
-  if (!r) return NextResponse.json({ error: { code: 'SESSION_NOT_FOUND', message: 'Reading 不存在或已过期。' } }, { status: 404 });
+  const reading = await getReading(astrologyRepo, id);
+  if (!reading) {
+    const err = new PlatformErrorImpl({ code: 'READING_NOT_FOUND', message: 'Reading 不存在。', status: 404 });
+    return NextResponse.json({ error: err.toJSON() }, { status: 404 });
+  }
   let body: unknown;
-  try { body = await req.json(); } catch { return NextResponse.json({ error: { code: 'invalid_json', message: '请求体不是合法 JSON。' } }, { status: 400 }); }
+  try { body = await req.json(); } catch { return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: '请求体不是合法 JSON。' } }, { status: 400 }); }
   const record = (body ?? {}) as Record<string, unknown>;
   const question = typeof record.message === 'string' ? record.message.trim() : '';
-  if (!question) return NextResponse.json({ error: { code: 'INPUT_INVALID', message: '缺少 message。' } }, { status: 400 });
+  if (!question) {
+    const err = new PlatformErrorImpl({ code: 'VALIDATION_ERROR', message: '缺少 message。', status: 400 });
+    return NextResponse.json({ error: err.toJSON() }, { status: 400 });
+  }
+  // 用户消息先入库(持久化 chat)再调用;失败不重排
+  const observer = new PlatformObserver();
+  checkRateLimit(chatLimiter, req, 'chat');
+  await astrologyRepo.appendChatMessage(reading.readingId, { messageId: 'msg-u-' + Date.now(), role: 'user', content: question, createdAt: new Date().toISOString() });
   try {
-    const out = await runAstrologyChat({ chartId: r.chartId, chart: r.chart.chart, features: r.features, question, conversation: r.conversation }, { knowledgeBase: kb });
-    r.conversation.push(
-      { role: 'user', content: question, createdAt: new Date().toISOString() },
-      { role: 'assistant', content: out.message, createdAt: new Date().toISOString() },
+    const updated = await withBoundedRetry(
+      () => chatWithReading({ reading, repository: astrologyRepo, question, observer, modelTimeoutMs: 60000 }),
+      { retryable: true, maxRetries: 1 },
     );
-    return NextResponse.json({ response: out });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : '追问失败。';
-    return NextResponse.json({ error: { code: 'INTERPRETATION_FAILED', message: '这次追问没有生成可靠回答,请重试。(' + msg.slice(0, 100) + ')' } }, { status: 500 });
+    const last = updated.conversation[updated.conversation.length - 1];
+    return NextResponse.json({ response: { message: last.content, evidenceRefs: last.evidenceRefs ?? [], featureIds: last.featureIds ?? [] } });
+  } catch (e) {
+    if (e instanceof PlatformErrorImpl) return NextResponse.json({ error: e.toJSON() }, { status: e.status });
+    const err = new PlatformErrorImpl({ code: 'INTERPRETATION_FAILED', message: '追问暂不可用,请重试。', status: 500 });
+    return NextResponse.json({ error: err.toJSON() }, { status: 500 });
   }
 }

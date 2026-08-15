@@ -1,72 +1,67 @@
 /**
- * POST /api/readings/astrology — 创建 Astrology Natal Reading(Stage 6-B,§22)
- * 输入:birthDate/birthTime/timezone/latitude/longitude/birthPlaceLabel?/question?
- * 流程:校验 → Calculator(VERIFIED)→ features → evidence;
- * 输出:readingId/chartId/chart/features/evidence/interpretation?(question 时)
+ * POST /api/readings/astrology(Stage 6-C)— 迁移到公共 Reading Lifecycle(WP-B)
+ * Route 只处理 HTTP/validation/serialization;业务在 service。
  */
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { ValidationError } from '@fate-platform/method-core';
-import { calculateAstrologyFortuneChart } from '@fate-platform/method-core';
-import { extractAstrologyFeatures } from '@fate-platform/method-core';
-import { globalAstrologyStore, runAstrologyInterpretation } from '@fate-platform/interpretation-core';
-import { createAstrologyKnowledgeBase } from '@fate-platform/interpretation-core';
-import { retrieveAstrologyEvidence } from '@fate-platform/interpretation-core';
-import type { AstrologyChartData, FortuneChart } from '@fate-platform/schemas';
+import {
+  createReading,
+  PlatformObserver,
+  PlatformErrorImpl,
+} from '@fate-platform/interpretation-core';
+import { createLimiter, checkRateLimit } from './_limiter';
+import { astrologyRepo } from './_repo';
 
 export const runtime = 'nodejs';
 
-const kb = createAstrologyKnowledgeBase();
+/** 共享持久化 repository(_repo.ts;§WP-A:create/read 同一实例,避免跨实例不可见) */
+const repo = astrologyRepo;
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   let body: unknown;
-  try { body = await req.json(); } catch { return NextResponse.json({ error: { code: 'invalid_json', message: '请求体不是合法 JSON。' } }, { status: 400 }); }
+  try { body = await req.json(); } catch { return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: '请求体不是合法 JSON。' } }, { status: 400 }); }
   const record = (body ?? {}) as Record<string, unknown>;
   const question = typeof record.question === 'string' && record.question.trim() ? record.question.trim().slice(0, 200) : undefined;
   const input = { ...record } as Record<string, unknown>;
   delete input.question;
+  const observer = new PlatformObserver();
   try {
-    const chart = calculateAstrologyFortuneChart(input);
-    const features = extractAstrologyFeatures(chart.chart);
-    const evidence = retrieveAstrologyEvidence(kb, chart.chart, features);
-    const record2 = globalAstrologyStore.create({
-      method: 'astrology',
-      input,
-      chart,
-      features,
-      evidence: evidence.items,
-      warnings: [...(chart.warnings ?? []), ...evidence.warnings],
-    });
-    let interpretation;
-    if (question) {
-      const out = await runAstrologyInterpretation({ chartId: record2.chartId, chart: chart.chart, features, question }, { knowledgeBase: kb });
-      record2.interpretation = out.interpretation;
-      interpretation = out.interpretation;
-    }
+    checkRateLimit(createLimiter, req, 'create');
+    const reading = await createReading({ methodId: 'astrology', input, repository: repo, observer, question });
     return NextResponse.json({
-      readingId: record2.readingId,
-      chartId: record2.chartId,
-      method: 'astrology',
-      chart,
-      features,
-      evidence: evidence.items,
-      interpretation,
-      warnings: record2.warnings,
-      versions: { engine: chart.chart.conventions.engineVersion, schema: chart.chart.conventions.schemaVersion },
+      readingId: reading.readingId,
+      chartId: reading.chartId,
+      method: reading.methodId,
+      chart: reading.chart,
+      features: reading.features,
+      evidence: reading.verification as Record<string, unknown>,
+      interpretation: reading.interpretation,
+      warnings: reading.warnings,
+      versions: { engine: reading.engineVersion, schema: reading.schemaVersion },
     });
-  } catch (err) {
-    if (err instanceof ValidationError) {
-      return NextResponse.json({ error: { code: 'INPUT_INVALID', message: err.errors.map((e) => e.message).join('; ') } }, { status: 400 });
-    }
-    const msg = err instanceof Error ? err.message : '创建失败。';
-    const map: Record<string, [string, number]> = {
-      DST_BOUNDARY: ['TIME_NORMALIZATION_FAILED', 422],
-      HOUSE_SYSTEM_UNAVAILABLE_AT_LATITUDE: ['ASTROLOGY_LATITUDE_UNSUPPORTED', 422],
-      UNSUPPORTED_DATE_RANGE: ['INPUT_INVALID', 422],
-    };
-    for (const [k, [code, status]] of Object.entries(map)) {
-      if (msg.includes(k)) return NextResponse.json({ error: { code, message: msg.slice(0, 160) } }, { status });
-    }
-    return NextResponse.json({ error: { code: 'CALCULATOR_FAILED', message: '排盘失败。(' + msg.slice(0, 120) + ')' } }, { status: 500 });
+  } catch (e) {
+    return errorResponse(e);
   }
+}
+
+export async function errorResponse(e: unknown): Promise<NextResponse> {
+  if (e instanceof PlatformErrorImpl) {
+    return NextResponse.json({ error: e.toJSON() }, { status: e.status });
+  }
+  const msg = e instanceof Error ? e.message : '内部错误。';
+  // 映射已知 deterministic rejection(高纬等)为结构化错误
+  if (e instanceof Error && e.name === 'ValidationError') {
+    const err = new PlatformErrorImpl({ code: 'VALIDATION_ERROR', message: '输入校验失败,请检查出生信息。', status: 400 });
+    return NextResponse.json({ error: err.toJSON() }, { status: 400 });
+  }
+  if (msg.includes('HOUSE_SYSTEM_UNAVAILABLE_AT_LATITUDE')) {
+    const err = new PlatformErrorImpl({ code: 'CALCULATION_REJECTED', message: '该纬度下 Placidus 宫位无法计算。', status: 422, details: { latitude: 'high' } });
+    return NextResponse.json({ error: err.toJSON() }, { status: 422 });
+  }
+  if (msg.includes('DST_BOUNDARY')) {
+    const err = new PlatformErrorImpl({ code: 'VALIDATION_ERROR', message: '该本地时间在 DST 边界歧义或不存在。', status: 422 });
+    return NextResponse.json({ error: err.toJSON() }, { status: 422 });
+  }
+  const err = new PlatformErrorImpl({ code: 'INTERNAL_ERROR', message: '内部错误。', details: { hint: msg.slice(0, 100) } });
+  return NextResponse.json({ error: err.toJSON() }, { status: 500 });
 }
