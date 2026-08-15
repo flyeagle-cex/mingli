@@ -1,0 +1,951 @@
+{
+  "schema": "astrology-golden-v2",
+  "note": "Independent reference from astronomia (VSOP87B + ELP2000 + IAU82); planet longitudes only. ASC/MC/houses verified separately via independent sidereal + formulas.",
+  "charts": [
+    {
+      "id": "t001",
+      "region": "east-asia",
+      "input": {
+        "birthDate": "2004-03-02",
+        "birthTime": "13:30",
+        "timezone": "Asia/Shanghai",
+        "latitude": 32.06,
+        "longitude": 118.78,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 341.9839277568333,
+          "mercury": 340.37303608523206,
+          "venus": 26.064917546978677,
+          "mars": 47.77397905816218,
+          "jupiter": 164.22250283313622,
+          "saturn": 96.3163960095577,
+          "uranus": 333.3202112799114,
+          "neptune": 313.9386113128521,
+          "moon": 105.70710863200873
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.237Z"
+    },
+    {
+      "id": "t002",
+      "region": "east-asia",
+      "input": {
+        "birthDate": "1990-06-15",
+        "birthTime": "09:00",
+        "timezone": "Asia/Shanghai",
+        "latitude": 31.23,
+        "longitude": 121.47,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 83.6534073532718,
+          "mercury": 64.84456368339545,
+          "venus": 48.1938837434256,
+          "mars": 10.682993576328556,
+          "jupiter": 105.78523295311999,
+          "saturn": 294.0545933476617,
+          "uranus": 278.1770900205787,
+          "neptune": 283.7219410545486,
+          "moon": 338.7088022390917
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.247Z"
+    },
+    {
+      "id": "t003",
+      "region": "east-asia",
+      "input": {
+        "birthDate": "1985-12-08",
+        "birthTime": "18:20",
+        "timezone": "Asia/Tokyo",
+        "latitude": 35.68,
+        "longitude": 139.69,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 256.2382558019508,
+          "mercury": 238.7697311141551,
+          "venus": 246.10967187689303,
+          "mars": 206.05060465651687,
+          "jupiter": 313.6082023000185,
+          "saturn": 242.53469724106168,
+          "uranus": 258.0893392078311,
+          "neptune": 272.70947345111534,
+          "moon": 205.36485904244432
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.250Z"
+    },
+    {
+      "id": "t004",
+      "region": "east-asia",
+      "input": {
+        "birthDate": "2001-09-09",
+        "birthTime": "00:30",
+        "timezone": "Asia/Tokyo",
+        "latitude": 35.68,
+        "longitude": 139.69,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 166.05042618807784,
+          "mercury": 190.6470106753281,
+          "venus": 134.9332473079113,
+          "mars": 269.9568677831293,
+          "jupiter": 101.169601892417,
+          "saturn": 74.6696839232784,
+          "uranus": 321.9389805605326,
+          "neptune": 306.39830927695584,
+          "moon": 50.34753822182472
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.254Z"
+    },
+    {
+      "id": "t005",
+      "region": "east-asia",
+      "input": {
+        "birthDate": "1995-02-14",
+        "birthTime": "12:50",
+        "timezone": "Asia/Shanghai",
+        "latitude": 39.9,
+        "longitude": 116.41,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 325.0248654541915,
+          "mercury": 305.86395012997554,
+          "venus": 280.6007354293923,
+          "mars": 142.06427782953972,
+          "jupiter": 252.22249901904564,
+          "saturn": 342.6003533839324,
+          "uranus": 298.0331806354592,
+          "neptune": 294.20049105710996,
+          "moon": 129.21564347983383
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.257Z"
+    },
+    {
+      "id": "t006",
+      "region": "europe",
+      "input": {
+        "birthDate": "2024-01-15",
+        "birthTime": "06:45",
+        "timezone": "Europe/London",
+        "latitude": 51.51,
+        "longitude": -0.13,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 294.6020964281539,
+          "mercury": 271.29350516027614,
+          "venus": 260.0733881036314,
+          "mars": 277.9833037041562,
+          "jupiter": 35.97975506365816,
+          "saturn": 334.6222097179146,
+          "uranus": 49.15122820931634,
+          "neptune": 355.3437352866704,
+          "moon": 346.69715741655284
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.261Z"
+    },
+    {
+      "id": "t007",
+      "region": "europe",
+      "input": {
+        "birthDate": "1999-07-20",
+        "birthTime": "14:00",
+        "timezone": "Europe/Paris",
+        "latitude": 48.86,
+        "longitude": 2.35,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 117.3541556825466,
+          "mercury": 127.31986264268392,
+          "venus": 153.47473384132581,
+          "mars": 215.94753279495941,
+          "jupiter": 32.98646033516127,
+          "saturn": 45.78164963198094,
+          "uranus": 315.52792281875577,
+          "neptune": 303.1342310163032,
+          "moon": 208.7344117874552
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.264Z"
+    },
+    {
+      "id": "t008",
+      "region": "europe",
+      "input": {
+        "birthDate": "1978-03-21",
+        "birthTime": "22:15",
+        "timezone": "Europe/Berlin",
+        "latitude": 52.52,
+        "longitude": 13.41,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 0.9016605302074936,
+          "mercury": 19.067184042928716,
+          "venus": 15.1693065948715,
+          "mars": 114.40483705738131,
+          "jupiter": 87.49704700933455,
+          "saturn": 144.6776675484407,
+          "uranus": 226.0048581988556,
+          "neptune": 258.3198587494975,
+          "moon": 147.60230818838193
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.266Z"
+    },
+    {
+      "id": "t009",
+      "region": "europe",
+      "input": {
+        "birthDate": "2010-11-11",
+        "birthTime": "11:11",
+        "timezone": "Europe/London",
+        "latitude": 51.51,
+        "longitude": -0.13,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 228.95576601253003,
+          "mercury": 243.7007077029141,
+          "venus": 208.77968427038326,
+          "mars": 250.2717591162367,
+          "jupiter": 353.5801873678415,
+          "saturn": 192.64136207024768,
+          "uranus": 356.9173602509332,
+          "neptune": 325.91539006745484,
+          "moon": 294.15519182427283
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.269Z"
+    },
+    {
+      "id": "t010",
+      "region": "n-america",
+      "input": {
+        "birthDate": "1988-10-01",
+        "birthTime": "20:30",
+        "timezone": "America/New_York",
+        "latitude": 40.71,
+        "longitude": -74.01,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 189.03815845496558,
+          "mercury": 206.47320238676335,
+          "venus": 147.09738315175576,
+          "mars": 4.10088193563621,
+          "jupiter": 66.03576761975444,
+          "saturn": 266.78561482388534,
+          "uranus": 267.34688584263176,
+          "neptune": 277.4677630852714,
+          "moon": 90.98487006051948
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.272Z"
+    },
+    {
+      "id": "t011",
+      "region": "n-america",
+      "input": {
+        "birthDate": "1972-04-16",
+        "birthTime": "08:45",
+        "timezone": "America/Chicago",
+        "latitude": 41.88,
+        "longitude": -87.63,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 26.708267422567474,
+          "mercury": 3.940845091735298,
+          "venus": 72.16288501692566,
+          "mars": 73.2917013117983,
+          "jupiter": 278.20984929671334,
+          "saturn": 64.41038141523944,
+          "uranus": 195.8298675037755,
+          "neptune": 244.8240276982045,
+          "moon": 65.87100657706497
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.275Z"
+    },
+    {
+      "id": "t012",
+      "region": "n-america",
+      "input": {
+        "birthDate": "2007-12-25",
+        "birthTime": "17:30",
+        "timezone": "America/Los_Angeles",
+        "latitude": 34.05,
+        "longitude": -118.24,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 273.87965407396246,
+          "mercury": 278.69614954377914,
+          "venus": 234.34552249902907,
+          "mars": 92.12608941988412,
+          "jupiter": 271.661160178224,
+          "saturn": 158.52631237572018,
+          "uranus": 345.1980609247376,
+          "neptune": 320.0831167888811,
+          "moon": 120.94773293209926
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.277Z"
+    },
+    {
+      "id": "t013",
+      "region": "n-america",
+      "input": {
+        "birthDate": "1965-09-02",
+        "birthTime": "03:20",
+        "timezone": "America/Denver",
+        "latitude": 39.74,
+        "longitude": -104.99,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 159.69872537310584,
+          "mercury": 141.58547521541578,
+          "venus": 196.5059936263025,
+          "mars": 218.29645182462372,
+          "jupiter": 87.87162288907962,
+          "saturn": 344.14795789083666,
+          "uranus": 164.8822745691433,
+          "neptune": 227.5596877938495,
+          "moon": 244.87182319539443
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.280Z"
+    },
+    {
+      "id": "t014",
+      "region": "s-hemisphere",
+      "input": {
+        "birthDate": "1975-07-01",
+        "birthTime": "12:00",
+        "timezone": "Australia/Sydney",
+        "latitude": -33.87,
+        "longitude": 151.21,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 98.64407089858418,
+          "mercury": 77.81850801241717,
+          "venus": 143.37858708948954,
+          "mars": 29.945255533176862,
+          "jupiter": 21.609969752158236,
+          "saturn": 110.62852232779846,
+          "uranus": 208.36950661587827,
+          "neptune": 249.65935595073387,
+          "moon": 1.9552183010083581
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.283Z"
+    },
+    {
+      "id": "t015",
+      "region": "s-hemisphere",
+      "input": {
+        "birthDate": "1993-01-22",
+        "birthTime": "23:55",
+        "timezone": "Australia/Melbourne",
+        "latitude": -37.81,
+        "longitude": 144.96,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 302.5250903925747,
+          "mercury": 301.78720706370575,
+          "venus": 349.5589833128746,
+          "mars": 102.35091011430131,
+          "jupiter": 194.62555045677135,
+          "saturn": 318.76615776103927,
+          "uranus": 288.94651711139124,
+          "neptune": 289.17035347830574,
+          "moon": 299.9408995806473
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.286Z"
+    },
+    {
+      "id": "t016",
+      "region": "s-hemisphere",
+      "input": {
+        "birthDate": "1980-05-05",
+        "birthTime": "10:10",
+        "timezone": "America/Sao_Paulo",
+        "latitude": -23.55,
+        "longitude": -46.63,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 45.18670848542297,
+          "mercury": 36.16138789552025,
+          "venus": 86.32308214962416,
+          "mars": 150.40927753141352,
+          "jupiter": 150.373842775683,
+          "saturn": 170.44083345833542,
+          "uranus": 233.92015311959307,
+          "neptune": 262.2273613187824,
+          "moon": 286.22561045170164
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.289Z"
+    },
+    {
+      "id": "t017",
+      "region": "s-hemisphere",
+      "input": {
+        "birthDate": "2009-08-08",
+        "birthTime": "15:15",
+        "timezone": "Africa/Johannesburg",
+        "latitude": -26.2,
+        "longitude": 28.05,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 136.1275027579813,
+          "mercury": 158.80266333140958,
+          "venus": 98.66833115722017,
+          "mars": 78.81057971867375,
+          "jupiter": 322.86850780416586,
+          "saturn": 170.16994021909807,
+          "uranus": 356.0589491521005,
+          "neptune": 325.3192210553018,
+          "moon": 343.9748636235213
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.292Z"
+    },
+    {
+      "id": "t018",
+      "region": "s-hemisphere",
+      "input": {
+        "birthDate": "1997-12-31",
+        "birthTime": "19:45",
+        "timezone": "Pacific/Auckland",
+        "latitude": -36.85,
+        "longitude": 174.76,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 279.6305107796352,
+          "mercury": 258.08546658809945,
+          "venus": 303.5412077131894,
+          "mars": 310.21103232050143,
+          "jupiter": 322.10667289416114,
+          "saturn": 13.738486710594032,
+          "uranus": 307.0884120121823,
+          "neptune": 298.92488225797916,
+          "moon": 299.86109018441175
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.294Z"
+    },
+    {
+      "id": "t019",
+      "region": "equator",
+      "input": {
+        "birthDate": "2000-01-01",
+        "birthTime": "00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 1.35,
+        "longitude": 103.82,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 279.63453256153105,
+          "mercury": 270.7713093342684,
+          "venus": 240.69540333172688,
+          "mars": 327.4093008269887,
+          "jupiter": 25.229194769045193,
+          "saturn": 40.41353601928489,
+          "uranus": 314.78249536292276,
+          "neptune": 303.1775160842424,
+          "moon": 214.50988915158678
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.297Z"
+    },
+    {
+      "id": "t020",
+      "region": "equator",
+      "input": {
+        "birthDate": "1984-06-06",
+        "birthTime": "06:06",
+        "timezone": "Africa/Lagos",
+        "latitude": 6.52,
+        "longitude": 3.38,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 75.68558966999296,
+          "mercury": 57.44862091970674,
+          "venus": 73.04007492482486,
+          "mars": 222.95414458009645,
+          "jupiter": 280.88674884772195,
+          "saturn": 220.7680905346472,
+          "uranus": 251.38944985049298,
+          "neptune": 270.448519401771,
+          "moon": 159.25873186939134
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.300Z"
+    },
+    {
+      "id": "t021",
+      "region": "equator",
+      "input": {
+        "birthDate": "2013-03-03",
+        "birthTime": "12:12",
+        "timezone": "America/Bogota",
+        "latitude": 4.71,
+        "longitude": -74.07,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 343.28732102929166,
+          "mercury": 344.94138341933234,
+          "venus": 337.0419820247782,
+          "mars": 353.33572511697423,
+          "jupiter": 68.02106078132033,
+          "saturn": 221.37611601520862,
+          "uranus": 7.075430051803323,
+          "neptune": 333.2226279150896,
+          "moon": 237.6609890977162
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.303Z"
+    },
+    {
+      "id": "t022",
+      "region": "high-lat",
+      "input": {
+        "birthDate": "1970-10-10",
+        "birthTime": "18:18",
+        "timezone": "Europe/Oslo",
+        "latitude": 59.91,
+        "longitude": 10.75,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 196.99040050712665,
+          "mercury": 185.03231232061876,
+          "venus": 233.39999014163203,
+          "mars": 173.8290218725258,
+          "jupiter": 220.07202917693283,
+          "saturn": 51.49849781808234,
+          "uranus": 189.6903388500419,
+          "neptune": 239.10001076099866,
+          "moon": 320.16179409932056
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.305Z"
+    },
+    {
+      "id": "t023",
+      "region": "high-lat",
+      "input": {
+        "birthDate": "2003-05-05",
+        "birthTime": "05:05",
+        "timezone": "Europe/Helsinki",
+        "latitude": 60.17,
+        "longitude": 24.94,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 44.198115714131404,
+          "mercury": 47.68353574240143,
+          "venus": 16.234682384327186,
+          "mars": 307.7616667999065,
+          "jupiter": 129.5183418764443,
+          "saturn": 86.46123450988449,
+          "uranus": 332.38279883322946,
+          "neptune": 313.15940784297334,
+          "moon": 83.14383536995331
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.308Z"
+    },
+    {
+      "id": "t024",
+      "region": "high-lat",
+      "input": {
+        "birthDate": "1991-02-02",
+        "birthTime": "02:02",
+        "timezone": "America/Anchorage",
+        "latitude": 61.22,
+        "longitude": -149.9,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 313.09443364815763,
+          "mercury": 294.79516412824626,
+          "venus": 335.3150090792784,
+          "mars": 63.345242718483405,
+          "jupiter": 127.98604052550968,
+          "saturn": 299.5004018999079,
+          "uranus": 281.60396802319576,
+          "neptune": 285.3163852421113,
+          "moon": 174.9616733860919
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.310Z"
+    },
+    {
+      "id": "t025",
+      "region": "high-lat",
+      "input": {
+        "birthDate": "2020-12-21",
+        "birthTime": "21:21",
+        "timezone": "Europe/Oslo",
+        "latitude": 63.43,
+        "longitude": 10.4,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 270.44721470796026,
+          "mercury": 271.41908277666306,
+          "venus": 247.72162434001513,
+          "mars": 23.249703682805773,
+          "jupiter": 300.516610047344,
+          "saturn": 300.50658576231405,
+          "uranus": 36.95985786139761,
+          "neptune": 348.32003677937587,
+          "moon": 358.89018691350316
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.312Z"
+    },
+    {
+      "id": "t026",
+      "region": "dst",
+      "input": {
+        "birthDate": "2024-07-01",
+        "birthTime": "12:00",
+        "timezone": "America/New_York",
+        "latitude": 40.71,
+        "longitude": -74.01,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 100.30296911958953,
+          "mercury": 118.49675441812224,
+          "venus": 107.70642021589151,
+          "mars": 46.44886458636813,
+          "jupiter": 68.36908444655114,
+          "saturn": 349.42590487807144,
+          "uranus": 55.756205089698824,
+          "neptune": 359.9330421787631,
+          "moon": 46.256717256114655
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.315Z"
+    },
+    {
+      "id": "t027",
+      "region": "dst",
+      "input": {
+        "birthDate": "2024-01-01",
+        "birthTime": "12:00",
+        "timezone": "America/New_York",
+        "latitude": 40.71,
+        "longitude": -74.01,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 280.76729826064786,
+          "mercury": 262.1961727196774,
+          "venus": 243.4827884371238,
+          "mars": 267.8450365391821,
+          "jupiter": 35.58714770603524,
+          "saturn": 333.31332444929296,
+          "uranus": 49.367499458488965,
+          "neptune": 355.09110726220473,
+          "moon": 164.359517606778
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.318Z"
+    },
+    {
+      "id": "t028",
+      "region": "dst",
+      "input": {
+        "birthDate": "2024-06-15",
+        "birthTime": "09:30",
+        "timezone": "Europe/London",
+        "latitude": 51.51,
+        "longitude": -0.13,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 84.74256346211985,
+          "mercury": 85.57990242106985,
+          "venus": 87.66594737211096,
+          "mars": 34.569807171732805,
+          "jupiter": 64.7426152824728,
+          "saturn": 349.2571542312022,
+          "uranus": 54.96064802391328,
+          "neptune": 359.8558715917353,
+          "moon": 187.03061621952315
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.321Z"
+    },
+    {
+      "id": "t029",
+      "region": "dst",
+      "input": {
+        "birthDate": "2024-12-15",
+        "birthTime": "09:30",
+        "timezone": "Europe/London",
+        "latitude": 51.51,
+        "longitude": -0.13,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 263.90620857194426,
+          "mercury": 246.4152195565258,
+          "venus": 309.33244611016045,
+          "mars": 125.68879762403805,
+          "jupiter": 75.2364461856763,
+          "saturn": 343.47014694540115,
+          "uranus": 54.12630558705092,
+          "neptune": 357.148501806346,
+          "moon": 84.1507503322722
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.323Z"
+    },
+    {
+      "id": "t030",
+      "region": "dst",
+      "input": {
+        "birthDate": "2024-03-10",
+        "birthTime": "12:00",
+        "timezone": "America/Los_Angeles",
+        "latitude": 34.05,
+        "longitude": -118.24,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 350.7020871432811,
+          "mercury": 1.2097448070706491,
+          "venus": 328.6268093042342,
+          "mars": 320.52393902231256,
+          "jupiter": 43.0771838213127,
+          "saturn": 341.1146289167763,
+          "uranus": 49.89820300292911,
+          "neptune": 357.11459337861845,
+          "moon": 356.6163949958409
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.326Z"
+    },
+    {
+      "id": "t031",
+      "region": "near-180",
+      "input": {
+        "birthDate": "2006-04-04",
+        "birthTime": "04:04",
+        "timezone": "Pacific/Auckland",
+        "latitude": -36.85,
+        "longitude": 174.76,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 13.765764324492352,
+          "mercury": 346.69770834875595,
+          "venus": 327.51041440568207,
+          "mars": 84.0658859489588,
+          "jupiter": 227.50468222493782,
+          "saturn": 124.37893539014783,
+          "uranus": 342.5613098527321,
+          "neptune": 319.18558220956317,
+          "moon": 82.38278512302207
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.328Z"
+    },
+    {
+      "id": "t032",
+      "region": "near-180",
+      "input": {
+        "birthDate": "1998-08-08",
+        "birthTime": "08:08",
+        "timezone": "Pacific/Honolulu",
+        "latitude": 21.31,
+        "longitude": -157.86,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 135.99697066699127,
+          "mercury": 145.12344077754636,
+          "venus": 114.36485684508574,
+          "mars": 112.19473468129695,
+          "jupiter": 357.29944744603233,
+          "saturn": 33.58771240514773,
+          "uranus": 310.5468081881074,
+          "neptune": 300.3454210531692,
+          "moon": 324.7094897088821
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.331Z"
+    },
+    {
+      "id": "t033",
+      "region": "near-0",
+      "input": {
+        "birthDate": "2015-10-10",
+        "birthTime": "10:10",
+        "timezone": "Atlantic/Reykjavik",
+        "latitude": 64.15,
+        "longitude": -21.94,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 196.79376858661703,
+          "mercury": 180.95759096604374,
+          "venus": 151.41044151726697,
+          "mars": 159.55393805862764,
+          "jupiter": 162.74429117115926,
+          "saturn": 241.86281370354976,
+          "uranus": 18.57130164633162,
+          "neptune": 337.42699762928726,
+          "moon": 168.90184641902965
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.334Z"
+    },
+    {
+      "id": "t034",
+      "region": "near-0",
+      "input": {
+        "birthDate": "1987-05-05",
+        "birthTime": "05:05",
+        "timezone": "Europe/London",
+        "latitude": 51.51,
+        "longitude": -0.13,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 44.158000502109644,
+          "mercury": 41.489279344811735,
+          "venus": 15.098700590762178,
+          "mars": 79.57407158556475,
+          "jupiter": 15.099301642912451,
+          "saturn": 260.2017043782,
+          "uranus": 266.25349461085443,
+          "neptune": 277.8341020167205,
+          "moon": 123.94247998191594
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.336Z"
+    },
+    {
+      "id": "t035",
+      "region": "time-precision",
+      "input": {
+        "birthDate": "2019-02-28",
+        "birthTime": "23:59",
+        "timezone": "Asia/Shanghai",
+        "latitude": 31.23,
+        "longitude": 121.47,
+        "houseSystem": "placidus"
+      },
+      "expected": {
+        "planets": {
+          "sun": 339.7760111223348,
+          "mercury": 357.65290708830776,
+          "venus": 298.7892229108861,
+          "mars": 39.59133476276952,
+          "jupiter": 261.8408238399942,
+          "saturn": 287.72037029299133,
+          "uranus": 29.764847879246588,
+          "neptune": 345.93120233125177,
+          "moon": 274.62959388380386
+        }
+      },
+      "sourceId": "astronomia-4.2.0",
+      "checkedAt": "2026-08-15T07:06:48.339Z"
+    }
+  ]
+}
