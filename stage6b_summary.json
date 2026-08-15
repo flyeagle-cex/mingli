@@ -1,0 +1,22 @@
+{
+  "stage": "6-B",
+  "verdict": "PASS_WITH_WARNINGS",
+  "baseTag": "stage6a1-astrology-verified",
+  "baseCommit": "3fb7415",
+  "finalCommit": "pending-commit",
+  "calculatorRegression": true,
+  "chartSchema": true,
+  "knowledge": true,
+  "skill": true,
+  "api": true,
+  "frontend": true,
+  "chat": true,
+  "e2e": true,
+  "warnings": [
+    "SVG wheel deferred",
+    "knowledge MVP 43 entries",
+    "chat evidence full-bundle",
+    "pluto/retrograde IMPLEMENTED",
+    "memory store"
+  ]
+}

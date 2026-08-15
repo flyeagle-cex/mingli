@@ -4,13 +4,29 @@
 
 ## Current Stage
 
-**Stage 6-A.1 — Western Astrology Independent Verification Gate(已完成,待 checkpoint;READY_FOR_STAGE6_B)**
+**Stage 6-B — Astrology Knowledge + Skill + Vertical Slice(已完成,待 checkpoint;READY_FOR_STAGE6_C)**
 
 
 
 
 
 
+
+
+## Stage 6-B 进度
+
+- [x] 防回归基线:verify-astrology-regression 9/9(ASC 180°/Placidus/高纬/Pluto 诚实)
+- [x] Chart Schema freeze:AstrologyReading + VerificationStatus 枚举(VERIFIED/VERIFIED_DERIVED/IMPLEMENTED/UNVERIFIED/REJECTED)
+- [x] Feature Extractor(确定性):sun/moon/asc/mc sign、planet-sign/house、aspects、angular、元素/模式、stellium;同 chart 同 feature
+- [x] Astrology Knowledge 43 条(planets/signs/houses/angles/aspects/synthesis;全部 sources/provenance/reviewStatus)
+- [x] Evidence Retrieval:feature → bundle(34 items/chart,coverage 0.87;missing → warning 不捏造)
+- [x] Astrology Skill:skills/western/astrology/core-reading(HARD RULES:不重算/不改盘/不冒充 VERIFIED/不绕过高纬拒绝)
+- [x] Interpretation pipeline:concise/detailed/learning;consistency guard(ASC_CONFLICT/INVALID_FEATURE_REF);citation trace
+- [x] API:/api/readings/astrology + [id] + interpret + chat(同一 chartId;错误模型:INPUT_INVALID/DST/LATITUDE_UNSUPPORTED 等)
+- [x] Frontend:AstrologyReadingPage(表单→摘要→行星→角度→宫位→相位→解读→为什么这么说→追问;verification 徽标)
+- [x] Chat:复用 chartId + immutable chart;不重新排盘
+- [x] 验证:verify-astrology-vertical-slice 20/20;19 项 verify 全 PASS;lint/typecheck/build PASS;真实 E2E(create/get/interpret/chat + 错误)全通过
+- [x] STAGE6B_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE6_C)+ stage6b_summary.json
 
 ## Stage 6-A.1 进度
 
