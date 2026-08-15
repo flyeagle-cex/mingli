@@ -1,0 +1,79 @@
+/**
+ * Liuren Follow-up Chat(Stage 6-E,§33)
+ * - 同一 readingId + chart + features;不起课/不重新排盘;
+ * - query-aware liuren evidence;
+ * - 复用共享 provider / validate。
+ */
+import type { KnowledgeBase } from '@fate-platform/knowledge-core';
+import type { LiurenChartData, LiurenFeatureSet, LiurenEvidenceItem } from '@fate-platform/schemas';
+import { DeepSeekProvider, type LlmProvider } from '../provider.js';
+import { parseModelJson } from '../validate.js';
+import { loadLiurenSkill, LIUREN_SKILL_VERSION, LIUREN_KNOWLEDGE_VERSION } from './interpretation.js';
+import { retrieveLiurenEvidence } from './retrieval.js';
+
+export interface LiurenChatTurn {
+  chartId: string;
+  chart: LiurenChartData;
+  features: LiurenFeatureSet;
+  question: string;
+  conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
+  selectedEvidence?: LiurenEvidenceItem[];
+}
+
+export interface LiurenChatResponse {
+  message: string;
+  evidenceRefs: string[];
+  warnings: string[];
+  metadata: { model: string; provider: string; skillVersion: string; knowledgeVersion: string; latencyMs: number };
+}
+
+export async function runLiurenChat(
+  input: LiurenChatTurn,
+  deps: { provider?: LlmProvider; knowledgeBase?: KnowledgeBase } = {},
+): Promise<LiurenChatResponse> {
+  const provider = deps.provider ?? new DeepSeekProvider();
+  loadLiurenSkill();
+  const evidence: LiurenEvidenceItem[] = input.selectedEvidence ?? retrieveLiurenEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.chart, input.features).items;
+  const chartFacts = '日' + input.chart.dayGanzhi.stem + input.chart.dayGanzhi.branch + '; 月将' + input.chart.monthGeneral.name + '; 占时' + input.chart.zhanShi + '; 四课' + input.features.fourLessons.join('') + '; 三传' + input.features.threeTransmissions.initial + input.features.threeTransmissions.middle + input.features.threeTransmissions.final;
+  const conv = input.conversation.slice(-4).map((m) => m.role + ': ' + m.content.slice(0, 200)).join(String.fromCharCode(10));
+  const evidenceTxt = evidence.map((e) => e.ruleId + ':' + e.content).join(' | ');
+  const parts: string[] = [];
+  parts.push('== SYSTEM POLICY ==');
+  parts.push('你是大六壬文化解读助手,基于当前 chartId 的同一份课(immutable)回答追问。绝不重新起课;绝不修改天地盘/四课/三传/月将/贵人;绝不注入 astrology/bazi 证据。');
+  parts.push('使用非决定论措辞;不预测具体现实事件;不构成专业建议。');
+  parts.push('chartId=' + input.chartId);
+  parts.push('chart_facts: ' + chartFacts);
+  parts.push('evidence(规则依据,仅 liuren.*): ' + evidenceTxt);
+  parts.push('最近对话: ' + conv);
+  parts.push('只输出 JSON:{ message:string, evidenceRefs:string[], followUpSuggestions:string[] }');
+  parts.push('evidenceRefs 只能从上述 evidence ruleId 复制;没有则空数组。');
+  const messages = [
+    { role: 'system' as const, content: parts.join(String.fromCharCode(10)) },
+    { role: 'user' as const, content: input.question },
+  ];
+  const started = Date.now();
+  const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+  let parsed = parseModelJson(result.text);
+  const ok = (p: unknown) => {
+    if (!p || typeof p !== 'object') return false;
+    const o = p as Record<string, unknown>;
+    return typeof o.message === 'string' && o.message.length > 0;
+  };
+  if (!ok(parsed)) {
+    const repair = '上次输出未通过校验。修复:只输出 JSON;不得修改四课/三传;不得重新起课;不得注入 astrology/bazi 证据。';
+    const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 900, timeoutMs: 60000 });
+    parsed = parseModelJson(repairResult.text);
+  }
+  if (!ok(parsed)) throw new Error('Liuren chat 校验失败');
+  const out = parsed as { message: string; evidenceRefs: string[] };
+  return {
+    message: out.message,
+    evidenceRefs: (out.evidenceRefs ?? []).slice(0, 5),
+    warnings: [],
+    metadata: {
+      model: result.model, provider: provider.name,
+      skillVersion: LIUREN_SKILL_VERSION, knowledgeVersion: LIUREN_KNOWLEDGE_VERSION,
+      latencyMs: Date.now() - started,
+    },
+  };
+}
