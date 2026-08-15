@@ -8,4 +8,4 @@ export { allPlanetPositions, signOf, norm360, angularSeparation, ASTRO_BODIES } 
 export { ascendant, midheaven, anglesAndHouses, planetHouse } from './houses.js';
 export { allAspects, aspectBetween, ASPECT_ORB_POLICY, ASPECT_TYPES } from './aspects.js';
 export { buildAstrologyEvidence, buildAstrologyProvenance } from './evidence.js';
-export type { AstrologyNormalizedInput, AstrologyCalculationResult } from './types.js';
+export type { AstrologyNormalizedInput, AstrologyCalculationResult } from './types.js';export { extractAstrologyFeatures, planetRecords, angleRecords, houseRecords } from './features.js';
