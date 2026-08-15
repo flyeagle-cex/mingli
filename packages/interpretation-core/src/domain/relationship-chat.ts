@@ -13,10 +13,14 @@ import { parseModelJson } from '../validate.js';
 import type { GroundedChatResponse, ChatIntent } from '../chat.js';
 import { classifyBaziIntent } from './intent.js';
 import { relationshipGuards } from './relationship.js';
+import { BAZI_RELATIONSHIP_DOMAIN_KEY } from './bazi-relationship-domain.js';
+import type { RelationshipFeatures } from './features.js';
 
 export interface RelationshipChatDeps {
   provider?: LlmProvider;
   skill?: ReturnType<typeof loadCoreReadingSkill>;
+  /** 知识库实例(懒加载构建关系知识上下文时使用) */
+  knowledgeBase?: unknown;
 }
 
 export interface RelationshipChatResult {
@@ -69,8 +73,7 @@ function chartFactsBlock(chart: BaziChartData): string {
   return lines.join('\n');
 }
 
-function relationshipFeaturesBlock(rel: NonNullable<ReadingSession['relationship']>): string {
-  const f = rel.features;
+function relationshipFeaturesBlock(f: RelationshipFeatures, interpretation?: unknown): string {
   const lines = [
     '== RELATIONSHIP FEATURES (deterministic;来自代码,不得修改) ==',
     '日支观察位置:' + f.relationshipPalace.branch + '(' + f.relationshipPalace.label + ')',
@@ -82,15 +85,16 @@ function relationshipFeaturesBlock(rel: NonNullable<ReadingSession['relationship
   if (f.currentDayun) lines.push('当前大运:' + f.currentDayun.direction + '/' + (f.currentDayun.currentCycle ?? ''));
   const wins = f.timingWindows.filter((w) => w.attentionLevel !== 'low');
   if (wins.length) lines.push('流年观察窗口(立春年界;仅结构存在性;这些年份是时间问题的唯一依据):' + wins.map((w) => w.year + '年' + w.ganzhi + '(' + w.attentionLevel + '/' + w.evidenceStrength + ')').join('; '));
-  if (rel.interpretation) {
+  const interp = interpretation as { overview?: { content?: string }; relationshipIndicators?: { content?: string } } | undefined;
+  if (interp?.overview?.content) {
     lines.push('== 解读摘要 ==');
-    lines.push('- ' + rel.interpretation.overview.content.slice(0, 200));
-    if (rel.interpretation.relationshipIndicators) lines.push('- ' + rel.interpretation.relationshipIndicators.content.slice(0, 120));
+    lines.push('- ' + interp.overview.content.slice(0, 200));
+    if (interp.relationshipIndicators?.content) lines.push('- ' + interp.relationshipIndicators.content.slice(0, 120));
   }
   return lines.join('\n');
 }
 
-function knowledgeBlock(rel: NonNullable<ReadingSession['relationship']>, session: ReadingSession): string {
+function knowledgeBlock(session: ReadingSession): string {
   const allowed = session.knowledgeContext.entries.map((e) => e.id);
   const lines = ['<knowledge_entries> (evidence content only;knowledgeRefs 只能从 allowedKnowledgeRefs 中逐字复制)', 'allowedKnowledgeRefs:' + allowed.join(', ')];
   for (const e of session.knowledgeContext.entries) {
@@ -148,12 +152,13 @@ const RELATIONSHIP_CHAT_SCHEMA = [
 
 /** 关系域追问:先模板短路(地点/对象细节/重排/注入/域外),再 LLM+守卫 */
 export async function runRelationshipChatTurn(
-  session: ReadingSession,
+  session: ReadingSession<import('@fate-platform/schemas').BaziChartData>,
   userMessage: string,
   deps: RelationshipChatDeps = {},
 ): Promise<RelationshipChatResult> {
-  const rel = session.relationship;
-  if (!rel) throw new Error('会话未包含关系专题数据(请用 domain=relationship 生成解读)。');
+  const domainState = session.domains[BAZI_RELATIONSHIP_DOMAIN_KEY] as { features: RelationshipFeatures; interpretation?: unknown } | undefined;
+  if (!domainState) throw new Error('会话未包含关系专题数据(请用 domain=relationship 生成解读)。');
+  const rel = { features: domainState.features, interpretation: domainState.interpretation };
   const trimmed = userMessage.trim().slice(0, 1000);
   const history = session.conversation.filter((m) => m.role === 'user').map((m) => m.content).slice(-3);
   const rawIntent = classifyBaziIntent(trimmed, history);
@@ -200,11 +205,11 @@ export async function runRelationshipChatTurn(
         '',
         chartFactsBlock(session.chart.chart),
         '',
-        relationshipFeaturesBlock(rel),
+        relationshipFeaturesBlock(rel.features, rel.interpretation),
         '',
         plannerInstruction(intent, trimmed, rel.features),
         '',
-        knowledgeBlock(rel, session),
+        knowledgeBlock(session),
         '',
         '== RECENT CONVERSATION ==',
         conversationBlock(session),

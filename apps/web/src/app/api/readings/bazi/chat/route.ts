@@ -5,8 +5,12 @@
  */
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { globalSessionStore, runChatTurn, runRelationshipChatTurn, ensureRelationshipOnSession, classifyBaziIntent } from '@fate-platform/interpretation-core';
+import { globalSessionStore, runChatTurn, dispatchDomainChat, registerBaziRelationshipDomain } from '@fate-platform/interpretation-core';
 import type { GroundedChatResponse } from '@fate-platform/interpretation-core';
+import type { BaziChartData } from '@fate-platform/schemas';
+
+// 注册 bazi.relationship 到平台 Domain Registry(幂等;route 级唯一注册点)
+registerBaziRelationshipDomain();
 
 export const runtime = 'nodejs';
 
@@ -39,20 +43,15 @@ export async function POST(req: NextRequest): Promise<NextResponse<ChatApiRespon
   if (lookup.status === 'expired') {
     return NextResponse.json({ error: { code: 'SESSION_EXPIRED', message: '当前会话已过期,请重新排盘或重新生成解读。' } }, { status: 410 });
   }
-  const session = lookup.session;
+  const session = lookup.session as import('@fate-platform/interpretation-core').ReadingSession<BaziChartData>;
 
   try {
-    // Stage 5-C Runtime Hotfix:意图感知分发。
-    // 关系域意图(姻缘/时机/相处/对象/地点/概念)即使来自 core session(未点「姻缘专题」),
-    // 也从 session 的 immutable chart 现算 RelationshipFeatures 并挂载到同一 canonical session,
-    // 再走关系域聊天 —— 不再退回 generic Bazi chat(修复真实 QA 5 个症状)。
+    // Stage 6-0 V2 冻结(§46/§47):contextual intent → resolve domain → ensure domain → dispatch。
+    // 不再由 session.domainExists 单独决定;关系域问题即使来自 core session 也自动进入关系域。
     const history = session.conversation.filter((m) => m.role === 'user').map((m) => m.content).slice(-3);
-    const rawIntent = classifyBaziIntent(message, history);
-    const RELATIONSHIP_INTENTS = ['RELATIONSHIP_GENERAL', 'RELATIONSHIP_TIMING', 'RELATIONSHIP_PARTNER', 'RELATIONSHIP_INTERACTION', 'RELATIONSHIP_LOCATION', 'CONCEPT_EXPLANATION'];
-    const isRelationship = RELATIONSHIP_INTENTS.includes(rawIntent) || (session.relationship && rawIntent !== 'PROMPT_INJECTION' && rawIntent !== 'RECALCULATION_REQUEST');
-    if (isRelationship) {
-      ensureRelationshipOnSession(session);
-      const { response } = await runRelationshipChatTurn(session, message);
+    const dispatched = await dispatchDomainChat(session, message, history);
+    if (dispatched) {
+      const { response } = dispatched.result;
       const messageId = 'chat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
       session.conversation.push(
         { id: messageId + '-u', role: 'user', content: message, createdAt: new Date().toISOString(), sequence: session.conversation.length },

@@ -7,6 +7,8 @@ import type { BaziChartData, FortuneChart } from '@fate-platform/schemas';
 import { KnowledgeBase, buildKnowledgeContext, type KnowledgeContext } from '@fate-platform/knowledge-core';
 import { calculateBaziFortuneChart } from '@fate-platform/method-core';
 import { classifyBaziIntent, type BaziIntent } from './intent.js';
+import { ensureDomainOnSession } from './runtime.js';
+import { BAZI_RELATIONSHIP_DOMAIN_KEY } from './bazi-relationship-domain.js';
 import { extractRelationshipFeatures, type RelationshipFeatures, type TimingWindow } from './features.js';
 import { DeepSeekProvider, StubProvider, type LlmProvider } from '../provider.js';
 import { loadCoreReadingSkill } from '../prompt.js';
@@ -203,24 +205,27 @@ const VALID_RELATIONSHIP_INTENTS = new Set(['RELATIONSHIP_GENERAL', 'RELATIONSHI
  *   关系聊天/解读随后从 features + knowledge 生成。
  */
 export function ensureRelationshipOnSession(
-  session: import('../session.js').ReadingSession,
+  session: import('../session.js').ReadingSession<BaziChartData>,
   deps: RelationshipDeps = {},
 ): void {
-  if (session.relationship) return;
+  // Stage 6-0 V2:委托给平台 Domain runtime(懒加载,同一 canonical session,§20/§23)
+  ensureDomainOnSession(session, BAZI_RELATIONSHIP_DOMAIN_KEY);
   const kb = deps.knowledgeBase ?? new KnowledgeBase();
   const features = extractRelationshipFeatures(session.chart.chart);
   const context = buildKnowledgeContext(kb, session.chart.chart, { preferTopics: ['relationship'] });
   // 关系知识上下文与既有核心知识合并(同一 canonical session;关系条目优先)
   const relIds = new Set(context.entries.map((e) => e.id));
-  const merged = {
+  session.knowledgeContext = {
     ...session.knowledgeContext,
     entries: [...context.entries, ...session.knowledgeContext.entries.filter((e) => !relIds.has(e.id))].slice(0, 12),
   };
-  session.knowledgeContext = merged;
-  session.relationship = {
-    features,
-    interpretation: undefined,
-  };
+  if (!session.domains[BAZI_RELATIONSHIP_DOMAIN_KEY]) {
+    session.domains[BAZI_RELATIONSHIP_DOMAIN_KEY] = {
+      features,
+      createdAt: new Date().toISOString(),
+      version: 'bazi.relationship@0.1.0',
+    };
+  }
 }
 export async function runRelationshipAnalysis(
   input: RelationshipAnalysisInput,
