@@ -1,7 +1,8 @@
 /**
- * POST /api/readings/bazi/interpret — 八字 Evidence-grounded AI 解读(Stage 5-A;Stage 5-B 增加 Session)
+ * POST /api/readings/bazi/interpret — 八字 Evidence-grounded AI 解读(Stage 5-A;Stage 5-B 增加 Session;Stage 5-C 支持 domain=relationship)
  *
- * 请求:{ mode: 'simple'|'detailed'|'learning', input: {birthDate,birthTime,gender?,timezone}, question? }
+ * 请求:{ mode: 'simple'|'detailed'|'learning', input: {birthDate,birthTime,gender?,timezone}, question?, domain? }
+ * domain: 'core'|'relationship'(默认 core)。relationship 走关系专题解读管线(意图路由+关系特征+守卫)。
  * 服务器重建可信 Chart + KnowledgeContext(不信任前端 chart/context);
  * 建立 ReadingSession(chart immutable;TTL 60min),返回 sessionId 供 Follow-up Chat 使用;
  * LLM 密钥 server-only;响应仅含结构化 interpretation + citations + warnings + metadata + session 公开数据。
@@ -9,13 +10,14 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { ValidationError } from '@fate-platform/method-core';
-import { globalSessionStore, runInterpretationPipeline } from '@fate-platform/interpretation-core';
+import { globalSessionStore, runInterpretationPipeline, runRelationshipAnalysis } from '@fate-platform/interpretation-core';
 import type {
   BaziInterpretation,
   InterpretationCitations,
   InterpretationMode,
   InterpretRequest,
 } from '@fate-platform/interpretation-core';
+import type { RelationshipInterpretation } from '@fate-platform/interpretation-core';
 
 export const runtime = 'nodejs';
 
@@ -28,6 +30,7 @@ export interface SessionPublic {
 
 export type InterpretApiResponse =
   | { sessionId: string; session: SessionPublic; interpretation: BaziInterpretation; citations: InterpretationCitations }
+  | { sessionId: string; session: SessionPublic; domain: 'relationship'; interpretation: RelationshipInterpretation }
   | { error: { code: string; message: string } };
 
 const MODES: InterpretationMode[] = ['simple', 'detailed', 'learning'];
@@ -53,9 +56,25 @@ export async function POST(req: NextRequest): Promise<NextResponse<InterpretApiR
       ? record.question.trim().slice(0, 200)
       : undefined;
 
+  const domain = record.domain === 'relationship' ? 'relationship' : 'core';
   const interpretReq: InterpretRequest = { mode: mode as InterpretationMode, input: input as Record<string, unknown>, question };
 
   try {
+    if (domain === 'relationship') {
+      const relOut = await runRelationshipAnalysis({ input: input as Record<string, unknown>, question });
+      const relSession = globalSessionStore.create({
+        chart: relOut.chart,
+        knowledgeContext: relOut.context,
+        relationship: { features: relOut.features, interpretation: relOut.interpretation },
+      });
+      const relPub: SessionPublic = {
+        id: relSession.id,
+        method: relSession.method,
+        chart: relSession.chart,
+        createdAt: relSession.metadata.createdAt,
+      };
+      return NextResponse.json({ sessionId: relSession.id, session: relPub, domain: 'relationship', interpretation: relOut.interpretation });
+    }
     const out = await runInterpretationPipeline(interpretReq);
     // ReadingSession(chart = immutable truth;对话上下文;TTL 60min)
     const session = globalSessionStore.create({

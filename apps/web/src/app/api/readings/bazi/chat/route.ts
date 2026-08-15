@@ -5,7 +5,7 @@
  */
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { globalSessionStore, runChatTurn } from '@fate-platform/interpretation-core';
+import { globalSessionStore, runChatTurn, runRelationshipChatTurn } from '@fate-platform/interpretation-core';
 import type { GroundedChatResponse } from '@fate-platform/interpretation-core';
 
 export const runtime = 'nodejs';
@@ -34,7 +34,10 @@ export async function POST(req: NextRequest): Promise<NextResponse<ChatApiRespon
   }
 
   try {
-    const { response } = await runChatTurn(session, message);
+    // Stage 5-C:关系专题会话(domain=relationship 生成)→ 关系域聊天(意图路由+模板短路+守卫)
+    const { response } = session.relationship
+      ? await runRelationshipChatTurn(session, message)
+      : await runChatTurn(session, message);
     const messageId = 'chat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     session.conversation.push(
       { id: messageId + '-u', role: 'user', content: message, createdAt: new Date().toISOString(), sequence: session.conversation.length },

@@ -20,10 +20,13 @@ export interface FollowUpChatProps {
   citations?: InterpretationCitations | null;
   /** 用户选择重新排盘时回调 */
   onRecalcRequested?: () => void;
+  /** Stage 5-C:会话为关系专题(domain=relationship)时使用关系主题建议 */
+  relationship?: boolean;
   className?: string;
 }
 
 const DEFAULT_SUGGESTIONS = ['什么是正官?', '我的五行分布怎么看?', '当前大运怎么看?'];
+const RELATIONSHIP_SUGGESTIONS = ['我的姻缘整体怎么样?', '哪一年更值得关注?', '相处方式要注意什么?'];
 
 /**
  * FollowUpChat — 真实 Grounded 追问(Stage 5-B)
@@ -34,6 +37,7 @@ export function FollowUpChat({
   sessionId,
   citations,
   onRecalcRequested,
+  relationship,
   className,
 }: FollowUpChatProps) {
   const [messages, setMessages] = useState<FollowUpChatMessage[]>([]);
@@ -92,7 +96,7 @@ export function FollowUpChat({
         <h3 className="font-serif text-heading font-semibold text-text-primary">AI 继续追问</h3>
         {sessionId ? (
           <span className="rounded-full bg-muted-gold/15 px-2.5 py-1 text-label text-text-secondary">
-            基于当前命盘与知识依据
+            {relationship ? '基于命盘 · 关系专题' : '基于当前命盘与知识依据'}
           </span>
         ) : (
           <span className="rounded-full bg-border px-2.5 py-1 text-label text-text-muted">需先完成排盘</span>
@@ -104,7 +108,7 @@ export function FollowUpChat({
           <div className="space-y-1.5">
             <p className="text-body-sm text-text-muted">你可以继续追问,例如:</p>
             <div className="flex flex-wrap gap-2">
-              {DEFAULT_SUGGESTIONS.map((q) => (
+              {(relationship ? RELATIONSHIP_SUGGESTIONS : DEFAULT_SUGGESTIONS).map((q) => (
                 <button
                   key={q}
                   type="button"
@@ -172,7 +176,7 @@ export function FollowUpChat({
           <Input
             id="chat-input"
             label="继续追问"
-            placeholder="继续提问(如:正官是什么意思?)"
+            placeholder={relationship ? '继续提问(如:哪一年更值得关注?)' : '继续提问(如:正官是什么意思?)'}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={!sessionId || status === 'sending'}

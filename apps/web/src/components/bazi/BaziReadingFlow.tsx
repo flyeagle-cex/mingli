@@ -12,6 +12,7 @@ import type {
 import { BirthInputForm, type BirthInput } from '@/components/forms/BirthInputForm';
 import { BaziChart } from '@/components/bazi/BaziChart';
 import { InterpretationPanel } from '@/components/bazi/InterpretationPanel';
+import { RelationshipPanel, type RelationshipInterpretationUI } from '@/components/bazi/RelationshipPanel';
 import { FollowUpChat } from '@/components/reading/FollowUpChat';
 import { MockNotice } from '@/components/reading/MockNotice';
 
@@ -50,6 +51,11 @@ export function BaziReadingFlow() {
   const [interpError, setInterpError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
 
+  // Stage 5-C:关系专题(domain=relationship)
+  const [relStatus, setRelStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [relInterpretation, setRelInterpretation] = useState<RelationshipInterpretationUI | null>(null);
+  const [relError, setRelError] = useState<string | null>(null);
+
   async function handleSubmit(input: BirthInput) {
     setLastInput(input);
     setErrorMsg(null);
@@ -57,6 +63,9 @@ export function BaziReadingFlow() {
     setInterpStatus('idle');
     setInterpretation(null);
     setCitations(null);
+    setRelStatus('idle');
+    setRelInterpretation(null);
+    setRelError(null);
 
     try {
       const [chartRes, knowledgeRes] = await Promise.allSettled([
@@ -127,6 +136,30 @@ export function BaziReadingFlow() {
     }
   }
 
+  async function runRelationship(input: BirthInput, question?: string) {
+    setRelStatus('loading');
+    setRelError(null);
+    try {
+      const res = await fetch('/api/readings/bazi/interpret', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'detailed', domain: 'relationship', input, question }),
+      });
+      const data = (await res.json()) as
+        | { sessionId: string; domain: 'relationship'; interpretation: RelationshipInterpretationUI }
+        | { error: { code: string; message: string } };
+      if (!res.ok || !('interpretation' in data)) {
+        throw new Error('error' in data ? data.error.message : '姻缘专题解读失败。');
+      }
+      setRelInterpretation(data.interpretation);
+      setSessionId(data.sessionId);
+      setRelStatus('ready');
+    } catch (err) {
+      setRelError(err instanceof Error ? err.message : '姻缘专题解读暂不可用。');
+      setRelStatus('error');
+    }
+  }
+
   function handleReset() {
     setState('idle');
     setChart(null);
@@ -139,11 +172,18 @@ export function BaziReadingFlow() {
     setInterpretation(null);
     setCitations(null);
     setInterpError(null);
+    setRelStatus('idle');
+    setRelInterpretation(null);
+    setRelError(null);
   }
 
   function handleModeChange(mode: string) {
     if (!lastInput) return;
     if (mode === 'chart') return; // 命盘详情 tab 不触发解读请求
+    if (mode === 'relationship') {
+      if (relStatus !== 'ready' && relStatus !== 'loading') void runRelationship(lastInput);
+      return;
+    }
     const m = mode as InterpretationMode;
     void runInterpretation(lastInput, m);
   }
@@ -249,6 +289,18 @@ export function BaziReadingFlow() {
                     citations={interpMode === 'learning' ? citations : null}
                     error={interpMode === 'learning' ? interpError : null}
                     onRetry={() => lastInput && void runInterpretation(lastInput, 'learning')}
+                  />
+                ),
+              },
+              {
+                value: 'relationship',
+                label: '姻缘专题',
+                content: (
+                  <RelationshipPanel
+                    status={relStatus}
+                    interpretation={relInterpretation}
+                    error={relError}
+                    onRetry={() => lastInput && void runRelationship(lastInput)}
                   />
                 ),
               },
@@ -365,6 +417,7 @@ export function BaziReadingFlow() {
           <FollowUpChat
             sessionId={sessionId}
             citations={citations}
+            relationship={relStatus === 'ready'}
             onRecalcRequested={handleReset}
           />
         </div>
