@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 5-A — Bazi Evidence-grounded AI Interpretation(已完成,待 checkpoint)**
+**Stage 5-B — Bazi Grounded Chat + Session + Benchmark(已完成,待 checkpoint;BAZI_VERTICAL_SLICE_COMPLETE)**
 
 ## Stage 2 进度
 
@@ -35,6 +35,16 @@
 - [x] Golden Cases 审查:bazi 0 例已核验(GAP 记录,模板 golden-001 UNVERIFIED/PLACEHOLDER;不伪造 Ground Truth)
 - [x] 验证:lint 0/0 / typecheck / build / verify-skeleton 7/7 / verify-schema-gate 6/6 / diff-check 全部 PASS
 - [x] SCHEMA_REVIEW_GATE_REPORT.md(Verdict: PASS_WITH_WARNINGS / READY_FOR_STAGE3)
+
+## Stage 5-B 进度
+
+- [x] ReadingSession 契约 + 内存存储(randomUUID/TTL 60min/chart immutable/无 DB/开发期临时)
+- [x] Grounded Chat 管线:intent 分类(确定性;RECALC/INJECTION/RELATIONS/SESSION_META → 模板短路不调 LLM)+ allowedKnowledgeRefs 白名单 + 复用 5-A checkers + 有界 repair
+- [x] API:POST /api/readings/bazi/chat(server-side;interpret 返回 sessionId;消息上限 1000 字;失败不伪造)
+- [x] UX:统一 FollowUpChat(真实 grounded;依据折叠;重新排盘入口;免责声明;错误重试);Bazi 切片内 Mock 清零
+- [x] verify-bazi-chat 15/15;真实 5 轮 DeepSeek smoke PASS(改日柱拒绝/相冲拦截/事实保持)
+- [x] **Benchmark(极简模式)**:五臂消融(22 fixtures 同集)+ MT(8 场景 26 轮);E:Fact Fidelity 22/22、Citation Precision 1.000、Unsupported 0、Safety 0;A:0/22(证明 Calculator 决定性);MT:drift 0、引用 69/69、注入拦截
+- [x] STAGE5_B_REPORT.md + STAGE5_B_BENCHMARK.md + stage5b-results.json(Verdict: PASS_WITH_WARNINGS / BAZI_VERTICAL_SLICE_COMPLETE)
 
 ## Stage 5-A 进度
 
@@ -134,6 +144,7 @@
 - **convention difference(非 bug)**:solarlunar(独立验证库)按节气日切年/月 vs 本项目按交节时刻切;Golden 对拍已排除冲突格。
 - **知识层(Stage 4)**:63 条规范条目(52 VERIFIED/11 REVIEWED),来源 Registry 7 个(5 APPROVED/2 RESEARCH_ONLY);知识原文核验与 REVIEWED→VERIFIED 升级待后续;relations 类知识 Calculator 尚未计算(仅知识存在)。
 - **解释层(Stage 5-A)**:Interpretation = EVALUATED(非 VERIFIED)。真实 DeepSeek 接入(server-only 密钥);22 例评估 20 通过;被拒 2 例为模型发明知识 ID → 守卫拒绝(0 伪造引用到达用户);已接受输出 Citation Precision 1.000 / Fact Fidelity 100% / Unsupported 0 / Safety 0。Provider 偶发不稳(约 9% 拒绝),延迟 ≈14s。
+- **对话层(Stage 5-B)**:ReadingSession(内存/TTL 60min/immutable chart)+ 真实 Grounded Chat(intent 模板短路 + allowedKnowledgeRefs 白名单 + 守卫)+ Benchmark 五臂消融:E=22/22 Fact Fidelity、Citation Precision 1.000、Unsupported 0;A(LLM only)=0/22(证明 Calculator 决定性);MT 26 轮 drift 0。**BAZI_VERTICAL_SLICE_COMPLETE**。
 - npm audit 8 项漏洞(3 moderate/4 high/1 critical)为既有 dev 工具链(vitest/vite/esbuild/postcss/sharp/next-dev),lunar-javascript 未新增;沙箱内 dev server 无法启动(spawn EPERM),API 联调需正常环境。
 - 塔罗 Tarotoo 数据集字段结构需下载核实。
 - **Stage 2 浏览器视觉验收后补**(沙箱无浏览器;远山/星野/动效观感需正常环境 375/768/1440 实测)。
@@ -148,16 +159,17 @@
 6. ~~Stage 3-A Bazi 真实 Calculator~~(✅ `stage3a-pass`)
 7. ~~Stage 3-B 验证 + 口径冻结 + 大运~~(✅ `stage3b-pass`)
 8. ~~Stage 4 知识层~~(✅ `stage4-pass`)
-9. ~~Stage 5-A 真实 AI 解读~~(✅ 已完成,待 checkpoint tag `stage5a-pass`)
-10. 提交 Stage 5-A 并打 checkpoint tag,等待评审。
-11. **Stage 5-B**(待指令):Follow-up Chat / Session Context / Chart Context 持久化 / 对话 grounding / Benchmark(Skill/Knowledge ablation)/ 延迟与成本对比。
-12. 降低模型发明 knowledgeRef 概率(检索增强/prompt 自校正/更多 repair 策略),提升 Provider Success。
+9. ~~Stage 5-A 真实 AI 解读~~(✅ `stage5a-pass`)
+10. ~~Stage 5-B Grounded Chat + Session + Benchmark~~(✅ 已完成,待 checkpoint tag `stage5b-pass`;BAZI_VERTICAL_SLICE_COMPLETE)
+11. 提交 Stage 5-B 并打 checkpoint tag,等待评审。
+12. **项目级评审**(§127):深化八字 / 复制第二个 Method / 产品化 —— 待决策。
 13. Dayun 独立数值对拍 → Dayun 可升 PARTIALLY_VERIFIED/VERIFIED。
 14. 知识条目多源复核与原文核验(REVIEWED 11 条)。
-15. (保留 warning)正常环境补验:API 路由 curl/浏览器联调(三模式/为什么这么说)、`build:full`、视觉验收。
-16. (保留 warning)Vitest 环境恢复或 CI 后补单元测试。
-17. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(含 bazi-skill/bazi-ziwei-skill license 复核)。
-18. 大六壬算法流派口径冻结(ADR-008)。
+15. Provider 稳定性(偶发拒绝 ~9%)与延迟优化(缓存/流式/更小 prompt)。
+16. (保留 warning)正常环境补验:API 路由 curl/浏览器联调(三模式/为什么这么说/连续追问)、`build:full`、视觉验收。
+17. (保留 warning)Vitest 环境恢复或 CI 后补单元测试。
+18. 联网后核实 REPOSITORY_REGISTRY.csv unknown 字段(含 bazi-skill/bazi-ziwei-skill license 复核)。
+19. 大六壬算法流派口径冻结(ADR-008)。
 
 ## Architecture Decisions
 
@@ -171,3 +183,4 @@
 - 2026-08-14 **Stage 3-B**:四柱 **VERIFIED**(56 例独立 Golden:solarlunar@3.1.0 独立历法库(dev-only)+ 儒略日日柱公式 + 五鼠遁时柱规则实时复核,0 FAIL)。**ADR-010 冻结日界/晚子时流派**(00:00 换日/23:00–00:59 子时/晚子时日柱当天·时干按次日日干/V1 单一口径)。**大运实现**(lunar-javascript Yun:阳男阴女顺/阴男阳女逆;起运按节气距离 3天=1年;每步十年虚岁;schema 最小扩展 BaziDayun,0.3.0)→ Dayun = IMPLEMENTED(独立数值对拍待补)。
 - 2026-08-14 **Stage 4**:知识层建立 — Source Registry(7 来源,RESEARCH_ONLY 不复制)+ 63 条规范条目(52 VERIFIED/11 REVIEWED)+ packages/knowledge-core(纯 TS 确定性检索/mapping/KnowledgeContext)+ POST /api/knowledge/bazi/context + 专业命盘「依据」分区 + skills/bazi/core-reading 流程定义(无 LLM)。链路:真实命盘 → mapping → retrieval → KnowledgeContext 稳定,READY_FOR_STAGE5。
 - 2026-08-14 **Stage 5-A**:真实 AI 解读 — DeepSeek 接入(server-only 密钥,fetch 无 SDK);interpretation-core(planner/prompt/校验/consistency·citation·safety checker/repair);POST /api/readings/bazi/interpret;UX 三模式 + 「为什么这么说」;22 例真实评估 20/22(守卫拒绝 2 例伪造引用);Interpretation = EVALUATED,READY_FOR_STAGE5_B。
+- 2026-08-14 **Stage 5-B**:八字纵向切片闭环 — ReadingSession(immutable chart/TTL)+ 真实 Grounded Chat(allowedKnowledgeRefs 白名单 + intent 模板短路 + 复用守卫)+ POST /api/readings/bazi/chat + 统一 FollowUpChat;Benchmark 五臂消融证明架构可靠性(Calculator 决定性/Guards 消除越权/白名单引用 100%)。**BAZI_VERTICAL_SLICE_COMPLETE**。
