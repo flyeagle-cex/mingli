@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 2026-08-15 — Stage 6-G: Meihua Knowledge + Skill + Reusable Platform Vertical Slice(STAGE 6 COMPLETE)
+
+- Meihua(梅花易数)成为第五个真实 Method;Stage 6 MVP 五 Method 完成(5/5:astrology/bazi/liuren/tarot/meihua),Stage 6 Overall: COMPLETE;
+- LLM 只解释已经生成的卦象,绝不起卦;Deterministic Divination Engine 独立于 LLM,输出 immutable Divination State;
+- 八卦 Registry(先天卦数 1-8)+ 64 卦 Registry(King Wen 序列,linePattern 由上下卦拼接);
+- V1 起卦模式:number(mod 8/mod 6,余数 0 → 坤/动爻 6)+ time(农历年支序+月+日+时辰,复用 lunar-javascript);变卦 flip 动爻;互卦 2-4/3-5 爻;体用(IMPLEMENTED);
+- New schema:packages/schemas/src/meihua.ts;New features:method-core/src/meihua/features.ts(meihua.* 白名单);
+- New interpretation-core/src/meihua/:retrieval(query-aware)/consistency(guard)/interpretation/chat/method-runtime;
+- New knowledge:knowledge/meihua(20 条);New skill:skills/eastern/meihua/core-reading(HARD RULES:NEVER generate/recalculate/alter hexagram…);
+- New API:/api/readings/meihua(create/get/interpret/chat/delete);New UI:/method/meihua → MeihuaReadingPage(六爻渲染 Visualization Only);
+- Five-method isolation + prompt injection boundary + guard fail-closed;
+- Verification:verify-meihua-engine 13 + verify-meihua-production 16 + verify-five-method-gate 6;全量 29 个 verify 脚本 PASS;E2E-01..13(真实 DeepSeek)全通过;前四 Method 全回归 PASS;
+- Platform reuse:sharedFilesChanged=5(index 导出/d.ts 类型声明/页面接线),platformCore=0;methodSpecific=22 files/~2326 lines + 20 knowledge;
+- ADR-015:Meihua Divination Truth Model;stage6_platform_final_report.json(5/5 COMPLETE);
+- Known warnings:knowledge MVP / 只有 number+time 起卦 / 体用 IMPLEMENTED / 进程内限流 / 无第二 LLM;
+- Next stage:Stage 7(平台增强或生产部署准备,等待下一明确指令)。
 ## 2026-08-15 — Stage 6-F: Tarot Knowledge + Skill + Controlled Draw Vertical Slice
 
 - Tarot 成为第四个真实 Method,验证公共 Method Platform 支持"受控随机状态"(STRONG_REUSE,platform core 零修改);

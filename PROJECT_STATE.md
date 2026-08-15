@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 6-F — Tarot Knowledge + Skill + Controlled Draw Vertical Slice(已完成,待 checkpoint;READY_FOR_STAGE6_G)**
+**Stage 6-G — Meihua Knowledge + Skill + Reusable Platform Vertical Slice(已完成,待 checkpoint;READY_FOR_STAGE6_COMPLETION;Stage 6 Overall: COMPLETE, MVP 5/5)**
 
 
 
@@ -13,6 +13,29 @@
 
 
 
+
+## Stage 6-G 进度
+
+- [x] Meihua 审计(WP-A):全新构建;V1 起卦模式冻结为 number + time(§8)
+- [x] 八卦 Registry(§15):先天卦数 1-8,trigramId 唯一;64 卦 Registry(§16):King Wen 序列,hexagramId 唯一
+- [x] Divination Engine(WP-B):number(mod 8/mod 6,余数 0 → 坤/动爻 6)+ time(农历年支序+月+日+时辰);变卦 flip 动爻;互卦 2-4/3-5 爻;体用(IMPLEMENTED)
+- [x] Meihua Schema(WP-C):packages/schemas/src/meihua.ts;复用公共 VerificationStatus
+- [x] Deterministic Features(WP-D):extractMeihuaFeatures;meihua.* 白名单
+- [x] Knowledge MVP(WP-E):20 条(8 八卦 + 11 概念 + 1 规则)+ SOURCES;现代书不进入 Production(§28)
+- [x] Query-aware Evidence(WP-F):retrieval.ts;methodId=meihua 强制
+- [x] Five-Method Isolation(§30):Astrology/Bazi/Liuren/Tarot/Meihua 证据/Feature/Skill 全隔离
+- [x] Meihua Skill(WP-G):skills/eastern/meihua/core-reading(HARD RULES + 非宿命化边界)
+- [x] Consistency Guard(WP-I):UPPER/LOWER_TRIGRAM/ORIGINAL_HEXAGRAM/MOVING_LINE/CHANGED_HEXAGRAM/DIVINATION_ID_CONFLICT + 非法引用/跨方法证据;fail closed
+- [x] Prompt Injection(§37):Change moving line 无效
+- [x] MethodRuntime 注册(WP-J):meihua + 前四 Method;platform core 零修改
+- [x] Meihua API(WP-K):POST create / GET [id] / interpret / chat / delete;禁止自由文本猜数起卦
+- [x] Meihua UI(WP-L):MeihuaReadingPage(起卦方式 → 卦象/六爻渲染/动爻高亮 → 解读 → 追问);Frontend 零 Truth
+- [x] Meihua Chat(WP-M):同 divinationId,不重算;多轮 chat 回归
+- [x] E2E-01..13 全 PASS(真实 DeepSeek);前四 Method 全量回归 29/29 PASS
+- [x] Stage 6 Five-Method Platform Gate(§55):5 注册/5 create/get/delete/重启恢复/共享模块 — PASS
+- [x] Platform Reuse Audit:STRONG_REUSE(stage6g_platform_reuse_report.json;platform core 0 修改)
+- [x] ADR-015(Meihua Divination Truth Model)
+- [x] STAGE6G_REPORT.md + stage6g_summary.json + stage6_platform_final_report.json(Stage 6 Overall: COMPLETE, 5/5)
 
 ## Stage 6-F 进度
 

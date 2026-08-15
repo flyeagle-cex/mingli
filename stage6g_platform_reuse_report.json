@@ -1,0 +1,61 @@
+{
+  "verdict": "STRONG_REUSE",
+  "generatedAt": "2026-08-15T14:50:54.030Z",
+  "baseTag": "stage6f-tarot-vertical-slice",
+  "sharedModulesReused": [
+    "ReadingRepository (FileSystemReadingRepository + InMemoryReadingRepository)",
+    "Reading Lifecycle (createReading/interpretReading/chatWithReading/getReading/deleteReading)",
+    "MethodRuntime registry (registerMethodRuntime/getMethodRuntime/listMethodRuntimes)",
+    "PlatformObserver (requestId/events/timing/redact)",
+    "PlatformErrorImpl + statusOf + isRetryable + isDeterministicRejection",
+    "withBoundedRetry + withTimeout",
+    "FixedWindowRateLimiter + clientRateLimitKey",
+    "Model Provider abstraction (DeepSeekProvider/StubProvider)",
+    "parseModelJson/validate shared utilities",
+    "VersionAudit wiring",
+    "Conversation framework (appendChatMessage on same readingId)",
+    "Citation framework (evidenceRefs + sources trace)",
+    "VerificationStatus enum (reused, no new enum)"
+  ],
+  "sharedModulesModified": [],
+  "modificationReasons": [],
+  "methodSpecificFiles": {
+    "count": 22,
+    "lines": 2326,
+    "knowledgeEntries": 20,
+    "breakdown": {
+      "schemas": 122,
+      "method-core meihua (7 files)": 434,
+      "interpretation-core meihua (6 files)": 594,
+      "api routes (7 files)": 200,
+      "UI MeihuaReadingPage": 255,
+      "skill SKILL.md": 64,
+      "verify scripts (3)": 429,
+      "e2e script": 228
+    }
+  },
+  "sharedFilesChanged": {
+    "count": 5,
+    "platformCoreFilesChanged": 0,
+    "details": [
+      "packages/interpretation-core/src/index.ts (+1 export line: meihua/index)",
+      "packages/method-core/src/index.ts (+2: meihua export + calculateMeihuaFortuneChart export)",
+      "packages/schemas/src/index.ts (+1 export line: meihua)",
+      "packages/method-core/src/lunar-javascript.d.ts (+2: Lunar.getMonth/getDay 类型声明扩展)",
+      "apps/web/src/app/method/[slug]/page.tsx (+6: meihua → MeihuaReadingPage)"
+    ],
+    "note": "零共享 Platform 核心修改(packages/interpretation-core/src/platform/ 未动);全部为 index 聚合导出/类型声明扩展/页面接线。"
+  },
+  "crossMethodChecks": {
+    "meihuaEvidenceHasAstrology": 0,
+    "meihuaEvidenceHasBazi": 0,
+    "meihuaEvidenceHasLiuren": 0,
+    "meihuaEvidenceHasTarot": 0,
+    "astrologyEvidenceHasMeihua": 0,
+    "baziEvidenceHasMeihua": 0,
+    "liurenEvidenceHasMeihua": 0,
+    "tarotEvidenceHasMeihua": 0,
+    "featureIdCrossContamination": 0,
+    "skillCrossContamination": 0
+  }
+}

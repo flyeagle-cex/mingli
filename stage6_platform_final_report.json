@@ -1,0 +1,54 @@
+{
+  "methods": [
+    "astrology",
+    "bazi",
+    "liuren",
+    "tarot",
+    "meihua"
+  ],
+  "methodCount": 5,
+  "registeredMethods": [
+    "astrology",
+    "bazi",
+    "liuren",
+    "tarot",
+    "meihua"
+  ],
+  "sharedPlatformModules": [
+    "ReadingRepository",
+    "ReadingLifecycle",
+    "MethodRuntimeRegistry",
+    "PlatformObserver",
+    "PlatformErrorModel",
+    "withBoundedRetry",
+    "withTimeout",
+    "FixedWindowRateLimiter",
+    "ModelProvider",
+    "validate/parseModelJson",
+    "VersionAudit",
+    "ConversationFramework",
+    "CitationFramework"
+  ],
+  "platformCoreChangesByStage": {
+    "stage6c-production-hardening": 0,
+    "stage6d-bazi-vertical-slice": 0,
+    "stage6e-liuren-vertical-slice": 0,
+    "stage6f-tarot-vertical-slice": 0,
+    "stage6g-meihua-vertical-slice": 0
+  },
+  "crossMethodIsolation": {
+    "astrologyEvidenceHasOther": 0,
+    "baziEvidenceHasOther": 0,
+    "liurenEvidenceHasOther": 0,
+    "tarotEvidenceHasOther": 0,
+    "meihuaEvidenceHasOther": 0,
+    "featureIdCrossContamination": 0
+  },
+  "allMethodCreatePass": true,
+  "allMethodGetPass": true,
+  "allMethodInterpretPass": true,
+  "allMethodChatPass": true,
+  "allMethodDeletePass": true,
+  "stage6ReadyForCompletion": true,
+  "note": "interpret/chat 真实 DeepSeek E2E 覆盖(E2E 脚本);create/get/delete 全 5 Method 共享 lifecycle 验证(verify-five-method-gate)。"
+}
