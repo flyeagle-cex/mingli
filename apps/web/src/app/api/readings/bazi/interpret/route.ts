@@ -21,9 +21,12 @@ import type { RelationshipInterpretation } from '@fate-platform/interpretation-c
 
 export const runtime = 'nodejs';
 
+/** bazi 类型化 session store(globalThis 单例,chart 泛型窄化为 BaziChartData) */
+const baziSessionStore = globalSessionStore as unknown as import('@fate-platform/interpretation-core').SessionStore<import('@fate-platform/schemas').BaziChartData>;
+
 export interface SessionPublic {
   id: string;
-  method: 'bazi';
+  method: string;
   chart: import('@fate-platform/schemas').FortuneChart<import('@fate-platform/schemas').BaziChartData>;
   createdAt: string;
 }
@@ -62,10 +65,12 @@ export async function POST(req: NextRequest): Promise<NextResponse<InterpretApiR
   try {
     if (domain === 'relationship') {
       const relOut = await runRelationshipAnalysis({ input: input as Record<string, unknown>, question });
-      const relSession = globalSessionStore.create({
+      const relSession = baziSessionStore.create({
         chart: relOut.chart,
         knowledgeContext: relOut.context,
-        relationship: { features: relOut.features, interpretation: relOut.interpretation },
+        domains: {
+          'bazi.relationship': { features: relOut.features, interpretation: relOut.interpretation, createdAt: new Date().toISOString(), version: 'bazi.relationship@0.1.0' },
+        },
       });
       const relPub: SessionPublic = {
         id: relSession.id,
@@ -77,7 +82,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<InterpretApiR
     }
     const out = await runInterpretationPipeline(interpretReq);
     // ReadingSession(chart = immutable truth;对话上下文;TTL 60min)
-    const session = globalSessionStore.create({
+    const session = baziSessionStore.create({
       chart: out.chart,
       knowledgeContext: out.context,
       initialInterpretation: out.interpretation,

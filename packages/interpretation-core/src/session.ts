@@ -5,11 +5,9 @@
  * - TTL 60 分钟;randomUUID(§10)。
  */
 import { randomUUID } from 'node:crypto';
-import type { BaziChartData, FortuneChart } from '@fate-platform/schemas';
+import type { FortuneChart } from '@fate-platform/schemas';
 import type { KnowledgeContext } from '@fate-platform/knowledge-core';
 import type { BaziInterpretation } from './types.js';
-import type { RelationshipFeatures } from './domain/features.js';
-import type { RelationshipInterpretation } from './domain/relationship.js';
 
 export interface SessionMessage {
   id: string;
@@ -23,18 +21,29 @@ export interface SessionMessage {
   warnings?: string[];
 }
 
-export interface ReadingSession {
+/**
+ * ReadingSession — 一次解读的不可变上下文(Stage 6-0 V2 泛化)
+ * - TChart:方法专属盘面(如 BaziChartData / 未来 AstrologyChartData),§43/§87;
+ * - domains:已挂载的 Domain 状态(懒加载,§22/§23);key = 'methodId.domainId'(§15)。
+ * - chart 不可变;TTL 60min;randomUUID;no listing(均保持)。
+ */
+export interface DomainState<TFeatures = unknown> {
+  /** 域特征 = deterministic or explicitly validated feature layer(§24,LLM 不产生) */
+  features: TFeatures;
+  /** 可缺:features-only 升级(懒加载)时无既有 LLM 解读 */
+  interpretation?: unknown;
+  createdAt: string;
+  version: string;
+}
+
+export interface ReadingSession<TChart = unknown> {
   id: string;
-  method: 'bazi';
-  chart: FortuneChart<BaziChartData>;
+  method: string;
+  chart: FortuneChart<TChart>;
   knowledgeContext: KnowledgeContext;
   initialInterpretation?: BaziInterpretation;
-  /** Stage 5-C:关系专题解读会话(有值表示本会话以关系域为主) */
-  relationship?: {
-    features: RelationshipFeatures;
-    /** 可缺:features-only 升级(ensureRelationshipOnSession)时无既有 LLM 解读 */
-    interpretation?: RelationshipInterpretation;
-  };
+  /** Stage 6-0 V2:通用 Domain 状态存储('methodId.domainId' → state),§22 */
+  domains: Record<string, DomainState>;
   conversation: SessionMessage[];
   metadata: {
     createdAt: string;
@@ -48,14 +57,14 @@ export interface ReadingSession {
 export const SESSION_TTL_MS = 60 * 60 * 1000; // 60 分钟(保持,§11)
 
 /** lookup 结果:区分 未找到 / 已过期(§7:不再把所有失败伪装成 expired) */
-export type SessionLookupResult =
-  | { status: 'ok'; session: ReadingSession }
+export type SessionLookupResult<TChart = unknown> =
+  | { status: 'ok'; session: ReadingSession<TChart> }
   | { status: 'not_found' }
   | { status: 'expired' };
 
 /** 内存 Session 存储(开发期临时;重启失效;单实例;无索引列举) */
-export class SessionStore {
-  private sessions = new Map<string, { session: ReadingSession; expiresAt: number }>();
+export class SessionStore<TChart = unknown> {
+  private sessions = new Map<string, { session: ReadingSession<TChart>; expiresAt: number }>();
   private nowFn: () => number;
 
   /** now 可注入(测试用;生产用 Date.now()) */
@@ -64,19 +73,20 @@ export class SessionStore {
   }
 
   create(input: {
-    chart: FortuneChart<BaziChartData>;
+    chart: FortuneChart<TChart>;
     knowledgeContext: KnowledgeContext;
     initialInterpretation?: BaziInterpretation;
-    relationship?: ReadingSession['relationship'];
-  }): ReadingSession {
+    method?: string;
+    domains?: Record<string, DomainState>;
+  }): ReadingSession<TChart> {
     const now = new Date().toISOString();
-    const session: ReadingSession = {
+    const session: ReadingSession<TChart> = {
       id: randomUUID(),
-      method: 'bazi',
+      method: input.method ?? 'bazi',
       chart: input.chart,
       knowledgeContext: input.knowledgeContext,
       initialInterpretation: input.initialInterpretation,
-      relationship: input.relationship,
+      domains: input.domains ?? {},
       conversation: [],
       metadata: {
         createdAt: now,
@@ -92,7 +102,7 @@ export class SessionStore {
   }
 
   /** 结构化查询:ok / not_found / expired(§7 错误语义) */
-  lookup(id: string): SessionLookupResult {
+  lookup(id: string): SessionLookupResult<TChart> {
     const entry = this.sessions.get(id);
     if (!entry) return { status: 'not_found' };
     if (this.nowFn() > entry.expiresAt) {
@@ -105,7 +115,7 @@ export class SessionStore {
   }
 
   /** 兼容接口:ok → session,否则 null */
-  get(id: string): ReadingSession | null {
+  get(id: string): ReadingSession<TChart> | null {
     const r = this.lookup(id);
     return r.status === 'ok' ? r.session : null;
   }

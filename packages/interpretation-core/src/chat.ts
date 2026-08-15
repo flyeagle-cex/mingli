@@ -199,7 +199,7 @@ export interface ChatPipelineResult {
 
 /** 运行一轮 grounded chat;返回结构化回答;失败抛错(不伪造) */
 export async function runChatTurn(
-  session: ReadingSession,
+  session: ReadingSession<BaziChartData>,
   userMessage: string,
   deps: ChatPipelineDeps = {},
 ): Promise<ChatPipelineResult> {
@@ -313,7 +313,7 @@ function isChatOutputOk(parsed: unknown, issues: CheckIssue[]): boolean {
 
 /** Chat 专用校验:复用 chartRef/knowledgeRef/consistency/safety + 会话一致性 */
 export function validateChatOutput(
-  session: ReadingSession,
+  session: ReadingSession<BaziChartData>,
   allowedSet: Set<string>,
   parsed: unknown,
 ): CheckIssue[] {
