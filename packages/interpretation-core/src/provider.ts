@@ -132,6 +132,12 @@ function isRelationshipRequest(messages: ProviderMessage[]): boolean {
   return system.includes('RELATIONSHIP FEATURES') || system.includes('relationship-reading');
 }
 
+/** 判断是否 Astrology 请求(§38:provider 仅按形状路由,不绑定 method 逻辑) */
+function isAstrologyRequest(messages: ProviderMessage[]): boolean {
+  const system = messages.find((m) => m.role === 'system')?.content ?? '';
+  return system.includes('astrology') || system.includes('Natal Chart') || system.includes('DETERMINISTIC FEATURES');
+}
+
 /** 从 prompt 提取 knowledgeRefs(仅 allowedKnowledgeRefs 行,§32) */
 function extractKnowledgeRefs(messages: ProviderMessage[]): string[] {
   const system = messages.find((m) => m.role === 'system')?.content ?? '';
@@ -154,6 +160,29 @@ function extractFeatureRefs(messages: ProviderMessage[]): string[] {
 function defaultStubResponse(messages: ProviderMessage[]): string {
   const isChat = isChatRequest(messages);
   const isRel = isRelationshipRequest(messages);
+  const isAst = isAstrologyRequest(messages);
+  if (isChat && isAst) {
+    // astrology chat:输出 chat 形状
+    return JSON.stringify({
+      message: '从这一传统解释框架看,这个象征组合可以作为一种反思视角……(Stub 演示,非真实 AI)。',
+      evidenceRefs: [],
+      followUpSuggestions: ['继续追问相关象征。'],
+    }, null, 2);
+  }
+  if (isAst) {
+    // astrology interpretation:输出 AstrologyInterpretation 形状
+    const section = (key: string, title: string) => ({
+      key, title, content: '从这一传统解释框架看……(Stub 演示,非真实 AI)。',
+      featureIds: [], ruleIds: [], chartRefs: [],
+    });
+    return JSON.stringify({
+      method: 'astrology', chartId: 'stub', mode: 'concise',
+      summary: section('summary', '核心摘要'),
+      identity: [section('identity-0', '核心自我')],
+      limitations: ['传统框架下的象征性观察,不构成现实预测。'],
+      warnings: [],
+    }, null, 2);
+  }
   if (isChat && isRel) {
     // 关系专题聊天:返回聊天形状(消息中不带禁止表达)
     const ids = extractKnowledgeIds(messages);
