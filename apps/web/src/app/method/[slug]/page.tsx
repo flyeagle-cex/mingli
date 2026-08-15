@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Button, Container, Section } from '@fate-platform/ui';
 import { getProductMethod } from '@/config/methods';
 import { BaziMethodPage } from '@/components/bazi/BaziMethodPage';
+import { AstrologyMethodPage } from '@/components/astrology/AstrologyMethodPage';
 
 interface MethodPlaceholderPageProps {
   params: Promise<{ slug: string }>;
@@ -47,6 +48,11 @@ export default async function MethodPage({ params }: MethodPlaceholderPageProps)
   // 八字完整 UX Prototype(Stage 1-C)
   if (slug === 'bazi') {
     return <BaziMethodPage />;
+  }
+
+  // 西方占星 Natal Calculator(Stage 6-A;Interpretation/Knowledge/Chat 未实现)
+  if (slug === 'astrology') {
+    return <AstrologyMethodPage />;
   }
 
   const isActive = method.status === 'active';
