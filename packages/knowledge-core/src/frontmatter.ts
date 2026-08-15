@@ -64,7 +64,9 @@ export function parseBodySections(body: string): ParsedBody {
 }
 
 const VALID_TOPICS = new Set([
-  'basics', 'stems', 'branches', 'wuxing', 'shishen', 'relations', 'calendar', 'dayun',
+  'basics', 'stems', 'branches', 'wuxing', 'shishen', 'relations', 'calendar', 'dayun', 'relationship',
+  // Stage 6-B:astrology topics
+  'planets', 'signs', 'houses', 'angles', 'aspects', 'synthesis',
 ]);
 
 /** 由 Markdown 文件内容构造 KnowledgeEntry(解析失败抛错,便于验证脚本发现) */
