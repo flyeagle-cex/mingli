@@ -18,6 +18,22 @@ export {
   type BaziCalculationResult,
 } from './types.js';
 export { WARNING_CODES } from './warnings.js';
+export {
+  calculateBranchRelations,
+  relationBetween,
+  relationsEvidence,
+  RELATION_TYPE_LABEL,
+  RELATION_RULE_SOURCE,
+  type BranchRelation,
+  type RelationType,
+} from './relations.js';
+export {
+  calculateLiunian,
+  liunianGanzhi,
+  type LiunianResult,
+  type LiunianYear,
+  type AnnualRelationGroup,
+} from './liunian.js';
 
 import { registerAdapter } from '../router.js';
 import { baziAdapter } from './adapter.js';
