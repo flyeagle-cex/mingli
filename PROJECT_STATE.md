@@ -4,7 +4,27 @@
 
 ## Current Stage
 
-**Stage 5-B — Bazi Grounded Chat + Session + Benchmark(已完成,待 checkpoint;BAZI_VERTICAL_SLICE_COMPLETE)**
+**Stage 5-C — Bazi Intent-aware Domain Interpretation(已完成,待 checkpoint;RELATIONSHIP_DOMAIN_READY)**
+
+
+## Stage 5-C 进度
+
+- [x] 关系计算器(relations.ts):六合/六冲/三合/三会/刑/害/破 结构存在性(无合化成败);ruleId/sourceRef;verify-bazi-relations 9/9
+- [x] 流年计算器(liunian.ts):立春年界(与 ADR-010 一致,liunianGanzhi 取 2/6 12:00 规避交节问题);默认 [now-1, now+10] 有界;verify-bazi-liunian 8/8
+- [x] ADR-011(关系/流年口径冻结 + 关系专题域边界)
+- [x] Intent 路由器(classifyBaziIntent,支持历史):GENERAL/RELATIONSHIP_* /CONCEPT/RECALC/INJECTION/UNSUPPORTED_DOMAIN;单轮+多轮用例通过
+- [x] 关系特征(extractRelationshipFeatures):日支观察位置/相关十神(genderStarMapping=REVIEW_REQUIRED)/日支结构关系/当前大运/时机窗口(attention+evidence,无概率)
+- [x] 关系解读管线(runRelationshipAnalysis):chart_facts+关系特征+知识白名单+OUTPUT SCHEMA;校验失败修复一次;守卫失败再修复一次;藏干/婚期/地点/对象特征拦截
+- [x] 关系知识条目 7 条(relationship/*):palace/ten-gods/branch-relations/dayun/liunian/limits/gender-note;VALID_TOPICS 加入 relationship
+- [x] 关系技能 skill(relationship-reading)+ 同步 .dsh/skills
+- [x] StubProvider relationship-aware(解读/聊天两种形状);真实 DeepSeek 冒烟 PASS(意图 RELATIONSHIP_TIMING,窗口 2029/2030/2032/2033/2035)
+- [x] API:interpret 支持 domain=relationship(返回 RelationshipInterpretation + session.relationship);chat 路由按 session.relationship 分发到关系聊天(模板短路:地点/对象细节/重排/注入/域外)
+- [x] UX:BaziReadingFlow 新增「姻缘专题」tab(RelationshipPanel:时间窗口卡片+证据手风琴+边界限制+守卫状态);FollowUpChat 关系建议 chips
+- [x] verify-bazi-relationship 28/28 PASS
+- [x] eval-bazi-relationship(真实 DeepSeek):单轮 34/35(97.1%,1 例守卫正确拒绝非法引用)、守卫 0、关系误判 0、引用 276/276(100%);多轮 10/10 sessions、30/30 turns(上下文意图路由全对,模板短路全命中,零守卫命中);Generic-vs-Domain 对比 5 问(domain 按意图路由,generic 泛泛)
+- [x] STAGE5_C_REPORT.md(Verdict: PASS_WITH_WARNINGS / RELATIONSHIP_DOMAIN_READY)
+- [x] 提交(§126)+ 标注 tag stage5c-relationship-pass
+- [x] 全量回归:lint / typecheck / build 全 PASS;verify 11 脚本(7+6+18+130+14+16+17+15+9+8+28)全 PASS;git diff --check 干净
 
 ## Stage 2 进度
 
