@@ -48,6 +48,7 @@ export function BaziReadingFlow() {
   const [citations, setCitations] = useState<InterpretationCitations | null>(null);
   const [interpMode, setInterpMode] = useState<InterpretationMode>('simple');
   const [interpError, setInterpError] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
 
   async function handleSubmit(input: BirthInput) {
     setLastInput(input);
@@ -111,13 +112,14 @@ export function BaziReadingFlow() {
         body: JSON.stringify({ mode, input }),
       });
       const data = (await res.json()) as
-        | { interpretation: BaziInterpretation; citations: InterpretationCitations }
+        | { sessionId: string; interpretation: BaziInterpretation; citations: InterpretationCitations }
         | { error: { code: string; message: string } };
       if (!res.ok || !('interpretation' in data)) {
         throw new Error('error' in data ? data.error.message : '解释生成失败。');
       }
       setInterpretation(data.interpretation);
       setCitations(data.citations);
+      setSessionId(data.sessionId);
       setInterpStatus('ready');
     } catch (err) {
       setInterpError(err instanceof Error ? err.message : '解释服务暂不可用。');
@@ -360,12 +362,11 @@ export function BaziReadingFlow() {
         </div>
 
         <div className="mt-10 border-t border-border pt-8">
-          <p className="text-caption text-text-muted">
-            继续追问功能为演示,后续阶段开放。
-          </p>
-          <div className="mt-3">
-            <FollowUpChat quickQuestions={undefined} />
-          </div>
+          <FollowUpChat
+            sessionId={sessionId}
+            citations={citations}
+            onRecalcRequested={handleReset}
+          />
         </div>
       </Container>
     );

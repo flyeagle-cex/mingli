@@ -1,121 +1,198 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@fate-platform/ui';
-import type { ChatMessage } from '@fate-platform/schemas';
-import { createMockReply, createMockUserMessage, MOCK_CHAT_REPLY } from '@/mocks/bazi/bazi-mock-conversation';
-import { MockNotice } from './MockNotice';
+import { Button, Input } from '@fate-platform/ui';
+import type { InterpretationCitations } from '@fate-platform/interpretation-core';
+
+export interface FollowUpChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  chartRefs?: string[];
+  knowledgeRefs?: string[];
+  warnings?: string[];
+}
 
 export interface FollowUpChatProps {
-  /** 快捷问题 */
-  quickQuestions?: string[];
+  /** 当前 Reading Session(无 session 则禁用) */
+  sessionId: string | null;
+  /** interpret 返回的引用(用于把 knowledgeRefs 显示为标题) */
+  citations?: InterpretationCitations | null;
+  /** 用户选择重新排盘时回调 */
+  onRecalcRequested?: () => void;
   className?: string;
 }
 
-const DEFAULT_QUICK_QUESTIONS = ['学习', '职业', '人际关系', '当前阶段', '详细解释'];
+const DEFAULT_SUGGESTIONS = ['什么是正官?', '我的五行分布怎么看?', '当前大运怎么看?'];
 
 /**
- * FollowUpChat — 继续探索对话(Mock Conversation)
- *
- * 本阶段只做固定 Mock 回复,不调用任何 API、不根据盘面生成结论。
- * 未来六种方法复用。
+ * FollowUpChat — 真实 Grounded 追问(Stage 5-B)
+ * 基于不可变 session chart + 知识依据;每轮返回结构化回答(含引用);
+ * 失败不伪造;RECALCULATION 请求展示「重新排盘」按钮;依据可折叠。
  */
 export function FollowUpChat({
-  quickQuestions = DEFAULT_QUICK_QUESTIONS,
+  sessionId,
+  citations,
+  onRecalcRequested,
   className,
 }: FollowUpChatProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<FollowUpChatMessage[]>([]);
   const [input, setInput] = useState('');
-  const [turn, setTurn] = useState(0);
-  const [isReplying, setIsReplying] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [lastQuestion, setLastQuestion] = useState<string | null>(null);
 
-  function appendQuestion(question: string) {
-    const trimmed = question.trim();
-    if (!trimmed || isReplying) return;
+  const knowledgeTitle = (id: string) => citations?.knowledge.find((c) => c.knowledgeId === id)?.title ?? id;
 
-    const nextTurn = turn + 1;
-    const userMsg = createMockUserMessage(trimmed, nextTurn);
-    setMessages((prev) => [...prev, userMsg]);
+  async function send(text: string) {
+    if (!sessionId || !text.trim() || status === 'sending') return;
+    const question = text.trim();
+    setLastQuestion(question);
+    setMessages((prev) => [...prev, { id: 'local-' + Date.now(), role: 'user', content: question }]);
     setInput('');
-    setTurn(nextTurn);
-    setIsReplying(true);
+    setStatus('sending');
+    setErrorMsg(null);
+    try {
+      const res = await fetch('/api/readings/bazi/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, message: question }),
+      });
+      const data = (await res.json()) as
+        | { response: { message: string; chartRefs: string[]; knowledgeRefs: string[]; warnings: string[]; intent: string } }
+        | { error: { code: string; message: string } };
+      if (!res.ok || !('response' in data)) {
+        throw new Error('error' in data ? data.error.message : '追问失败。');
+      }
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: 'ai-' + Date.now(),
+          role: 'assistant',
+          content: data.response.message,
+          chartRefs: data.response.chartRefs ?? [],
+          knowledgeRefs: data.response.knowledgeRefs ?? [],
+          warnings: data.response.warnings ?? [],
+        },
+      ]);
+      setStatus('idle');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : '这次追问没有生成可靠回答,请重试。');
+      setStatus('error');
+    }
+  }
 
-    // 非常短的 Mock 延迟(仅演示状态切换,非真实请求)
-    window.setTimeout(() => {
-      const reply = createMockReply(trimmed, nextTurn + 1000);
-      setMessages((prev) => [...prev, reply]);
-      setIsReplying(false);
-    }, 400);
+  function retry() {
+    if (lastQuestion) void send(lastQuestion);
   }
 
   return (
     <div className={className}>
-      <h3 className="text-heading-sm font-semibold text-text-primary">继续探索</h3>
-      <p className="mt-1 text-body-sm text-text-muted">
-        你接下来最想了解什么?
-      </p>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {quickQuestions.map((q) => (
-          <Button
-            key={q}
-            variant="secondary"
-            size="sm"
-            onClick={() => appendQuestion(q)}
-            disabled={isReplying}
-          >
-            {q}
-          </Button>
-        ))}
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-serif text-heading font-semibold text-text-primary">AI 继续追问</h3>
+        {sessionId ? (
+          <span className="rounded-full bg-muted-gold/15 px-2.5 py-1 text-label text-text-secondary">
+            基于当前命盘与知识依据
+          </span>
+        ) : (
+          <span className="rounded-full bg-border px-2.5 py-1 text-label text-text-muted">需先完成排盘</span>
+        )}
       </div>
 
-      {/* 对话历史 */}
-      <div className="mt-6 space-y-3" aria-live="polite">
-        {messages.map((msg) => (
-          <div
-            key={msg.id}
-            className={
-              msg.role === 'user'
-                ? 'ml-auto max-w-[85%] rounded-lg bg-ink px-4 py-2.5 text-body-sm text-paper'
-                : 'mr-auto max-w-[85%] rounded-lg border border-border bg-surface-raised px-4 py-2.5 text-body-sm text-text-primary'
-            }
-          >
-            {msg.content}
+      <div className="mt-4 space-y-3">
+        {messages.length === 0 ? (
+          <div className="space-y-1.5">
+            <p className="text-body-sm text-text-muted">你可以继续追问,例如:</p>
+            <div className="flex flex-wrap gap-2">
+              {DEFAULT_SUGGESTIONS.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => void send(q)}
+                  disabled={!sessionId || status === 'sending'}
+                  className="rounded-full border border-border bg-surface-raised px-3 py-1 text-body-sm text-text-secondary transition-colors hover:border-seal/40 hover:text-text-primary disabled:opacity-40"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
           </div>
-        ))}
-        {isReplying ? (
-          <div className="mr-auto max-w-[85%] rounded-lg border border-border bg-surface-raised px-4 py-2.5 text-body-sm text-text-muted">
-            正在回复…
+        ) : (
+          <ul className="space-y-3" aria-live="polite">
+            {messages.map((m) => (
+              <li
+                key={m.id}
+                className={
+                  m.role === 'user'
+                    ? 'rounded-xl border border-border bg-surface-raised px-4 py-3 text-body-sm text-text-primary'
+                    : 'ink-panel px-4 py-3'
+                }
+              >
+                <p className="whitespace-pre-line text-body-sm text-text-secondary">{m.content}</p>
+                {m.role === 'assistant' && (m.chartRefs?.length || m.knowledgeRefs?.length) ? (
+                  <details className="mt-2 rounded-lg border border-border bg-surface px-3 py-1.5">
+                    <summary className="cursor-pointer text-label text-text-muted">依据</summary>
+                    <div className="mt-1.5 space-y-1 text-caption text-text-muted">
+                      {m.chartRefs && m.chartRefs.length > 0 ? (
+                        <p>盘面事实:{m.chartRefs.join(' · ')}</p>
+                      ) : null}
+                      {m.knowledgeRefs && m.knowledgeRefs.length > 0 ? (
+                        <p>知识条目:{m.knowledgeRefs.map((id) => knowledgeTitle(id)).join(' · ')}</p>
+                      ) : null}
+                    </div>
+                  </details>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {status === 'error' ? (
+          <div role="alert" className="rounded-lg border border-danger/30 bg-surface px-4 py-2.5 text-body-sm text-text-secondary">
+            {errorMsg}
+            <button type="button" onClick={retry} className="ml-2 text-label font-medium text-seal underline underline-offset-2">
+              重试
+            </button>
           </div>
         ) : null}
-      </div>
 
-      <form
-        className="mt-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          appendQuestion(input);
-        }}
-      >
-        <label htmlFor="followup-question" className="sr-only">
-          继续提问
-        </label>
-        <div className="flex items-end gap-3">
-          <textarea
-            id="followup-question"
+        {status === 'sending' ? (
+          <p className="text-body-sm text-text-muted" aria-live="polite">
+            正在根据命盘与知识依据整理回答……
+          </p>
+        ) : null}
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send(input);
+          }}
+          className="flex items-center gap-2"
+        >
+          <Input
+            id="chat-input"
+            label="继续追问"
+            placeholder="继续提问(如:正官是什么意思?)"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="输入你想继续了解的问题……"
-            rows={2}
-            className="min-h-20 flex-1 rounded-lg border border-border-strong bg-surface-raised px-3 py-2.5 text-body text-text-primary transition-colors duration-fast ease-ink focus:outline-none focus:ring-[3px] focus:ring-focus disabled:opacity-50"
+            disabled={!sessionId || status === 'sending'}
+            maxLength={1000}
           />
-          <Button type="submit" disabled={isReplying || !input.trim()}>
+          <Button type="submit" disabled={!sessionId || !input.trim() || status === 'sending'}>
             发送
           </Button>
-        </div>
-      </form>
-
-      <MockNotice message={MOCK_CHAT_REPLY} className="mt-4" />
+        </form>
+        <p className="text-caption text-text-muted">
+          回答基于当前命盘与已收录知识依据,仅用于文化探索与自我反思。
+        </p>
+        <button
+          type="button"
+          onClick={onRecalcRequested}
+          className="text-label font-medium text-text-secondary underline underline-offset-2 transition-colors hover:text-text-primary"
+        >
+          重新排盘(修改出生信息)
+        </button>
+      </div>
     </div>
   );
 }
