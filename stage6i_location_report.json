@@ -1,0 +1,80 @@
+{
+  "stage": "6-I",
+  "generatedAt": "2026-08-15T16:17:57.710Z",
+  "chineseInputEnabled": true,
+  "englishStillSupported": true,
+  "shanghaiOnlyRestrictionRemoved": true,
+  "silentShanghaiFallback": false,
+  "locationResolverUsesLLM": false,
+  "testedCities": [
+    "上海",
+    "上海市",
+    "南京",
+    "南京市",
+    "江苏南京",
+    "江苏省南京市",
+    "北京",
+    "北京市",
+    "广州",
+    "广州市",
+    "广东广州",
+    "成都",
+    "成都市",
+    "四川成都",
+    "昆明",
+    "昆明市",
+    "云南昆明",
+    "云南省昆明市",
+    "杭州",
+    "杭州市",
+    "浙江杭州",
+    "西安",
+    "西安市",
+    "陕西西安",
+    "陕西省西安市",
+    "Shanghai",
+    "Nanjing",
+    "Beijing",
+    "Guangzhou"
+  ],
+  "resolvedCities": [
+    "上海市",
+    "南京市",
+    "北京市",
+    "广州市",
+    "成都市",
+    "昆明市",
+    "杭州市",
+    "西安市"
+  ],
+  "createPassCities": [
+    "上海",
+    "南京",
+    "北京",
+    "广州",
+    "成都",
+    "昆明",
+    "杭州",
+    "西安"
+  ],
+  "interpretPassCities": [
+    "南京",
+    "北京",
+    "昆明"
+  ],
+  "chatPassCities": [
+    "南京",
+    "北京",
+    "昆明"
+  ],
+  "invalidCityRejected": true,
+  "invalidCityFallbackToShanghai": false,
+  "meihuaRestored": true,
+  "timezoneNote": "中国大陆已支持城市统一 Asia/Shanghai(IANA 标准时区名,不等于城市=上海);Liuren Calculator 不依赖经纬度起课(§24 审计确认)",
+  "resolverLocation": "packages/method-core/src/location/chinese-cities.ts(纯程序化,8 城市 registry + 中英文别名,无网络/无 LLM)",
+  "verify": {
+    "verifyChineseLocation": "38 checks PASS",
+    "verifyStage6iProductRegression": "37 checks PASS",
+    "e2eStage6i": "24 checks PASS (E2E-01..15 + §49 matrix, real DeepSeek interpret/chat)"
+  }
+}

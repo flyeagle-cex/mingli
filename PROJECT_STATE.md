@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 6-H — Product Exposure + Frontend Integration Acceptance(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE7;Stage 6 Product Exposure: COMPLETE;Public MVP Methods: 5/5;Production Methods Showing Coming Soon: 0;Astrology: FIXED)**
+**Stage 6-I — Meihua Restore + Liuren Chinese Location Input Fix(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE7;Meihua: RESTORED;Liuren Shanghai-only: REMOVED;Chinese City Input: PASS;Production Methods: 5/5;Stage 6 Product Exposure: COMPLETE)**
 
 
 
@@ -13,6 +13,23 @@
 
 
 
+
+## Stage 6-I 进度
+
+- [x] 问题 A(Meihua 消失):全表面真实复测(Home/East/详情/API/runtime 全 PASS)→ 当前构建无消失;根因 = 用户所见为 6-H 修复前旧部署(pre-6-H meihua=coming-soon 漂移)
+- [x] Meihua 防再漂移:verify-method-exposure 新增「meihua 固定集合」四重显式断言(8→9);verify-stage6i-product-regression 大厅徽标 live 断言;E2E-01..04(number/time/interpret/chat 真实模型)
+- [x] 问题 B(Liuren 只能上海):复现 root cause = UI 只有「时区 (IANA)」英文框(默认 Asia/Shanghai)+ validation 拒绝非 IANA + API 静默忽略 city;Calculator 不依赖经纬度(§24 审计)
+- [x] 问题 C(必须英文):同上字段;中文城市名被 isValidTimezone 拒绝
+- [x] Chinese Location Resolver:packages/method-core/src/location/chinese-cities.ts(纯程序化,无 LLM);8 城市 registry + 中英文别名;未匹配 → null 零回退(§14)
+- [x] Liuren 输入契约:city 字段(可选,中文优先);city 优先 timezone(冲突 warning);无 city 旧契约兼容(默认 Asia/Shanghai)
+- [x] Liuren API:路由解析 city → 400 VALIDATION_ERROR 中文结构化错误(不扩展平台错误码);响应含 location 元数据;ValidationError 字段级消息透出
+- [x] Liuren UI:城市(选填,中文优先)输入 + placeholder「请输入城市,例如:南京、北京、昆明」;结果页显示「起课位置:南京市 · 江苏省(Asia/Shanghai)」;移除英文 IANA 框
+- [x] 文案一致:首页「五种探索方式」;东方入口「八字、大六壬、梅花易数」;/east metadata 同步
+- [x] 新 Verify:verify-chinese-location(38 checks)+ verify-stage6i-product-regression(37 checks);e2e-stage6i(E2E-01..15 + §49 矩阵,24 checks,真实 DeepSeek ×8)
+- [x] Liuren Truth 不变性断言:同占时不同城市盘面完全一致(§32)
+- [x] 全量回归:33 verify 脚本 PASS;lint/typecheck/build/git diff --check PASS
+- [x] stage6i_location_report.json + stage6i_summary.json + STAGE6I_REPORT.md
+- [x] Platform core(packages/interpretation-core/src/platform/)0 修改
 
 ## Stage 6-H 进度
 
@@ -396,3 +413,4 @@
 - 2026-08-14 **Stage 5-A**:真实 AI 解读 — DeepSeek 接入(server-only 密钥,fetch 无 SDK);interpretation-core(planner/prompt/校验/consistency·citation·safety checker/repair);POST /api/readings/bazi/interpret;UX 三模式 + 「为什么这么说」;22 例真实评估 20/22(守卫拒绝 2 例伪造引用);Interpretation = EVALUATED,READY_FOR_STAGE5_B。
 - 2026-08-14 **Stage 5-B**:八字纵向切片闭环 — ReadingSession(immutable chart/TTL)+ 真实 Grounded Chat(allowedKnowledgeRefs 白名单 + intent 模板短路 + 复用守卫)+ POST /api/readings/bazi/chat + 统一 FollowUpChat;Benchmark 五臂消融证明架构可靠性(Calculator 决定性/Guards 消除越权/白名单引用 100%)。**BAZI_VERTICAL_SLICE_COMPLETE**。
 - 2026-08-15 **Stage 6-H**:产品曝光与前端集成验收 — MethodPublicStatus 机制(production/beta/coming-soon/hidden)+ verify-method-exposure 一致性 Gate;修复 Astrology evidence 契约漂移(结果页白屏)、Liuren 四课 pair 格式守卫误报(interpret 500)、Next 15 route 生成类型;五 production 全流程 Browser E2E-01..15(32 checks,真实 DeepSeek interpret/chat)全 PASS;31 verify 脚本全 PASS;platform core 0 修改;**PASS_WITH_WARNINGS / READY_FOR_STAGE7;Stage 6 Product Exposure: COMPLETE**。
+- 2026-08-15 **Stage 6-I**:产品回归修复 — Meihua 全表面复测 RESTORED(用户所见为 6-H 前旧部署;新增 meihua 固定集合四重断言 + 大厅徽标 live 断言 + 文案一致);Liuren 中文城市输入(Chinese Location Resolver 程序化 8 城市,无 LLM,无静默回退;UI 中文优先,移除英文 IANA 框;API 返回 canonical location);同占时多城市盘面 Truth 不变;**33 verify + E2E-01..15(24 checks 真实模型)全 PASS;PASS_WITH_WARNINGS / READY_FOR_STAGE7**。

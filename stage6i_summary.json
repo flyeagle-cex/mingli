@@ -1,0 +1,47 @@
+{
+  "stage": "6-I",
+  "verdict": "PASS_WITH_WARNINGS",
+  "stage6Engineering": "COMPLETE",
+  "stage6PublicProductAcceptance": "REOPENED_FOR_REGRESSION_FIX → FIXED",
+  "meihuaRestored": true,
+  "meihuaProduction": true,
+  "meihuaRootCause": "用户所见图与 pre-6-H 漂移状态一致(6-G 基线 meihua=coming-soon,6-H 已修);当前构建全表面复测无消失;Stage 6-I 以显式固定集合 Gate + 大厅徽标断言 + 产品文案修正杜绝再漂移",
+  "shanghaiOnlyRestrictionRemoved": true,
+  "shanghaiOnlyRootCause": "Liuren UI 仅暴露 IANA 英文时区文本框(默认 Asia/Shanghai);无城市字段;validate 拒绝非 IANA 字符串且错误提示误导",
+  "chineseCityInput": true,
+  "englishOptionalCompatible": true,
+  "locationResolverUsesLLM": false,
+  "citiesSupported": 8,
+  "cityAliases": [
+    "上海/上海市",
+    "南京/南京市/江苏南京/江苏省南京市",
+    "北京/北京市",
+    "广州/广州市/广东广州/广东省广州市",
+    "成都/成都市/四川成都/四川省成都市",
+    "昆明/昆明市/云南昆明/云南省昆明市",
+    "杭州/杭州市/浙江杭州/浙江省杭州市",
+    "西安/西安市/陕西西安/陕西省西安市"
+  ],
+  "silentShanghaiFallback": false,
+  "liurenTruthUnchanged": true,
+  "liurenTruthNote": "Calculator 仅用本地 date/time 起课,timezone 为元数据;location 修复未改天地盘/四课/三传/月将/贵人(盘面一致性断言 PASS)",
+  "baseTag": "stage6h-product-exposure",
+  "baseCommit": "76ee491",
+  "finalCommit": "4fc936a",
+  "finalTag": "stage6i-meihua-location-fix",
+  "verifyScriptsTotal": 33,
+  "verifyScriptsPassed": 33,
+  "newVerifyScripts": [
+    "verify-chinese-location.mjs (38 checks)",
+    "verify-stage6i-product-regression.mjs (37 checks)"
+  ],
+  "e2eCases": "E2E-01..15 + §49 中文城市验收矩阵 (24 checks, real DeepSeek ×8 model calls)",
+  "e2ePassed": 24,
+  "platformCoreFilesChanged": 0,
+  "warnings": [
+    "中文城市 registry MVP 8 城市,未覆盖全国县区",
+    "无地图 autocomplete/GPS(未扩展 scope)",
+    "英文别名保留为可选兼容",
+    "真实模型偶发瞬时失败:E2E 对 5xx 重试(provider 抖动)"
+  ]
+}

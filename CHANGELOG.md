@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## 2026-08-15 — Stage 6-I: Meihua Restore + Liuren Chinese Location Input Fix
+
+- Meihua:RESTORED(全表面复测 PASS;根因 = 用户所见为 6-H 修复前旧部署的 pre-6-H 漂移状态);
+- Meihua 防再漂移:verify-method-exposure 新增「meihua 固定集合」四重显式断言(8→9 checks);大厅徽标 live 断言;首页「五种探索方式」/东方入口文案同步;
+- Liuren 中文城市输入(中文优先):新增 Chinese Location Resolver(packages/method-core/src/location,纯程序化,无 LLM,8 城市 registry + 中英文别名);
+- Liuren 上海限制移除:旧 UI 只有「时区 (IANA)」英文框 → 城市(选填,中文优先)输入 + placeholder「请输入城市,例如:南京、北京、昆明」;结果页显示起课位置;
+- 无效城市 → 400 VALIDATION_ERROR 中文结构化错误(未找到该城市),零静默回退上海;无城市旧契约兼容(默认中国标准时区);
+- Liuren 输入契约:city 字段 + city 优先 timezone(冲突 warning);ValidationError 字段级中文消息透出;validation warnings 透出到 API;
+- Liuren Truth 不变:Calculator 仅用本地 date/time(§24 审计);同占时多城市盘面一致性断言;
+- 新增 verify-chinese-location(38 checks)/verify-stage6i-product-regression(37 checks)/e2e-stage6i(E2E-01..15 + §49 矩阵,24 checks,真实 DeepSeek ×8);
+- 全量回归:33 verify 脚本全 PASS;lint/typecheck/build/git diff --check PASS;platform core 0 修改;
+- Warnings:城市 registry MVP 8 城市/无地图 autocomplete/英文别名保留兼容/模型偶发瞬时失败 E2E 自动重试;
+- Next stage:Stage 7(账户/持久化 DB/多实例限流/分析)或生产部署准备。
+
 ## 2026-08-15 — Stage 6-H: Product Exposure + Frontend Integration Acceptance(STAGE 6 COMPLETE)
 
 - 产品曝光验收:5 production Method(astrology/bazi/liuren/tarot/meihua)全部真实可用;production 显示 coming-soon = 0;Astrology = FIXED;
