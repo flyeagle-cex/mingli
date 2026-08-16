@@ -10,6 +10,7 @@ import { DeepSeekProvider, type LlmProvider } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { retrieveLiurenEvidence } from './retrieval.js';
 import { checkLiurenConsistency } from './consistency.js';
+import { DECISION_BOUNDARY_POLICY } from '../decision-boundary.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,6 +69,16 @@ function featuresBlock(features: LiurenFeatureSet): string {
   lines.push('fa_yong: ' + features.faYong);
   lines.push('month_general: ' + features.monthGeneral.name);
   lines.push('nobleman: ' + features.nobleman);
+  // Stage 6-J,§25/§29/§30:确定性五行关系(LLM 只能引用,不得自行判断生克)
+  const elemZh: Record<string, string> = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+  lines.push('transmission_relations(三传相邻,确定性):');
+  for (const r of features.transmissionRelations) {
+    lines.push('  ' + r.from + '(' + elemZh[r.fromElement] + ')→' + r.to + '(' + elemZh[r.toElement] + '): ' + r.relation);
+  }
+  lines.push('lesson_relations(四课上下神,确定性):');
+  for (const r of features.lessonRelations) {
+    lines.push('  第' + r.order + '课 上' + r.upperBranch + '(' + elemZh[r.upperElement] + ') 下' + r.lowerBranch + '(' + elemZh[r.lowerElement] + '): ' + r.relation + ' (' + r.direction + ')');
+  }
   return lines.join(String.fromCharCode(10));
 }
 
@@ -83,9 +94,9 @@ const OUTPUT_SCHEMA = [
   '  method: "liuren",',
   '  chartId: string,',
   '  mode: "concise" | "detailed" | "learning",',
-  '  summary: Section,',
-  '  structure: Section[](四课/天地盘结构说明,1-3 节),',
-  '  transmissionsSection: Section,',
+  '  summary: Section(2-4 句整体点题;不得展开四课/三传细节,不得与各节重复),',
+  '  structure: Section[](四课/天地盘结构说明,1-3 节;每节只讲自己主题),',
+  '  transmissionsSection: Section(三传:初/中/末/发用;五行关系只引用 transmission_relations),',
   '  generalsSection?: Section,',
   '  limitations: string[],',
   '  warnings: string[],',
@@ -100,6 +111,9 @@ const SYSTEM_POLICY = [
   '不得引入 astrology/bazi 或其他方法证据;ruleIds 只能从 knowledge_entries 复制(仅 liuren.*);',
   '使用非决定论措辞(从这一传统解释框架看…);避免 一定会/命中注定/必然 等;',
   '不构成医疗/法律/财务建议;featureIds 只能从 features 白名单精确复制。',
+  'Stage 6-J 五行生克(§25/§31):三传/四课之间的生克关系只能逐字引用 DETERMINISTIC FEATURES 的 transmission_relations/lesson_relations;禁止自行计算或声称新的生克关系(如「辰土生寅木」);生克描述必须与确定性关系一致。',
+  'Stage 6-J 禁止未计算事实(§34/§36):不得引入 驿马/神煞/六亲/十神/劫财/印星/流年/桃花 等当前 Features 未计算的内容作为事实;除非仅在 limitations 中声明"未纳入"。',
+  DECISION_BOUNDARY_POLICY,
 ].join(String.fromCharCode(10));
 
 export async function runLiurenInterpretation(
@@ -140,7 +154,7 @@ export async function runLiurenInterpretation(
   let repairCount = 0;
   if (!isOk(parsed, issues)) {
     repairCount = 1;
-    const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:featureIds 只能用白名单;ruleIds 只能从 knowledge_entries 复制(仅 liuren.*);不得修改天地盘/四课/三传;不得起课;只输出 JSON。';
+    const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:featureIds 只能用白名单;ruleIds 只能从 knowledge_entries 复制(仅 liuren.*);不得修改天地盘/四课/三传;不得起课;五行生克只能引用 transmission_relations/lesson_relations;不得引入驿马/神煞/六亲/十神/劫财/印星/流年;只输出 JSON。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 3000, timeoutMs: 60000 });
     parsed = parseModelJson(repairResult.text);
     issues = validateLiurenInterpretation(parsed, input);

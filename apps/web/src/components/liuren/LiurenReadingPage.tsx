@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, Container, LoadingState, ErrorState, Section } from '@fate-platform/ui';
 import type { LiurenChartData } from '@fate-platform/schemas';
 
@@ -12,13 +12,47 @@ interface ReadingApiShape {
   readingId?: string;
   chartId?: string;
   chart?: { chart?: LiurenChartData };
-  features?: Record<string, unknown>;
+  features?: {
+    featureIds?: string[];
+    transmissionRelations?: Array<{ from: string; to: string; fromElement: string; toElement: string; relation: string }>;
+    lessonRelations?: Array<{ order: number; upperBranch: string; lowerBranch: string; relation: string; direction: string }>;
+  };
+  evidence?: { engine?: string; schema?: string; verificationStatuses?: Record<string, string> };
+  versions?: { engine?: string; schema?: string };
   interpretation?: unknown;
   conversation?: unknown[];
   warnings?: string[];
   /** Stage 6-I:解析后的城市(中文优先输入) */
-  location?: { cityZh: string; provinceZh: string; timezone: string } | null;
+  location?: { cityZh: string; provinceZh: string; timezone: string; level?: string } | null;
   error?: { code: string; message: string };
+}
+
+const ELEMENT_CHAR: Record<string, string> = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+const RELATION_CHAR: Record<string, string> = {
+  GENERATES: '生', GENERATED_BY: '被生', CONTROLS: '克', CONTROLLED_BY: '被克', SAME: '比和', NONE: '无直接生克',
+};
+
+/** Stage 6-J:evidence ruleId → 人类可读标签(前端 display mapping) */
+const RULE_LABEL_ZH: Record<string, string> = {
+  'four-lessons': '四课相关规则',
+  'three-transmissions': '三传相关规则',
+  'lesson-types': '九宗门课体规则',
+  'month-general': '月将规则',
+  'nobleman': '贵人规则',
+  'heaven-generals': '天将规则',
+  'tiandi-pan': '天地盘规则',
+  'zei-ke': '贼克课规则',
+  'basics': '六壬基础规则',
+};
+function ruleLabelZh(ruleId: string): string {
+  const seg = ruleId.split('.').pop() ?? ruleId;
+  if (RULE_LABEL_ZH[seg]) return RULE_LABEL_ZH[seg];
+  return ruleId.startsWith('liuren.') ? '大六壬传统规则' : ruleId;
+}
+function relationText(r: { from: string; to: string; fromElement: string; toElement: string; relation: string }): string {
+  const a = r.from + (ELEMENT_CHAR[r.fromElement] ?? '');
+  const b = r.to + (ELEMENT_CHAR[r.toElement] ?? '');
+  return a + (RELATION_CHAR[r.relation] ?? r.relation) + b;
 }
 
 type Flow = 'idle' | 'loading' | 'result' | 'error';
@@ -35,6 +69,33 @@ export function LiurenReadingPage() {
   const [chatMsgs, setChatMsgs] = useState<Array<{ role: string; content: string }>>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
+  const [showTech, setShowTech] = useState(false);
+  const [cityCandidates, setCityCandidates] = useState<Array<{ id: string; nameZh: string; provinceZh: string; displayName: string }>>([]);
+  const [cityOpen, setCityOpen] = useState(false);
+  const cityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Stage 6-J,§20/§43:中文地点搜索候选(服务端数据集;防抖 250ms) */
+  async function onCityChange(value: string) {
+    setCity(value);
+    if (cityTimer.current) clearTimeout(cityTimer.current);
+    const q = value.trim();
+    if (!q) { setCityCandidates([]); setCityOpen(false); return; }
+    cityTimer.current = setTimeout(async () => {
+      try {
+        const res = await fetch('/api/locations/china?q=' + encodeURIComponent(q) + '&limit=8');
+        const data = (await res.json()) as { results?: typeof cityCandidates };
+        setCityCandidates(data.results ?? []);
+        setCityOpen(true);
+      } catch {
+        setCityCandidates([]);
+      }
+    }, 250);
+  }
+  function selectCity(nameZh: string) {
+    setCity(nameZh);
+    setCityOpen(false);
+    setCityCandidates([]);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -99,6 +160,7 @@ export function LiurenReadingPage() {
   }
 
   const c = result?.chart?.chart;
+  const feats = result?.features;
 
   if (flow === 'loading') {
     return <Container size="md"><LoadingState label="正在起课…" /></Container>;
@@ -130,10 +192,33 @@ export function LiurenReadingPage() {
                 <span className="text-label font-medium text-text-primary">时间(占时)</span>
                 <input type="time" value={time} onChange={(e) => setTime(e.target.value)} required className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
               </label>
-              <label className="block">
+              <label className="block relative">
                 <span className="text-label font-medium text-text-primary">城市(选填,中文优先)</span>
-                <input type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="请输入城市,例如:南京、北京、昆明" className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
-                <span className="mt-1 block text-body-sm text-text-muted">支持南京、北京、上海、广州、成都、昆明、杭州、西安等;留空默认中国标准时区。</span>
+                <input
+                  type="text"
+                  value={city}
+                  onChange={(e) => onCityChange(e.target.value)}
+                  onFocus={() => { if (cityCandidates.length > 0) setCityOpen(true); }}
+                  placeholder="请输入城市,例如:南京、苏州、昆明"
+                  autoComplete="off"
+                  className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary"
+                />
+                <span className="mt-1 block text-body-sm text-text-muted">支持全国地级行政区(地级市/自治州/地区);留空默认中国标准时区。</span>
+                {cityOpen && cityCandidates.length > 0 ? (
+                  <ul className="absolute z-10 mt-1 w-full rounded-lg border border-border bg-surface-raised shadow-md">
+                    {cityCandidates.map((c) => (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          onClick={() => selectCity(c.nameZh)}
+                          className="block w-full px-3 py-2 text-left text-body-sm text-text-primary hover:bg-surface"
+                        >
+                          {c.displayName}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </label>
             </div>
             <label className="block">
@@ -156,7 +241,7 @@ export function LiurenReadingPage() {
             <section className="ink-panel mt-6 p-5">
               <h3 className="font-serif text-heading-sm font-semibold text-text-primary">核心摘要</h3>
               {result.location ? (
-                <p className="mt-2 text-body-sm text-text-muted">起课位置:{result.location.cityZh} · {result.location.provinceZh}({result.location.timezone})</p>
+                <p className="mt-2 text-body-sm text-text-muted">起课位置:{result.location.cityZh} · {result.location.provinceZh} · 北京时间 UTC+8</p>
               ) : null}
               <div className="mt-3 grid gap-3 sm:grid-cols-4">
                 <div className="rounded-lg border border-border bg-surface-raised px-3 py-2 text-center"><div className="text-label text-text-muted">日干支</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{c.dayGanzhi.stem}{c.dayGanzhi.branch}</div></div>
@@ -204,14 +289,33 @@ export function LiurenReadingPage() {
               </div>
             </section>
 
-            {/* 05 盘面状态 */}
+            {/* 05 盘面状态(Stage 6-J:人类可读 + 技术信息折叠) */}
             <section className="ink-panel mt-4 p-5">
               <h3 className="font-serif text-heading-sm font-semibold text-text-primary">盘面状态</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <span className="rounded-full bg-border/60 px-2 py-0.5 text-label text-text-muted">干支/月将 VERIFIED_DERIVED</span>
-                <span className="rounded-full bg-border/60 px-2 py-0.5 text-label text-text-muted">天地盘/四课 VERIFIED_DERIVED</span>
-                <span className="rounded-full bg-border/60 px-2 py-0.5 text-label text-text-muted">三传九宗门 IMPLEMENTED</span>
+              <div className="mt-3 space-y-2 text-body-sm text-text-secondary">
+                <p>干支 / 月将:由确定性历法模块生成。</p>
+                <p>天地盘 / 四课:由规则引擎确定。</p>
+                <p>三传:采用当前项目实现的主流九宗门规则。</p>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowTech((v) => !v)}
+                className="mt-3 text-body-sm text-text-muted underline decoration-dashed underline-offset-4 hover:text-text-primary"
+              >
+                {showTech ? '收起技术信息' : '查看技术信息'}
+              </button>
+              {showTech ? (
+                <div className="mt-3 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-label text-text-muted">
+                  <p>readingId: {result.readingId}</p>
+                  <p>chartId: {result.chartId}</p>
+                  <p>engine: {result.versions?.engine ?? '-'} · schema: {result.versions?.schema ?? '-'}</p>
+                  {result.location?.timezone ? <p>IANA 时区: {result.location.timezone}</p> : null}
+                  {result.evidence?.verificationStatuses ? (
+                    <p>verification: {Object.entries(result.evidence.verificationStatuses).map(([k, v]) => k + '=' + v).join(', ') || '-'}</p>
+                  ) : null}
+                  {feats?.featureIds?.length ? <p className="break-all">featureIds: {feats.featureIds.join(', ')}</p> : null}
+                </div>
+              ) : null}
             </section>
 
             {/* 06 AI 解读 */}
@@ -227,7 +331,14 @@ export function LiurenReadingPage() {
                   {interp.structure?.map((p, i) => p.content ? (<div key={i} className="rounded-lg border border-border bg-surface-raised px-3 py-2"><p className="text-body-sm text-text-secondary"><span className="font-medium text-text-primary">{p.title}</span> {p.content}</p></div>) : null)}
                   {interp.sources && interp.sources.length > 0 ? (
                     <div className="rounded-lg border border-border bg-surface-raised px-3 py-2">
-                      <p className="text-label text-text-muted">依据: {interp.sources.map((s) => s.ruleId).slice(0, 6).join(' · ')}</p>
+                      <p className="text-label font-medium text-text-primary">为什么这么说?</p>
+                      <div className="mt-2 space-y-1 text-body-sm text-text-secondary">
+                        <p>课盘事实:日干支 {c.dayGanzhi.stem}{c.dayGanzhi.branch} · 月将 {c.monthGeneral.name} · 课体 {LESSON_TYPE_ZH[c.lessonType] ?? c.lessonType} · 三传 {c.transmissions.initial} → {c.transmissions.middle} → {c.transmissions.final}</p>
+                        {feats?.transmissionRelations?.length ? (
+                          <p>确定性关系:{feats.transmissionRelations.map(relationText).join(' · ')}</p>
+                        ) : null}
+                        <p>采用规则:{interp.sources.map((s) => ruleLabelZh(s.ruleId ?? '')).slice(0, 6).join(' · ')}</p>
+                      </div>
                     </div>
                   ) : null}
                   {interp.limitations?.length ? <p className="text-body-sm text-text-muted">{interp.limitations.join(' ')}</p> : null}

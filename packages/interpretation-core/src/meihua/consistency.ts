@@ -99,9 +99,12 @@ export function checkMeihuaConsistency(
   }
 
   // 5) INVALID_FEATURE_REF + WRONG_METHOD_EVIDENCE
+  // Stage 6-J:允许白名单子项(白名单 id + '.' 后缀)
+  const isWhitelisted = (fid: string) =>
+    features.featureIds.includes(fid) || features.featureIds.some((w) => fid.startsWith(w + '.'));
   for (const s of sections) {
     for (const fid of s.featureIds ?? []) {
-      if (!features.featureIds.includes(fid)) {
+      if (!isWhitelisted(fid)) {
         issues.push({ severity: 'error', code: 'INVALID_FEATURE_REF', message: 'feature ' + fid + ' 不在 meihua 白名单' });
       }
     }
@@ -112,9 +115,22 @@ export function checkMeihuaConsistency(
     }
   }
 
-  // 6) UNSUPPORTED_FACT_CLAIM:神煞/外应等盘面未提供的事实
-  if (/(神煞|外应|纳音)/.test(allText)) {
-    issues.push({ severity: 'warning', code: 'UNSUPPORTED_FACT_CLAIM', message: '神煞/外应/纳音非本盘 Engine 输出,不得作为确定性事实断言' });
+  // 6) Stage 6-J:UNSUPPORTED_FACT_CLAIM(negation-aware)
+  //    神煞/外应/纳音/十神/劫财/印星/驿马 等未计算事实,出现在非否定语境 → fail closed。
+  const UNSUPPORTED_TERMS = ['神煞', '外应', '纳音', '十神', '劫财', '印星', '驿马', '六亲', '流年'];
+  // '未' 可能来自卦名「未济」,不得作为裸否定词
+  const negRe = /(不|无|非|没有|尚未|暂不|不得)[\s\S]{0,8}$/;
+  for (const term of UNSUPPORTED_TERMS) {
+    let idx = allText.indexOf(term);
+    while (idx !== -1) {
+      const before = allText.slice(Math.max(0, idx - 10), idx);
+      const negated = negRe.test(before);
+      if (!negated) {
+        issues.push({ severity: 'error', code: 'UNSUPPORTED_FACT_CLAIM', message: term + ' 非本卦 Engine 输出,不得作为确定性事实断言' });
+        break;
+      }
+      idx = allText.indexOf(term, idx + 1);
+    }
   }
 
   return issues;

@@ -10,6 +10,7 @@ import { DeepSeekProvider, type LlmProvider } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { retrieveMeihuaEvidence } from './retrieval.js';
 import { checkMeihuaConsistency } from './consistency.js';
+import { DECISION_BOUNDARY_POLICY } from '../decision-boundary.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,6 +96,8 @@ const SYSTEM_POLICY = [
   '不得新增盘面未生成的卦象;不得引入 astrology/bazi/liuren/tarot 或其他方法证据;ruleIds 只能从 knowledge_entries 复制(仅 meihua.*);',
   '使用非决定论措辞(从梅花易数这一传统解释框架看…;可以把它理解为…);避免 一定会/这卦证明你必定/一定有灾 等;',
   '不构成医疗/法律/财务建议;featureIds 只能从 features 白名单精确复制。',
+  'Stage 6-J 分节职责(summary 不得重复 detailed):summary 最多 2-4 句,只做整体点题(如本卦与变卦的总体动向),不得展开卦象细节;hexagramSection 只讲本卦与上下卦;changeSection 只讲动爻/变卦/互卦;bodyUseSection 只讲体用生克;各节内容不得互相重复或复述 summary 已写内容;禁止模板级重复。',
+  DECISION_BOUNDARY_POLICY,
 ].join(String.fromCharCode(10));
 
 export async function runMeihuaInterpretation(
@@ -135,7 +138,7 @@ export async function runMeihuaInterpretation(
   let repairCount = 0;
   if (!isOk(parsed, issues)) {
     repairCount = 1;
-    const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:divinationId 必须为盘面 divinationId;featureIds 只能用白名单;ruleIds 只能从 knowledge_entries 复制(仅 meihua.*);不得起卦/改卦;只输出 JSON。';
+    const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:divinationId 必须为盘面 divinationId;featureIds 只能用白名单;ruleIds 只能从 knowledge_entries 复制(仅 meihua.*);不得起卦/改卦;summary 不超过 4 句且不得重复各节内容;只输出 JSON。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 3000, timeoutMs: 60000 });
     parsed = parseModelJson(repairResult.text);
     issues = validateMeihuaInterpretation(parsed, input);

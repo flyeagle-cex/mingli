@@ -19,6 +19,15 @@ export type LiurenBranch =
 /** 五行 */
 export type LiurenElement = 'wood' | 'fire' | 'earth' | 'metal' | 'water';
 
+/** Stage 6-J,§26:确定性五行关系(a 相对 b;由 relationOfFiveElements 程序化输出) */
+export type LiurenElementRelation =
+  | 'GENERATES'
+  | 'GENERATED_BY'
+  | 'CONTROLS'
+  | 'CONTROLLED_BY'
+  | 'SAME'
+  | 'NONE';
+
 /** 月将(十二将;主流口径:以中气定将) */
 export type MonthGeneral =
   | '神后' | '大吉' | '功曹' | '太冲' | '天罡' | '太乙'
@@ -144,6 +153,24 @@ export interface LiurenFeatureSet {
   nobleman: LiurenBranch;
   /** 天将分布(按地盘支序) */
   generalDistribution: Array<{ branch: LiurenBranch; general: HeavenGeneral | null }>;
+  /** Stage 6-J,§29:三传相邻支的确定性五行关系(程序化;LLM 不得自行判断生克) */
+  transmissionRelations: Array<{
+    from: LiurenBranch;
+    to: LiurenBranch;
+    fromElement: LiurenElement;
+    toElement: LiurenElement;
+    relation: LiurenElementRelation;
+  }>;
+  /** Stage 6-J,§30:四课上下神的确定性五行关系(程序化) */
+  lessonRelations: Array<{
+    order: number;
+    upperBranch: LiurenBranch;
+    lowerBranch: LiurenBranch;
+    upperElement: LiurenElement;
+    lowerElement: LiurenElement;
+    relation: LiurenElementRelation;
+    direction: 'upper_generates_lower' | 'lower_generates_upper' | 'upper_controls_lower' | 'lower_controls_upper' | 'same' | 'none';
+  }>;
   /** featureIds 白名单(§13:Interpretation 只能引用) */
   featureIds: string[];
 }

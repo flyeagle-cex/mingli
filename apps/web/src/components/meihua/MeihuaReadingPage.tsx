@@ -14,6 +14,26 @@ const RELATION_ZH: Record<string, string> = {
   unknown: '未知',
 };
 
+/** Stage 6-J:evidence ruleId → 人类可读标签(前端 display mapping;后台 ruleId 保留) */
+const RULE_LABEL_ZH: Record<string, string> = {
+  'ben-gua': '本卦相关规则',
+  'bian-gua': '变卦相关规则',
+  'hu-gua': '互卦相关规则',
+  'dong-yao': '动爻相关规则',
+  'ti-yong': '体用关系规则',
+  'sheng-ke': '五行生克规则',
+  'shang-gua': '上卦相关规则',
+  'xia-gua': '下卦相关规则',
+  'bagua': '八卦相关规则',
+  'liushisi': '六十四卦相关规则',
+  'qian': '乾卦相关规则', 'kun': '坤卦相关规则', 'zhen': '震卦相关规则', 'xun': '巽卦相关规则',
+  'kan': '坎卦相关规则', 'li': '离卦相关规则', 'gen': '艮卦相关规则', 'dui': '兑卦相关规则',
+};
+function ruleLabelZh(ruleId: string): string {
+  const seg = ruleId.split('.').pop() ?? ruleId;
+  return RULE_LABEL_ZH[seg] ?? (ruleId.startsWith('meihua.') ? '梅花易数传统规则' : ruleId);
+}
+
 /** 六爻渲染(Visualization Only;§44:不是第二 Calculator) */
 function HexagramLines({ pattern, movingLine }: { pattern: number[]; movingLine?: number }) {
   return (
@@ -42,7 +62,14 @@ interface ReadingApiShape {
   readingId?: string;
   chartId?: string;
   chart?: { chart?: MeihuaDivinationState };
-  features?: Record<string, unknown>;
+  features?: {
+    featureIds?: string[];
+    elementRelation?: string;
+    bodyElement?: string;
+    useElement?: string;
+  };
+  evidence?: { engine?: string; schema?: string; verificationStatuses?: Record<string, string> };
+  versions?: { engine?: string; schema?: string };
   interpretation?: unknown;
   conversation?: unknown[];
   warnings?: string[];
@@ -65,6 +92,7 @@ export function MeihuaReadingPage() {
   const [chatMsgs, setChatMsgs] = useState<Array<{ role: string; content: string }>>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
+  const [showTech, setShowTech] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -130,7 +158,7 @@ export function MeihuaReadingPage() {
   }
 
   const state = result?.chart?.chart;
-  const feats = result?.features as { elementRelation?: string; bodyElement?: string; useElement?: string } | undefined;
+  const feats = result?.features as { elementRelation?: string; bodyElement?: string; useElement?: string; featureIds?: string[] } | undefined;
 
   if (flow === 'loading') {
     return <Container size="md"><LoadingState label="正在起卦…" /></Container>;
@@ -196,7 +224,7 @@ export function MeihuaReadingPage() {
             {/* 01 核心摘要 */}
             <section className="ink-panel mt-6 p-5">
               <h3 className="font-serif text-heading-sm font-semibold text-text-primary">卦象</h3>
-              <p className="mt-2 text-body-sm text-text-muted">divinationId: {state.divinationId} · 起卦方式: {state.modeId}</p>
+              <p className="mt-2 text-body-sm text-text-muted">起卦方式: {state.modeId === 'number' ? '数字起卦' : '时间起卦'} · 卦象已由确定性起卦引擎生成并固定</p>
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-lg border border-border bg-surface-raised px-4 py-3 text-center">
                   <div className="text-label text-text-muted">本卦 · {state.originalHexagram.canonicalName}(#{state.originalHexagram.number})</div>
@@ -216,13 +244,31 @@ export function MeihuaReadingPage() {
               </div>
             </section>
 
-            {/* 02 盘面状态 */}
+            {/* 02 盘面状态(Stage 6-J:人类可读 + 技术信息折叠) */}
             <section className="ink-panel mt-4 p-5">
               <h3 className="font-serif text-heading-sm font-semibold text-text-primary">盘面状态</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <span className="rounded-full bg-border/60 px-2 py-0.5 text-label text-text-muted">卦象 VERIFIED(引擎确定并记录)</span>
-                <span className="rounded-full bg-border/60 px-2 py-0.5 text-label text-text-muted">体用 IMPLEMENTED(主流口径)</span>
+              <div className="mt-3 space-y-2 text-body-sm text-text-secondary">
+                <p>卦象状态:由确定性起卦引擎生成并固定。</p>
+                <p>体用规则:采用当前项目设定的主流口径。</p>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowTech((v) => !v)}
+                className="mt-3 text-body-sm text-text-muted underline decoration-dashed underline-offset-4 hover:text-text-primary"
+              >
+                {showTech ? '收起技术信息' : '查看技术信息'}
+              </button>
+              {showTech ? (
+                <div className="mt-3 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-label text-text-muted">
+                  <p>divinationId: {state.divinationId}</p>
+                  <p>chartId: {result.chartId}</p>
+                  <p>engine: {result.versions?.engine ?? '-'} · schema: {result.versions?.schema ?? '-'}</p>
+                  {result.evidence?.verificationStatuses ? (
+                    <p>verification: {Object.entries(result.evidence.verificationStatuses).map(([k, v]) => k + '=' + v).join(', ') || '-'}</p>
+                  ) : null}
+                  {feats?.featureIds?.length ? <p className="break-all">featureIds: {feats.featureIds.join(', ')}</p> : null}
+                </div>
+              ) : null}
             </section>
 
             {/* 03 AI 解读 */}
@@ -239,7 +285,12 @@ export function MeihuaReadingPage() {
                   {interp.bodyUseSection?.content ? <p className="text-body text-text-secondary">{interp.bodyUseSection.content}</p> : null}
                   {interp.sources && interp.sources.length > 0 ? (
                     <div className="rounded-lg border border-border bg-surface-raised px-3 py-2">
-                      <p className="text-label text-text-muted">依据: {interp.sources.map((s) => s.ruleId).slice(0, 6).join(' · ')}</p>
+                      <p className="text-label font-medium text-text-primary">为什么这么说?</p>
+                      <div className="mt-2 space-y-1 text-body-sm text-text-secondary">
+                        <p>盘面事实:本卦 {state.originalHexagram.canonicalName} · 上卦 {state.upperTrigram.canonicalName} · 下卦 {state.lowerTrigram.canonicalName} · 动爻第{state.movingLine}爻 · 变卦 {state.changedHexagram.canonicalName} · 互卦 {state.mutualHexagram.canonicalName}</p>
+                        <p>采用规则:{state.bodyTrigram.canonicalName}属{ELEMENT_ZH[state.bodyTrigram.element] ?? ''} · {state.useTrigram.canonicalName}属{ELEMENT_ZH[state.useTrigram.element] ?? ''}{feats?.elementRelation ? ' · ' + (RELATION_ZH[feats.elementRelation] ?? feats.elementRelation) : ''}</p>
+                        <p>参考依据:{interp.sources.map((s) => ruleLabelZh(s.ruleId ?? '')).slice(0, 6).join(' · ')}</p>
+                      </div>
                     </div>
                   ) : null}
                   {interp.limitations?.length ? <p className="text-body-sm text-text-muted">{interp.limitations.join(' ')}</p> : null}

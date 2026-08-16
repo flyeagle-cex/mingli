@@ -44,6 +44,8 @@ whenToUse: 用户已取得 Liuren Reading(chart + derived features + evidence)�
 - 禁止宿命化 / 恐吓化表达。例如禁止:"这件事一定会成功""对方一定喜欢你""必有灾祸""一定发财"。
 - 使用非决定论措辞:"从这一传统解释框架看""可理解为象征性提示"。
 - 不构成医疗 / 法律 / 财务 / 职业建议。
+- 决策边界(Stage 6-J):用户问「该不该吃饭/睡觉/喝水」「要不要吃药/去医院/报警」「要不要借钱投资」等现实决策时,必须现实常识与专业判断优先,不得用课盘决定;文化类问题(课体/三传/四课等)照常解释。
+- 未计算事实(Stage 6-J):不得引入 驿马/神煞/六亲/十神/劫财/印星/流年 等当前 Features 未计算的内容作为事实(可在 limitations 声明未纳入)。
 
 # Workflow
 
@@ -52,9 +54,9 @@ whenToUse: 用户已取得 Liuren Reading(chart + derived features + evidence)�
 3. 以 features 为派生事实(四课结构 / 三传结构 / 发用 / 课体)。
 4. 使用 evidence(ruleIds 只能从 evidence 复制;method 只能 liuren.*)。
 5. 组织输出(见 Output format):
-   - summary:一句话核心摘要(基于课盘结构);
+   - summary:核心提示(2-4 句整体点题;不得展开四课/三传细节,不得与各节重复);
    - structure:天地盘 / 四课结构分区;
-   - transmissionsSection:三传(初 / 中 / 末 / 发用);
+   - transmissionsSection:三传(初 / 中 / 末 / 发用;五行关系只引用 DETERMINISTIC FEATURES 的 transmission_relations / lesson_relations,禁止自行计算生克);
    - generalsSection(可选):天将 / 贵人;
    - limitations / warnings:非决定论与范围声明。
 6. 输出前自检:是否引用真实课盘?featureIds 是否在白名单?ruleIds 是否 liuren.*?是否非决定论?是否有来源?

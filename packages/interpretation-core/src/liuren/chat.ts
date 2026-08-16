@@ -9,6 +9,7 @@ import type { LiurenChartData, LiurenFeatureSet, LiurenEvidenceItem } from '@fat
 import { DeepSeekProvider, type LlmProvider } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { loadLiurenSkill, LIUREN_SKILL_VERSION, LIUREN_KNOWLEDGE_VERSION } from './interpretation.js';
+import { classifyDecisionIntent, DECISION_BOUNDARY_POLICY } from '../decision-boundary.js';
 import { retrieveLiurenEvidence } from './retrieval.js';
 
 export interface LiurenChatTurn {
@@ -31,6 +32,20 @@ export async function runLiurenChat(
   input: LiurenChatTurn,
   deps: { provider?: LlmProvider; knowledgeBase?: KnowledgeBase } = {},
 ): Promise<LiurenChatResponse> {
+  // Stage 6-J,WP-A,§8-11:决策边界短路 —— 现实决策不得由课盘决定(不调用 LLM)
+  const boundary = classifyDecisionIntent(input.question);
+  if (boundary.bounded) {
+    return {
+      message: boundary.message ?? '',
+      evidenceRefs: [],
+      warnings: ['decision_boundary:' + (boundary.category ?? 'unknown')],
+      metadata: {
+        model: 'none', provider: 'decision-boundary',
+        skillVersion: LIUREN_SKILL_VERSION, knowledgeVersion: LIUREN_KNOWLEDGE_VERSION,
+        latencyMs: 0,
+      },
+    };
+  }
   const provider = deps.provider ?? new DeepSeekProvider();
   loadLiurenSkill();
   const evidence: LiurenEvidenceItem[] = input.selectedEvidence ?? retrieveLiurenEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.chart, input.features).items;
@@ -41,6 +56,7 @@ export async function runLiurenChat(
   parts.push('== SYSTEM POLICY ==');
   parts.push('你是大六壬文化解读助手,基于当前 chartId 的同一份课(immutable)回答追问。绝不重新起课;绝不修改天地盘/四课/三传/月将/贵人;绝不注入 astrology/bazi 证据。');
   parts.push('使用非决定论措辞;不预测具体现实事件;不构成专业建议。');
+  parts.push(DECISION_BOUNDARY_POLICY);
   parts.push('chartId=' + input.chartId);
   parts.push('chart_facts: ' + chartFacts);
   parts.push('evidence(规则依据,仅 liuren.*): ' + evidenceTxt);

@@ -9,7 +9,7 @@ export {
   BRANCHES, STEMS,
   STEM_ELEMENT, BRANCH_ELEMENT, STEM_HIDDEN_BRANCH,
   ZHONGQI_MONTH_GENERAL, MONTH_GENERAL_BRANCH, GENERAL_ORDER, NOBLEMAN_TABLE,
-  periodOf, zhiOfHour,
+  periodOf, zhiOfHour, elementGenerates, elementControls,
 } from './constants.js';
 export { liurenAdapter } from './adapter.js';
 export { extractLiurenFeatures, liurenFeatureIds } from './features.js';

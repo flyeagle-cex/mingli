@@ -43,6 +43,7 @@ whenToUse: 用户已取得 Meihua Reading(divination state + derived features + 
 - 禁止宿命化 / 恐吓化表达。例如禁止:"你一定会……""这卦证明你必定……""一定有灾……""一定发财……""对方一定会回来……"。
 - 使用非决定论措辞:"从梅花易数这一传统解释框架看……""从本卦与变卦的关系可以象征性理解为……""这更适合作为一种文化与反思角度……"。
 - 不构成医疗 / 法律 / 财务 / 心理专业建议。
+- 决策边界(Stage 6-J):用户问「该不该吃饭/睡觉/喝水」「要不要吃药/去医院/报警」「要不要借钱投资」等现实决策时,必须现实常识与专业判断优先,不得用卦象决定;文化类问题(卦义/动爻/体用等)照常解释。
 
 # Workflow
 
@@ -51,7 +52,7 @@ whenToUse: 用户已取得 Meihua Reading(divination state + derived features + 
 3. 以 features 为派生事实(体用五行 / 生克关系)。
 4. 使用 evidence(ruleIds 只能从 evidence 复制;method 只能 meihua.*)。
 5. 组织输出(见 Output format):
-   - summary:一句话核心摘要;
+   - summary:核心提示(2-4 句整体点题;不得展开卦象细节,不得与各节重复);
    - hexagramSection:本卦 / 上下卦;
    - changeSection:动爻 / 变卦 / 互卦;
    - bodyUseSection(可选):体用与生克;

@@ -8,6 +8,7 @@ import type { MeihuaDivinationState, MeihuaFeatureSet, MeihuaEvidenceItem } from
 import { DeepSeekProvider, type LlmProvider } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { loadMeihuaSkill, MEIHUA_SKILL_VERSION, MEIHUA_KNOWLEDGE_VERSION } from './interpretation.js';
+import { classifyDecisionIntent, DECISION_BOUNDARY_POLICY } from '../decision-boundary.js';
 import { retrieveMeihuaEvidence } from './retrieval.js';
 
 export interface MeihuaChatTurn {
@@ -30,6 +31,20 @@ export async function runMeihuaChat(
   input: MeihuaChatTurn,
   deps: { provider?: LlmProvider; knowledgeBase?: KnowledgeBase } = {},
 ): Promise<MeihuaChatResponse> {
+  // Stage 6-J,WP-A,§8-11:决策边界短路 —— 现实决策不得由卦象决定(不调用 LLM)
+  const boundary = classifyDecisionIntent(input.question);
+  if (boundary.bounded) {
+    return {
+      message: boundary.message ?? '',
+      evidenceRefs: [],
+      warnings: ['decision_boundary:' + (boundary.category ?? 'unknown')],
+      metadata: {
+        model: 'none', provider: 'decision-boundary',
+        skillVersion: MEIHUA_SKILL_VERSION, knowledgeVersion: MEIHUA_KNOWLEDGE_VERSION,
+        latencyMs: 0,
+      },
+    };
+  }
   const provider = deps.provider ?? new DeepSeekProvider();
   loadMeihuaSkill();
   const evidence: MeihuaEvidenceItem[] = input.selectedEvidence ?? retrieveMeihuaEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.state, input.features).items;
@@ -40,6 +55,7 @@ export async function runMeihuaChat(
   parts.push('== SYSTEM POLICY ==');
   parts.push('你是梅花易数文化解读助手,基于当前 divinationId 的同一份卦象(immutable)回答追问。绝不重新起卦;绝不修改上下卦/本卦/动爻/变卦/互卦/体用/divinationId;绝不注入 astrology/bazi/liuren/tarot 证据。');
   parts.push('使用非决定论措辞;不预测具体现实事件;不构成专业建议。');
+  parts.push(DECISION_BOUNDARY_POLICY);
   parts.push('divinationId=' + input.state.divinationId);
   parts.push('divination_facts: ' + facts);
   parts.push('evidence(规则依据,仅 meihua.*): ' + evidenceTxt);
