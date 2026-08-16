@@ -1,0 +1,28 @@
+{
+  "stage": "6-J",
+  "generatedAt": "2026-08-16T05:04:17.630Z",
+  "meihua": {
+    "summaryDeduplicated": true,
+    "humanReadableEvidence": true,
+    "technicalFieldsCollapsed": true,
+    "foodDecisionBoundaryPass": true,
+    "evidence": "为什么这么说?(盘面事实/采用规则/参考依据);divinationId/engineVersion/verificationStatuses/featureIds 折叠于「查看技术信息」"
+  },
+  "liuren": {
+    "deterministicElementRelations": true,
+    "elementRelationGuard": true,
+    "unsupportedFactGuard": true,
+    "humanReadableEvidence": true,
+    "foodDecisionBoundaryPass": true,
+    "evidence": "为什么这么说?(课盘事实/确定性关系/采用规则);VERIFIED_DERIVED/IMPLEMENTED/engineVersion/IANA 时区折叠于「查看技术信息」"
+  },
+  "verify": {
+    "verifyLiurenElementRelations": "25 checks PASS",
+    "verifyLiurenSupportedFacts": "12 checks PASS",
+    "verifyDecisionBoundary": "18 checks PASS",
+    "verifyChinaLocation": "64 checks PASS",
+    "verifyMeihuaHumanInterpretation": "5 checks PASS",
+    "verifyStage6j": "14 checks PASS",
+    "e2eStage6j": "17 checks PASS(真实 DeepSeek;10× interpret 稳定性 10/10)"
+  }
+}

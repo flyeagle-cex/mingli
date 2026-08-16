@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 2026-08-16 — Stage 6-J: Meihua + Liuren Interpretation Correctness & China-wide Location
+
+- Decision Boundary(共享,WP-A):everyday/health/legal-emergency/high-risk-financial 现实决策 → 确定性中文回复(不调用 LLM);cultural 追问照常;接入 Meihua/Liuren chat + interpret policy;
+- Meihua 解读去重:summary 2-4 句点题与 detailed 分节职责分离;技术字段折叠(查看技术信息);人类可读证据(为什么这么说?);
+- Liuren 全国地点:31 省级 + 335 地级行政区(全部地级市/自治州/地区/盟)+ 2072 别名;seed+generate-china-admin 受控生成;GET /api/locations/china?q= 搜索 + UI 候选列表;主视图「南京市 · 江苏省 · 北京时间 UTC+8」(IANA 折叠);
+- Liuren 五行正确性(P0):relationOfFiveElements 唯一函数 + 相生/相克表冻结;transmissionRelations/lessonRelations deterministic Features;ELEMENT_RELATION_CONFLICT 守卫(辰土生寅木 等 fail closed);
+- 未计算事实 fail closed(P0):驿马/劫财/印星/十神/六亲/神煞/流年 非否定出现 → error(negation-aware);禁止跨体系偷概念(Bazi 十神);
+- 模型输出容错:四课窗口校验 + featureId 子序列匹配;10× 真实 interpret 稳定性 10/10;
+- 新增 verify ×6(25+12+18+64+5+14 checks)+ e2e-stage6j 17 checks(真实 DeepSeek);全量 39 verify PASS;lint/typecheck/build/diff-check PASS;platform core 0 修改;
+- Warnings:行政区数据离线生成(建议 Stage 7 官方数据 diff)/无区县/无地图/Decision Boundary V1;
+- Next stage:Stage 7(账户/持久化 DB/多实例限流/分析)或生产部署准备。
+
 ## 2026-08-15 — Stage 6-I: Meihua Restore + Liuren Chinese Location Input Fix
 
 - Meihua:RESTORED(全表面复测 PASS;根因 = 用户所见为 6-H 修复前旧部署的 pre-6-H 漂移状态);

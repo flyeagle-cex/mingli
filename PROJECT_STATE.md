@@ -4,7 +4,7 @@
 
 ## Current Stage
 
-**Stage 6-I — Meihua Restore + Liuren Chinese Location Input Fix(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE7;Meihua: RESTORED;Liuren Shanghai-only: REMOVED;Chinese City Input: PASS;Production Methods: 5/5;Stage 6 Product Exposure: COMPLETE)**
+**Stage 6-J — Meihua + Liuren Interpretation Correctness & China-wide Location(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE7;Meihua Interpretation UX: PASS;Liuren China-wide Location: PASS;Element Relation Correctness: PASS;Unsupported Fact Guard: PASS;Decision Boundary: PASS;Stage 6 Public Product: COMPLETE)**
 
 
 
@@ -13,6 +13,22 @@
 
 
 
+
+## Stage 6-J 进度
+
+- [x] WP-A Decision Boundary(共享):everyday/health/legal-emergency/high-risk-financial 现实决策 → 确定性中文回复(不调 LLM);cultural 照常;接入 meihua/liuren chat + interpret policy
+- [x] Meihua 解读去重(WP-B):summary ≤4 句点题;hexagram/change/bodyUse 分节职责;prompt + repair + SKILL 同步;E2E 无 ≥24 字重复段
+- [x] Meihua 技术字段人类可读(WP-C/D):查看技术信息折叠(divinationId/engine/verificationStatuses/featureIds);为什么这么说?(盘面事实/采用规则/参考依据)
+- [x] China-wide Location(WP-E):31 省级 + 335 地级行政区(全部地级市/自治州/地区/盟)+ 2072 别名;seed + generate-china-admin 受控生成;Resolver v2;GET /api/locations/china?q= 搜索;UI 候选列表
+- [x] Asia/Shanghai 展示修复(§24):主视图「南京市 · 江苏省 · 北京时间 UTC+8」;IANA 仅技术折叠区
+- [x] WP-F relationOfFiveElements 唯一五行关系函数 + 相生/相克表冻结(§27/§28);transmissionRelations/lessonRelations deterministic Features(§29/§30)
+- [x] WP-G ELEMENT_RELATION_CONFLICT 守卫(§32/§33):辰土生寅木 等错误关系 fail closed;错误五行标注(午土)拒绝
+- [x] WP-H 未计算事实 fail closed(§34):驿马/劫财/印星/十神/六亲/神煞/流年 非否定出现 → error;negation-aware;meihua 同样覆盖
+- [x] 模型输出容错:四课窗口校验(格式多变)+ featureId 子序列匹配;10× 真实 interpret 稳定性 10/10
+- [x] 新 Verify:verify-liuren-element-relations(25)/verify-liuren-supported-facts(12)/verify-decision-boundary(18)/verify-china-location(64)/verify-meihua-human-interpretation(5)/verify-stage6j(14);e2e-stage6j 17 checks(真实 DeepSeek)
+- [x] 全量回归:39 verify 脚本 PASS;lint/typecheck/build/git diff --check PASS
+- [x] stage6j_summary.json + stage6j_location_coverage.json + stage6j_interpretation_quality.json + STAGE6J_REPORT.md
+- [x] Platform core(packages/interpretation-core/src/platform/)0 修改;Meihua/Liuren Truth 未改
 
 ## Stage 6-I 进度
 
@@ -414,3 +430,4 @@
 - 2026-08-14 **Stage 5-B**:八字纵向切片闭环 — ReadingSession(immutable chart/TTL)+ 真实 Grounded Chat(allowedKnowledgeRefs 白名单 + intent 模板短路 + 复用守卫)+ POST /api/readings/bazi/chat + 统一 FollowUpChat;Benchmark 五臂消融证明架构可靠性(Calculator 决定性/Guards 消除越权/白名单引用 100%)。**BAZI_VERTICAL_SLICE_COMPLETE**。
 - 2026-08-15 **Stage 6-H**:产品曝光与前端集成验收 — MethodPublicStatus 机制(production/beta/coming-soon/hidden)+ verify-method-exposure 一致性 Gate;修复 Astrology evidence 契约漂移(结果页白屏)、Liuren 四课 pair 格式守卫误报(interpret 500)、Next 15 route 生成类型;五 production 全流程 Browser E2E-01..15(32 checks,真实 DeepSeek interpret/chat)全 PASS;31 verify 脚本全 PASS;platform core 0 修改;**PASS_WITH_WARNINGS / READY_FOR_STAGE7;Stage 6 Product Exposure: COMPLETE**。
 - 2026-08-15 **Stage 6-I**:产品回归修复 — Meihua 全表面复测 RESTORED(用户所见为 6-H 前旧部署;新增 meihua 固定集合四重断言 + 大厅徽标 live 断言 + 文案一致);Liuren 中文城市输入(Chinese Location Resolver 程序化 8 城市,无 LLM,无静默回退;UI 中文优先,移除英文 IANA 框;API 返回 canonical location);同占时多城市盘面 Truth 不变;**33 verify + E2E-01..15(24 checks 真实模型)全 PASS;PASS_WITH_WARNINGS / READY_FOR_STAGE7**。
+- 2026-08-16 **Stage 6-J**:解读正确性与全国地点 — Decision Boundary(现实决策不调 LLM,文化追问照常);Meihua 解读去重 + 技术字段折叠 + 人类可读证据;China-wide Location(31 省 + 335 地级行政区,受控生成数据,无 LLM,零回退);relationOfFiveElements + transmission/lessonRelations deterministic Features + ELEMENT_RELATION_CONFLICT/UNSUPPORTED_FACT_CLAIM fail closed;主视图北京时间 UTC+8(IANA 折叠);39 verify + E2E 17 checks 全 PASS;**PASS_WITH_WARNINGS / READY_FOR_STAGE7**。

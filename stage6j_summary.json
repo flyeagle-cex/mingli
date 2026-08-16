@@ -1,0 +1,41 @@
+{
+  "stage": "6-J",
+  "verdict": "PASS_WITH_WARNINGS",
+  "stage6Engineering": "COMPLETE",
+  "stage6PublicProduct": "COMPLETE",
+  "meihuaInterpretationUX": "PASS",
+  "meihuaSummaryDeduplicated": true,
+  "meihuaHumanReadableEvidence": true,
+  "meihuaTechnicalCollapsed": true,
+  "liurenChinaWideLocation": "PASS",
+  "liurenLocationCoverage": "31 省 + 335 地级行政区(全部地级市/自治州/地区/盟)",
+  "liurenLocationAliases": 2072,
+  "liurenElementRelationCorrectness": "PASS",
+  "liurenElementRelationGuard": "ELEMENT_RELATION_CONFLICT(fail closed)",
+  "liurenUnsupportedFactGuard": "UNSUPPORTED_FACT_CLAIM(驿马/劫财/印星/十神/六亲/神煞/流年 fail closed,negation-aware)",
+  "decisionBoundary": "PASS(everyday/health/legal-emergency/high-risk-financial 现实优先;cultural 照常)",
+  "decisionBoundaryAppliedTo": [
+    "meihua",
+    "liuren"
+  ],
+  "locationResolverUsesLLM": false,
+  "silentShanghaiFallback": false,
+  "timezoneHiddenFromPrimaryUI": true,
+  "meihuaTruthUnchanged": true,
+  "liurenTruthUnchanged": true,
+  "baseTag": "stage6i-meihua-location-fix",
+  "baseCommit": "1129830",
+  "finalCommit": "153f67c",
+  "finalTag": "stage6j-meihua-liuren-correctness",
+  "verifyScriptsTotal": 39,
+  "verifyScriptsPassed": 39,
+  "e2eCases": "e2e-stage6j 17 checks(真实 DeepSeek ×8)+ interpret 稳定性 10/10",
+  "platformCoreFilesChanged": 0,
+  "warnings": [
+    "行政区数据离线受控生成,未联网导入官方 GB/T 2260;建议 Stage 7 diff",
+    "数据集覆盖省级+地级,不含区县/乡镇(§57 如实报告)",
+    "无地图/autocomplete 完整实现(仅候选列表)",
+    "Decision Boundary 为规则+分类器 V1",
+    "模型输出格式多变:四课窗口校验 + featureId 子序列匹配为 V1 容错"
+  ]
+}
