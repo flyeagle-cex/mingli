@@ -98,6 +98,8 @@ export interface InterpretReadingOptions {
   repository: ReadingRepository;
   question?: string;
   mode?: string;
+  /** Stage 6-K:专题 id(general/study/career/wealth/relationship;透传给 runtime) */
+  topic?: string;
   observer?: PlatformObserver;
   modelTimeoutMs?: number;
 }
@@ -112,7 +114,7 @@ export async function interpretReading(opts: InterpretReadingOptions): Promise<P
   let result: { interpretation: unknown; evidenceRefs: string[]; featureIds: string[]; consistencyResult: boolean; model: string; provider?: string; skillVersion?: string; knowledgeVersion?: string; promptVersion?: string } | null = null;
   try {
     result = await withTimeout(
-      () => runtime.interpret({ reading: opts.reading, question: opts.question, mode: opts.mode }, observer),
+      () => runtime.interpret({ reading: opts.reading, question: opts.question, mode: opts.mode, topic: opts.topic }, observer),
       timeoutMs,
       new PlatformErrorImpl({ code: 'MODEL_TIMEOUT', message: '模型调用超时(' + timeoutMs + 'ms)', status: 504, retryable: true }),
     );
@@ -169,6 +171,8 @@ export interface ChatReadingOptions {
   reading: PlatformReadingRecord;
   repository: ReadingRepository;
   question: string;
+  /** Stage 6-K:当前专题上下文(透传给 runtime chat) */
+  topic?: string;
   observer?: PlatformObserver;
   modelTimeoutMs?: number;
 }

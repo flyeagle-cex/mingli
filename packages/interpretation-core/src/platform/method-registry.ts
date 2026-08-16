@@ -35,9 +35,9 @@ export interface MethodRuntime {
     promptVersion?: string;
   }>;
   /** 解释(读 chart + features;不重排) */
-  interpret(input: { reading: PlatformReadingRecord; question?: string; mode?: string }, observer: PlatformObserver): Promise<{ interpretation: unknown; evidenceRefs: string[]; featureIds: string[]; consistencyResult: boolean; model: string; provider?: string; skillVersion?: string; knowledgeVersion?: string; promptVersion?: string }>;
+  interpret(input: { reading: PlatformReadingRecord; question?: string; mode?: string; topic?: string }, observer: PlatformObserver): Promise<{ interpretation: unknown; evidenceRefs: string[]; featureIds: string[]; consistencyResult: boolean; model: string; provider?: string; skillVersion?: string; knowledgeVersion?: string; promptVersion?: string }>;
   /** 追问(同一 chart;query-aware evidence) */
-  chat(input: { reading: PlatformReadingRecord; question: string }, observer: PlatformObserver): Promise<{ message: string; evidenceRefs: string[]; featureIds: string[] }>;
+  chat(input: { reading: PlatformReadingRecord; question: string; topic?: string }, observer: PlatformObserver): Promise<{ message: string; evidenceRefs: string[]; featureIds: string[] }>;
 }
 
 const registry = new Map<string, MethodRuntime>();

@@ -11,6 +11,7 @@ import { KnowledgeBase as KnowledgeBaseImpl } from '@fate-platform/knowledge-cor
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { BaziChartData, BaziFeatureSet, BaziEvidenceItem } from '@fate-platform/schemas';
+import type { TopicId } from '../topic-router.js';
 
 /** Bazi 知识库工厂(基于 import.meta.url 定位 repo 根,不依赖 cwd;§WP-E) */
 export function createBaziKnowledgeBase(): KnowledgeBaseImpl {
@@ -73,10 +74,16 @@ export function retrieveBaziEvidence(
   kb: KnowledgeBase,
   chart: BaziChartData,
   features: BaziFeatureSet,
+  opts?: { topicId?: TopicId },
 ): BaziEvidenceBundle {
   const items: BaziEvidenceItem[] = [];
   const warnings: string[] = [];
   const candidates = featureRuleIds(features).sort((a, b) => a.priority - b.priority);
+  if (opts?.topicId && opts.topicId !== 'general') {
+    candidates.push({ ref: 'topic', ruleId: 'bazi.topic.' + opts.topicId, priority: 0 });
+  } else if (opts?.topicId === 'general') {
+    candidates.push({ ref: 'topic', ruleId: 'bazi.topic.general', priority: 0 });
+  }
   const seen = new Set<string>();
   for (const c of candidates) {
     if (seen.has(c.ruleId)) continue;

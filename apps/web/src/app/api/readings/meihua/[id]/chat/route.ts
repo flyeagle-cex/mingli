@@ -21,6 +21,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   try { body = await req.json(); } catch { return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: '请求体不是合法 JSON。' } }, { status: 400 }); }
   const record = (body ?? {}) as Record<string, unknown>;
   const question = typeof record.message === 'string' ? record.message.trim() : '';
+  const topic = typeof record.topic === 'string' && record.topic.length > 0 ? record.topic : undefined;
   if (!question) {
     const err = new PlatformErrorImpl({ code: 'VALIDATION_ERROR', message: '缺少 message。', status: 400 });
     return NextResponse.json({ error: err.toJSON() }, { status: 400 });
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   await meihuaRepo.appendChatMessage(reading.readingId, { messageId: 'msg-u-' + Date.now(), role: 'user', content: question, createdAt: new Date().toISOString() });
   try {
     const updated = await withBoundedRetry(
-      () => chatWithReading({ reading, repository: meihuaRepo, question, observer, modelTimeoutMs: 60000 }),
+      () => chatWithReading({ reading, repository: meihuaRepo, question, topic, observer, modelTimeoutMs: 60000 }),
       { retryable: true, maxRetries: 1 },
     );
     const last = updated.conversation[updated.conversation.length - 1];

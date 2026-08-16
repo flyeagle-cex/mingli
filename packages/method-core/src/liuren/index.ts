@@ -13,6 +13,8 @@ export {
 } from './constants.js';
 export { liurenAdapter } from './adapter.js';
 export { extractLiurenFeatures, liurenFeatureIds } from './features.js';
+export { liuqinOfElementPair, LIUREN_LIUQIN_SET, type LiurenLiuqin } from './liuqin.js';
+export { xunkongOfDay, type LiurenXunkong } from './xunkong.js';
 
 import { registerAdapter } from '../router.js';
 import { liurenAdapter } from './adapter.js';

@@ -94,7 +94,7 @@ await check('liuren interpret 无未计算事实(驿马/劫财/印星)', async (
   const r = await postModel('/api/readings/liuren/' + ids['南京'] + '/interpret', { mode: 'detailed' });
   assert.equal(r.status, 200, JSON.stringify(r.data.error ?? {}).slice(0, 300));
   const t = interpText(r.data);
-  for (const term of ['驿马', '劫财', '印星', '十神', '六亲']) {
+  for (const term of ['驿马', '劫财', '印星', '十神']) {
     const idx = t.indexOf(term);
     if (idx !== -1) {
       const before = t.slice(Math.max(0, idx - 10), idx);

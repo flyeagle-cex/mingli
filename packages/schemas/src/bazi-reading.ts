@@ -73,7 +73,7 @@ export interface BaziCitationRef {
 export interface BaziInterpretation {
   method: 'bazi';
   chartId: string;
-  mode: 'concise' | 'detailed' | 'learning';
+  mode: 'concise' | 'standard' | 'deep' | 'detailed' | 'learning';
   summary: BaziInterpretationSection;
   pillars: BaziInterpretationSection[];
   dayMasterSection: BaziInterpretationSection;
@@ -81,6 +81,8 @@ export interface BaziInterpretation {
   tenGodsSection?: BaziInterpretationSection;
   structureSection?: BaziInterpretationSection;
   limitations: string[];
+  /** Stage 6-K,§12/§32/§39:专题小节(按 Topic Contract 的 sections 输出) */
+  topicSections?: BaziInterpretationSection[];
   warnings: string[];
   sources: BaziCitationRef[];
   metadata: {

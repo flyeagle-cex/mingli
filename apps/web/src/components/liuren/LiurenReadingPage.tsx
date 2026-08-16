@@ -65,11 +65,13 @@ export function LiurenReadingPage() {
   const [city, setCity] = useState('');
   const [question, setQuestion] = useState('');
   const [result, setResult] = useState<ReadingApiShape | null>(null);
-  const [interp, setInterp] = useState<{ summary?: { content?: string }; transmissionsSection?: { content?: string }; structure?: Array<{ title?: string; content?: string }>; limitations?: string[]; sources?: Array<{ ruleId?: string }> } | null>(null);
+  const [interp, setInterp] = useState<{ summary?: { content?: string }; transmissionsSection?: { content?: string }; structure?: Array<{ title?: string; content?: string }>; topicSections?: Array<{ title?: string; content?: string }>; limitations?: string[]; sources?: Array<{ ruleId?: string }> } | null>(null);
   const [chatMsgs, setChatMsgs] = useState<Array<{ role: string; content: string }>>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
   const [showTech, setShowTech] = useState(false);
+  const [topic, setTopic] = useState<string>('general');
+  const [depth, setDepth] = useState<string>('standard');
   const [cityCandidates, setCityCandidates] = useState<Array<{ id: string; nameZh: string; provinceZh: string; displayName: string }>>([]);
   const [cityOpen, setCityOpen] = useState(false);
   const cityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -126,7 +128,7 @@ export function LiurenReadingPage() {
     if (!result?.readingId) return;
     try {
       const res = await fetch('/api/readings/liuren/' + result.readingId + '/interpret', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'concise' }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: depth, topic }),
       });
       const data = (await res.json()) as { interpretation?: unknown; error?: { code: string; message: string } };
       if (!res.ok || !data.interpretation) {
@@ -147,7 +149,7 @@ export function LiurenReadingPage() {
     setChatInput('');
     try {
       const res = await fetch('/api/readings/liuren/' + result.readingId + '/chat', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: q }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: q, topic }),
       });
       const data = (await res.json()) as { response?: { message: string }; error?: { message: string } };
       if (!res.ok || !data.response) throw new Error(data.error?.message ?? '追问失败。');
@@ -318,17 +320,44 @@ export function LiurenReadingPage() {
               ) : null}
             </section>
 
-            {/* 06 AI 解读 */}
+            {/* 06 AI 解读(Stage 6-K:专题 + 深度选择) */}
             <section className="ink-panel mt-4 p-5">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif text-heading-sm font-semibold text-text-primary">AI 解读</h3>
                 {!interp && <Button size="sm" variant="ghost" onClick={onInterpret}>生成解读</Button>}
               </div>
+              {!interp ? (
+                <div className="mt-3 space-y-3">
+                  <div>
+                    <p className="text-label font-medium text-text-primary">想重点了解什么?</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {[{ id: 'general', label: '综合' }, { id: 'study', label: '学业' }, { id: 'career', label: '事业' }, { id: 'wealth', label: '财运' }, { id: 'relationship', label: '感情' }].map((t) => (
+                        <button key={t.id} type="button" onClick={() => setTopic(t.id)}
+                          className={topic === t.id ? 'rounded-full bg-seal px-3 py-1 text-label font-medium text-paper' : 'rounded-full border border-border bg-surface-raised px-3 py-1 text-label text-text-secondary hover:bg-surface'}>
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-label font-medium text-text-primary">解读深度</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {[{ id: 'concise', label: '简要' }, { id: 'standard', label: '标准' }, { id: 'deep', label: '深入' }].map((d) => (
+                        <button key={d.id} type="button" onClick={() => setDepth(d.id)}
+                          className={depth === d.id ? 'rounded-full bg-seal px-3 py-1 text-label font-medium text-paper' : 'rounded-full border border-border bg-surface-raised px-3 py-1 text-label text-text-secondary hover:bg-surface'}>
+                          {d.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
               {interp ? (
                 <div className="mt-3 space-y-3">
                   <p className="text-body text-text-primary">{interp.summary?.content}</p>
                   {interp.transmissionsSection ? <p className="text-body text-text-secondary">{interp.transmissionsSection.content}</p> : null}
                   {interp.structure?.map((p, i) => p.content ? (<div key={i} className="rounded-lg border border-border bg-surface-raised px-3 py-2"><p className="text-body-sm text-text-secondary"><span className="font-medium text-text-primary">{p.title}</span> {p.content}</p></div>) : null)}
+                  {interp.topicSections?.map((s, i) => s.content ? (<div key={'t' + i} className="rounded-lg border border-border bg-surface-raised px-3 py-2"><p className="text-body-sm text-text-secondary"><span className="font-medium text-text-primary">{s.title}</span> {s.content}</p></div>) : null)}
                   {interp.sources && interp.sources.length > 0 ? (
                     <div className="rounded-lg border border-border bg-surface-raised px-3 py-2">
                       <p className="text-label font-medium text-text-primary">为什么这么说?</p>

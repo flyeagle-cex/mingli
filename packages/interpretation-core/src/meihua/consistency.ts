@@ -31,6 +31,7 @@ export const MEIHUA_CONSISTENCY_CODES = [
 function sectionsOf(interp: MeihuaInterpretation): MeihuaInterpretationSection[] {
   const out: MeihuaInterpretationSection[] = [interp.summary, interp.hexagramSection, interp.changeSection];
   if (interp.bodyUseSection) out.push(interp.bodyUseSection);
+  if (interp.topicSections) out.push(...interp.topicSections);
   return out;
 }
 
@@ -117,7 +118,7 @@ export function checkMeihuaConsistency(
 
   // 6) Stage 6-J:UNSUPPORTED_FACT_CLAIM(negation-aware)
   //    神煞/外应/纳音/十神/劫财/印星/驿马 等未计算事实,出现在非否定语境 → fail closed。
-  const UNSUPPORTED_TERMS = ['神煞', '外应', '纳音', '十神', '劫财', '印星', '驿马', '六亲', '流年'];
+  const UNSUPPORTED_TERMS = ['神煞', '外应', '纳音', '十神', '劫财', '印星', '驿马', '六亲', '流年', '应期'];
   // '未' 可能来自卦名「未济」,不得作为裸否定词
   const negRe = /(不|无|非|没有|尚未|暂不|不得)[\s\S]{0,8}$/;
   for (const term of UNSUPPORTED_TERMS) {

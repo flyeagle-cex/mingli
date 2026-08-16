@@ -26,6 +26,8 @@ export const LIUREN_CONSISTENCY_CODES = [
   'WRONG_METHOD_EVIDENCE',
   'UNSUPPORTED_FACT_CLAIM',
   'ELEMENT_RELATION_CONFLICT',
+  'LIUQIN_CONFLICT',
+  'TRANSMISSION_GENERAL_CONFLICT',
 ] as const;
 
 const BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
@@ -34,6 +36,7 @@ function sectionsOf(interp: LiurenInterpretation): LiurenInterpretationSection[]
   const out: LiurenInterpretationSection[] = [interp.summary, interp.transmissionsSection];
   if (interp.structure) out.push(...interp.structure);
   if (interp.generalsSection) out.push(interp.generalsSection);
+  if (interp.topicSections) out.push(...interp.topicSections);
   return out;
 }
 
@@ -112,7 +115,7 @@ export function checkLiurenConsistency(
     const expectUpper = features.fourLessons[i];
     // Stage 6-J:模型四课写法多变(X加Y / X/Y / X上见Y / X之上神Y / 上神为X …);
     // 窗口法:取 label 后短窗口内出现的地支集合,预期上神必须在其中,否则判冲突。
-    const winRe = new RegExp(label + '([^,。;]{0,30})', 'g');
+    const winRe = new RegExp(label + '([^,。;、]{0,30})', 'g');
     const winMs = allText.match(winRe);
     if (winMs) {
       for (const m of winMs) {
@@ -130,13 +133,15 @@ export function checkLiurenConsistency(
   // 4) LESSON_TYPE_CONFLICT + MONTH_GENERAL + NOBLEMAN(课体名/月将名/贵人)
   const ltZh: Record<string, string> = { 'zei-ke': '贼克', 'bi-yong': '比用', 'she-hai': '涉害', 'yao-ke': '遥克', 'mao-xing': '昴星', 'bie-ze': '别责', 'ba-zhuan': '八专', 'fu-yin': '伏吟', 'fan-yin': '返吟' };
   const ltName = ltZh[features.lessonType] ?? features.lessonType;
-  const ltRe = new RegExp('(课体|课式)(?:是|为|属)?\s*[' + '贼克比用涉害遥克昴星别责八专伏吟返吟' + ']{2}', 'g');
+  // Stage 6-K:精确捕获 2 字课体名(容忍「贼克课」尾缀「课」)
+  const ltRe = new RegExp('(课体|课式)(?:是|为|属)?\s*([' + '贼克比用涉害遥克昴星别责八专伏吟返吟' + ']{2})', 'g');
   const ltMs = allText.match(ltRe);
   if (ltMs) {
     for (const m of ltMs) {
-      const claimed = m.replace(/课体|课式|是|为|属/, '');
-      if (claimed !== ltName) {
-        issues.push({ severity: 'error', code: 'LESSON_TYPE_CONFLICT', message: '解释称课体为' + claimed + ',盘面课体为' + ltName });
+      const mm = new RegExp('(课体|课式)(?:是|为|属)?\s*([' + '贼克比用涉害遥克昴星别责八专伏吟返吟' + ']{2})').exec(m);
+      if (!mm) continue;
+      if (mm[2] !== ltName) {
+        issues.push({ severity: 'error', code: 'LESSON_TYPE_CONFLICT', message: '解释称课体为' + mm[2] + ',盘面课体为' + ltName });
       }
     }
   }
@@ -205,9 +210,59 @@ export function checkLiurenConsistency(
     }
   }
 
+  // 5.5) Stage 6-K,§29:LIUQIN_CONFLICT —— 三传/四课六亲必须与 deterministic liuqin 一致
+  const liuqinOf = features.liuqin;
+  if (liuqinOf) {
+    const liuqinRe = new RegExp('(初传|中传|末传)[^。，,;、]{0,6}(父母|兄弟|子孙|妻财|官鬼)', 'g');
+    const liuqinMs = allText.match(liuqinRe);
+    if (liuqinMs) {
+      for (const m of liuqinMs) {
+        const mm = /(初传|中传|末传)[^。，,;、]{0,6}(父母|兄弟|子孙|妻财|官鬼)/.exec(m);
+        if (!mm) continue;
+        const idx = mm[1] === '初传' ? 0 : mm[1] === '中传' ? 1 : 2;
+        const actual = liuqinOf.transmissions[idx]?.liuqin;
+        if (actual && mm[2] !== actual) {
+          issues.push({ severity: 'error', code: 'LIUQIN_CONFLICT', message: '解释称' + mm[1] + '为' + mm[2] + ',deterministic 为' + actual });
+        }
+      }
+    }
+    const lessonLiuqinRe = new RegExp('第([一二三四])课[^。，,;、]{0,8}(父母|兄弟|子孙|妻财|官鬼)', 'g');
+    const lessonLiuqinMs = allText.match(lessonLiuqinRe);
+    if (lessonLiuqinMs) {
+      const CN = { 一: 0, 二: 1, 三: 2, 四: 3 };
+      for (const m of lessonLiuqinMs) {
+        const mm = /第([一二三四])课[^。，,;、]{0,8}(父母|兄弟|子孙|妻财|官鬼)/.exec(m);
+        if (!mm) continue;
+        const actual = liuqinOf.lessons[CN[mm[1] as '一' | '二' | '三' | '四']]?.upperLiuqin;
+        if (actual && mm[2] !== actual) {
+          issues.push({ severity: 'error', code: 'LIUQIN_CONFLICT', message: '解释称第' + mm[1] + '课上神为' + mm[2] + ',deterministic 为' + actual });
+        }
+      }
+    }
+  }
+
+  // 5.6) Stage 6-K,§30:TRANSMISSION_GENERAL_CONFLICT —— 三传天将必须与 deterministic 布将一致
+  if (features.transmissionGenerals) {
+    const genNames = '(贵人|螣蛇|朱雀|六合|勾陈|青龙|天空|白虎|太常|玄武|太阴|天后)';
+    const genRe = new RegExp('(初传|中传|末传)[^。，,;、]{0,6}' + genNames, 'g');
+    const genMs = allText.match(genRe);
+    if (genMs) {
+      for (const m of genMs) {
+        const mm = new RegExp('(初传|中传|末传)[^。，,;、]{0,6}' + genNames).exec(m);
+        if (!mm) continue;
+        const idx = mm[1] === '初传' ? 0 : mm[1] === '中传' ? 1 : 2;
+        const actual = features.transmissionGenerals[idx]?.general;
+        if (actual && mm[2] !== actual) {
+          issues.push({ severity: 'error', code: 'TRANSMISSION_GENERAL_CONFLICT', message: '解释称' + mm[1] + '天将为' + mm[2] + ',deterministic 为' + actual });
+        }
+      }
+    }
+  }
+
   // 6) Stage 6-J,§34/§36:UNSUPPORTED_FACT_CLAIM(negation-aware)
   //    神煞/流年/六亲/驿马/劫财/印星/十神 等未计算事实,出现在非否定语境 → fail closed。
-  const UNSUPPORTED_TERMS = ['驿马', '劫财', '印星', '十神', '六亲', '神煞', '流年', '桃花', '纳音', '外应'];
+  // Stage 6-K:六亲已成为确定性 Feature(移除);加入八字十神术语防跨体系偷概念(§36)
+  const UNSUPPORTED_TERMS = ['驿马', '劫财', '印星', '十神', '比肩', '食神', '伤官', '偏财', '正财', '七杀', '正官', '偏印', '正印', '神煞', '流年', '桃花', '纳音', '外应', '应期'];
   // 注意:'未' 本身是地支(未土),不得作为裸否定词(仅允许「未纳入/未涉及/未包含/未计算/未涵盖」句式)
   const negRe = /(不|无|非|没有|尚未|暂不|不得)[\s\S]{0,8}$/;
   for (const term of UNSUPPORTED_TERMS) {

@@ -45,11 +45,11 @@ export function registerMeihuaRuntime(deps: { knowledgeBase?: KnowledgeBase } = 
         promptVersion: MEIHUA_INTERPRETATION_VERSION,
       };
     },
-    async interpret({ reading, question, mode }) {
+    async interpret({ reading, question, mode, topic }) {
       const state = stateOf(reading);
       const features = reading.features as unknown as MeihuaFeatureSet;
       const evidence = retrieveMeihuaEvidence(kb, state, features);
-      const out = await runMeihuaInterpretation({ chartId: reading.chartId, state, features, question, mode: mode as 'concise' | 'detailed' | 'learning' }, { knowledgeBase: kb });
+      const out = await runMeihuaInterpretation({ chartId: reading.chartId, state, features, question, mode: mode as never, topic: topic as never }, { knowledgeBase: kb });
       const interp = out.interpretation;
       const consistencyOk = !checkMeihuaConsistency(state, features, interp).some((i) => i.severity === 'error');
       return {
@@ -64,7 +64,7 @@ export function registerMeihuaRuntime(deps: { knowledgeBase?: KnowledgeBase } = 
         promptVersion: MEIHUA_INTERPRETATION_VERSION,
       };
     },
-    async chat({ reading, question }) {
+    async chat({ reading, question, topic }) {
       const state = stateOf(reading);
       const features = reading.features as unknown as MeihuaFeatureSet;
       const sel = retrieveMeihuaEvidenceByQuery(kb, state, features, { methodId: 'meihua', featureIds: [], query: question, limit: 6 });
@@ -75,6 +75,7 @@ export function registerMeihuaRuntime(deps: { knowledgeBase?: KnowledgeBase } = 
         question,
         conversation: reading.conversation.map((m) => ({ role: m.role, content: m.content })),
         selectedEvidence: sel.items,
+        topic: topic as never,
       }, { knowledgeBase: kb });
       return { message: out.message, evidenceRefs: out.evidenceRefs, featureIds: sel.items.map((i) => i.featureRef) };
     },

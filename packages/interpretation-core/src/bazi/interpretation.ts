@@ -11,6 +11,10 @@ import { DeepSeekProvider, StubProvider, type LlmProvider } from '../provider.js
 import { parseModelJson } from '../validate.js';
 import { retrieveBaziEvidence } from './retrieval.js';
 import { checkBaziConsistency } from './consistency.js';
+import { buildBaziFactContract, factContractBlock } from '../fact-contract.js';
+import { resolveTopic, normalizeInterpretMode, topicPromptBlock, DEPTH_GUIDE } from '../topic-prompt.js';
+import { baziTopicContract } from './topics.js';
+import type { TopicId } from '../topic-router.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +29,9 @@ export interface BaziInterpretInput {
   chartId: string;
   chart: BaziChartData;
   features: BaziFeatureSet;
-  mode?: 'concise' | 'detailed' | 'learning';
+  mode?: 'concise' | 'standard' | 'deep' | 'detailed' | 'learning';
+  /** Stage 6-K,§6:主题(缺省按 question 路由) */
+  topic?: TopicId | string;
   question?: string;
 }
 
@@ -86,7 +92,7 @@ const OUTPUT_SCHEMA = [
   '{',
   '  method: "bazi",',
   '  chartId: string,',
-  '  mode: "concise" | "detailed" | "learning",',
+  '  mode: "concise" | "standard" | "deep",',
   '  summary: Section,',
   '  pillars: Section[](四柱,1-4 节),',
   '  dayMasterSection: Section,',
@@ -108,14 +114,29 @@ const SYSTEM_POLICY = [
   '不构成医疗/法律/财务建议;featureIds 只能从 features 白名单精确复制。',
 ].join(String.fromCharCode(10));
 
+/** Stage 6-K:模型偶发把 Section 输出为字符串 → 包装为 Section 对象(不改内容) */
+function coerceSections(parsed: unknown): unknown {
+  if (!parsed || typeof parsed !== 'object') return parsed;
+  const o = parsed as Record<string, unknown>;
+  for (const key of ['summary', 'transmissionsSection', 'generalsSection', 'dayMasterSection', 'elementsSection', 'tenGodsSection', 'structureSection', 'hexagramSection', 'changeSection', 'bodyUseSection']) {
+    const v = o[key];
+    if (typeof v === 'string' && v.trim().length > 0) {
+      o[key] = { key: key, title: key, content: v, featureIds: [], ruleIds: [], chartRefs: [] };
+    }
+  }
+  return parsed;
+}
+
 export async function runBaziInterpretation(
   input: BaziInterpretInput,
   deps: BaziInterpretDeps = {},
 ): Promise<{ interpretation: BaziInterpretation; evidence: BaziEvidenceItem[] }> {
   const provider = deps.provider ?? new DeepSeekProvider();
   const skill = deps.skill ?? loadBaziSkill();
-  const evidence = retrieveBaziEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.chart, input.features);
-  const mode = input.mode ?? 'concise';
+  const topic = resolveTopic(input.topic, input.question);
+  const mode = normalizeInterpretMode(input.mode);
+  const contract = baziTopicContract(topic);
+  const evidence = retrieveBaziEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.chart, input.features, { topicId: topic });
   const messages = [
     { role: 'system' as const, content: [
       SYSTEM_POLICY,
@@ -129,26 +150,35 @@ export async function runBaziInterpretation(
       '',
       evidenceBlock(evidence.items),
       '',
+      topicPromptBlock(contract, topic),
+      '',
+      factContractBlock(buildBaziFactContract(input.features)),
+      '',
+      DEPTH_GUIDE[mode],
+      '',
       '== USER ==',
       input.question ?? '(四柱整体解读)',
       '',
       'featureIds 白名单(只能从下列精确复制,不得发明):' + featureIdsWhitelist(input.features).join(', '),
       OUTPUT_SCHEMA,
-      '只输出符合 Schema 的 JSON。mode=' + mode + '。若 mode=concise 保持精简;detailed 展开小节;learning 增加教学式说明。',
+      '只输出符合 Schema 的 JSON。mode=' + mode + ',topic=' + topic + '。',
     ].join(String.fromCharCode(10)) },
     { role: 'user' as const, content: input.question ?? '请解读我的八字。' },
   ];
   const started = Date.now();
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 3000, timeoutMs: 60000 });
-  let parsed = parseModelJson(result.text);
+  // Stage 6-K:按深度给 token 预算(deep 1800-3000 字需要更大输出空间)
+  const maxTokens = mode === 'deep' ? 8000 : mode === 'standard' ? 5000 : 1600;
+  const result = await provider.complete(messages, { temperature: 0.4, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+  let parsed = coerceSections(parseModelJson(result.text));
   if (parsed === null) parsed = parseModelJson(result.text.replace(/^s*```[a-z]*s*/, '').replace(/```s*$/, ''));
   let issues = validateBaziInterpretation(parsed, input);
   let repairCount = 0;
+  let regenCount = 0;
   if (!isOk(parsed, issues)) {
     repairCount = 1;
-    const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:featureIds 只能用白名单;ruleIds 只能从 knowledge_entries 复制(仅 bazi.*);不得与 chart_facts 冲突;不得修改四柱/日主;只输出 JSON。';
-    const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 3000, timeoutMs: 60000 });
-    parsed = parseModelJson(repairResult.text);
+    const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:featureIds 只能用白名单;ruleIds 只能从 knowledge_entries 复制(仅 bazi.*);不得与 chart_facts 冲突;不得修改四柱/日主;十神只能照抄 deterministic ten_gods;不得输出格局/喜用神/身强身弱;topicSections 按 TOPIC sections 输出;只输出 JSON。';
+    const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+    parsed = coerceSections(parseModelJson(repairResult.text));
     issues = validateBaziInterpretation(parsed, input);
   }
   if (!isOk(parsed, issues)) {
@@ -168,6 +198,33 @@ export async function runBaziInterpretation(
     checks: { consistencyPass: !hasError, citationPass: true },
   };
   if (hasError) {
+    // Stage 6-K,§60:有界再生成(1 次;把具体冲突告诉模型,不允许静默放宽守卫)
+    if (regenCount === 0) {
+      regenCount = 1;
+      const regenMsg = '上次输出通过 JSON 校验但守卫拒绝(' + consistencyIssues.map((i) => i.code + ':' + i.message).slice(0, 4).join('; ') + ')。请按上述具体冲突修正后重新输出完整 JSON:不得修改四柱/日主;十神只能照抄 deterministic ten_gods;不得输出格局/喜用神/身强身弱;只输出 JSON。';
+      const regenResult = await provider.complete([...messages, { role: 'user', content: regenMsg }], { temperature: 0.2, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+      const regenParsed = coerceSections(parseModelJson(regenResult.text));
+      const regenIssues = validateBaziInterpretation(regenParsed, input);
+      if (isOk(regenParsed, regenIssues)) {
+        const regenInterp = regenParsed as BaziInterpretation;
+        regenInterp.chartId = input.chartId;
+        const regenConsistency = checkBaziConsistency(input.chart, input.features, regenInterp);
+        const regenHasError = regenConsistency.some((i) => i.severity === 'error');
+        if (!regenHasError) {
+          const regenSources: BaziCitationRef[] = evidence.items.map((e) => ({ ruleId: e.ruleId, source: e.sourceRef, title: e.ruleId }));
+          regenInterp.sources = regenSources;
+          regenInterp.metadata = {
+            model: regenResult.model, provider: provider.name,
+            skillVersion: BAZI_SKILL_VERSION,
+            knowledgeVersion: BAZI_KNOWLEDGE_VERSION,
+            interpretationVersion: BAZI_INTERPRETATION_VERSION,
+            latencyMs: Date.now() - started,
+            checks: { consistencyPass: true, citationPass: true },
+          };
+          return { interpretation: regenInterp, evidence: evidence.items };
+        }
+      }
+    }
     throw new Error('Bazi consistency 检查失败: ' + consistencyIssues.map((i) => i.code).join(', '));
   }
   return { interpretation: interp, evidence: evidence.items };

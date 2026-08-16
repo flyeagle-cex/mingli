@@ -45,11 +45,11 @@ export function registerLiurenRuntime(deps: { knowledgeBase?: KnowledgeBase } = 
         promptVersion: LIUREN_INTERPRETATION_VERSION,
       };
     },
-    async interpret({ reading, question, mode }) {
+    async interpret({ reading, question, mode, topic }) {
       const chart = chartOf(reading);
       const features = reading.features as unknown as LiurenFeatureSet;
       const evidence = retrieveLiurenEvidence(kb, chart, features);
-      const out = await runLiurenInterpretation({ chartId: reading.chartId, chart, features, question, mode: mode as 'concise' | 'detailed' | 'learning' }, { knowledgeBase: kb });
+      const out = await runLiurenInterpretation({ chartId: reading.chartId, chart, features, question, mode: mode as never, topic: topic as never }, { knowledgeBase: kb });
       const interp = out.interpretation;
       const consistencyOk = !checkLiurenConsistency(chart, features, interp).some((i) => i.severity === 'error');
       return {
@@ -64,7 +64,7 @@ export function registerLiurenRuntime(deps: { knowledgeBase?: KnowledgeBase } = 
         promptVersion: LIUREN_INTERPRETATION_VERSION,
       };
     },
-    async chat({ reading, question }) {
+    async chat({ reading, question, topic }) {
       const chart = chartOf(reading);
       const features = reading.features as unknown as LiurenFeatureSet;
       const sel = retrieveLiurenEvidenceByQuery(kb, chart, features, { methodId: 'liuren', featureIds: [], query: question, limit: 6 });
@@ -75,6 +75,7 @@ export function registerLiurenRuntime(deps: { knowledgeBase?: KnowledgeBase } = 
         question,
         conversation: reading.conversation.map((m) => ({ role: m.role, content: m.content })),
         selectedEvidence: sel.items,
+        topic: topic as never,
       }, { knowledgeBase: kb });
       return { message: out.message, evidenceRefs: out.evidenceRefs, featureIds: sel.items.map((i) => i.featureRef) };
     },

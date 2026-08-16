@@ -10,6 +10,9 @@ import { DeepSeekProvider, type LlmProvider } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { loadLiurenSkill, LIUREN_SKILL_VERSION, LIUREN_KNOWLEDGE_VERSION } from './interpretation.js';
 import { classifyDecisionIntent, DECISION_BOUNDARY_POLICY } from '../decision-boundary.js';
+import { isTimingQuestion, timingBoundaryMessage, TOPIC_LABEL_ZH, type TopicId } from '../topic-router.js';
+import { resolveTopic } from '../topic-prompt.js';
+import { buildLiurenFactContract, factContractBlock } from '../fact-contract.js';
 import { retrieveLiurenEvidence } from './retrieval.js';
 
 export interface LiurenChatTurn {
@@ -19,6 +22,8 @@ export interface LiurenChatTurn {
   question: string;
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
   selectedEvidence?: LiurenEvidenceItem[];
+  /** Stage 6-K:当前专题上下文(§67/§75) */
+  topic?: TopicId | string;
 }
 
 export interface LiurenChatResponse {
@@ -32,6 +37,15 @@ export async function runLiurenChat(
   input: LiurenChatTurn,
   deps: { provider?: LlmProvider; knowledgeBase?: KnowledgeBase } = {},
 ): Promise<LiurenChatResponse> {
+  // Stage 6-K,§10/§36/§76:timing 能力边界(timing 未实现 → 确定性回复)
+  if (isTimingQuestion(input.question)) {
+    return {
+      message: timingBoundaryMessage(input.question),
+      evidenceRefs: [],
+      warnings: ['capability_boundary:timing'],
+      metadata: { model: 'none', provider: 'capability-boundary', skillVersion: LIUREN_SKILL_VERSION, knowledgeVersion: LIUREN_KNOWLEDGE_VERSION, latencyMs: 0 },
+    };
+  }
   // Stage 6-J,WP-A,§8-11:决策边界短路 —— 现实决策不得由课盘决定(不调用 LLM)
   const boundary = classifyDecisionIntent(input.question);
   if (boundary.bounded) {
@@ -46,6 +60,7 @@ export async function runLiurenChat(
       },
     };
   }
+  const topic = resolveTopic(input.topic, input.question);
   const provider = deps.provider ?? new DeepSeekProvider();
   loadLiurenSkill();
   const evidence: LiurenEvidenceItem[] = input.selectedEvidence ?? retrieveLiurenEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.chart, input.features).items;
@@ -57,6 +72,8 @@ export async function runLiurenChat(
   parts.push('你是大六壬文化解读助手,基于当前 chartId 的同一份课(immutable)回答追问。绝不重新起课;绝不修改天地盘/四课/三传/月将/贵人;绝不注入 astrology/bazi 证据。');
   parts.push('使用非决定论措辞;不预测具体现实事件;不构成专业建议。');
   parts.push(DECISION_BOUNDARY_POLICY);
+  parts.push('当前专题上下文: ' + TOPIC_LABEL_ZH[topic] + '(' + topic + ');回答保持在该主题框架内。');
+  parts.push(factContractBlock(buildLiurenFactContract(input.features)));
   parts.push('chartId=' + input.chartId);
   parts.push('chart_facts: ' + chartFacts);
   parts.push('evidence(规则依据,仅 liuren.*): ' + evidenceTxt);
@@ -76,7 +93,7 @@ export async function runLiurenChat(
     return typeof o.message === 'string' && o.message.length > 0;
   };
   if (!ok(parsed)) {
-    const repair = '上次输出未通过校验。修复:只输出 JSON;不得修改四课/三传;不得重新起课;不得注入 astrology/bazi 证据。';
+    const repair = '上次输出未通过校验。修复:只输出 JSON;不得修改四课/三传;不得重新起课;不得注入 astrology/bazi 证据;五行生克/六亲/天将/旬空只能照抄 deterministic features;不得引入神煞/流年/应期。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 900, timeoutMs: 60000 });
     parsed = parseModelJson(repairResult.text);
   }

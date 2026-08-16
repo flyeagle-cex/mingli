@@ -97,12 +97,14 @@ export interface MeihuaInterpretation {
   method: 'meihua';
   divinationId: string;
   chartId: string;
-  mode: 'concise' | 'detailed' | 'learning';
+  mode: 'concise' | 'standard' | 'deep' | 'detailed' | 'learning';
   summary: MeihuaInterpretationSection;
   hexagramSection: MeihuaInterpretationSection;
   changeSection: MeihuaInterpretationSection;
   bodyUseSection?: MeihuaInterpretationSection;
   limitations: string[];
+  /** Stage 6-K,§12/§32/§39:专题小节(按 Topic Contract 的 sections 输出) */
+  topicSections?: MeihuaInterpretationSection[];
   warnings: string[];
   sources: MeihuaCitationRef[];
   metadata: {

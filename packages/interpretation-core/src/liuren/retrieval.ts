@@ -10,6 +10,7 @@ import { KnowledgeBase as KnowledgeBaseImpl } from '@fate-platform/knowledge-cor
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { LiurenChartData, LiurenFeatureSet, LiurenEvidenceItem } from '@fate-platform/schemas';
+import type { TopicId } from '../topic-router.js';
 
 /** Liuren 知识库工厂(基于 import.meta.url 定位 repo 根) */
 export function createLiurenKnowledgeBase(): KnowledgeBaseImpl {
@@ -53,10 +54,14 @@ export function retrieveLiurenEvidence(
   kb: KnowledgeBase,
   chart: LiurenChartData,
   features: LiurenFeatureSet,
+  opts?: { topicId?: TopicId },
 ): LiurenEvidenceBundle {
   const items: LiurenEvidenceItem[] = [];
   const warnings: string[] = [];
   const candidates = featureRuleIds(features).sort((a, b) => a.priority - b.priority);
+  if (features.liuqin) candidates.push({ ref: 'liuqin', ruleId: 'liuren.basics.liuqin', priority: 0 });
+  if (features.xunkong) candidates.push({ ref: 'xunkong', ruleId: 'liuren.basics.xunkong', priority: 0 });
+  if (opts?.topicId) candidates.push({ ref: 'topic', ruleId: 'liuren.topic.' + opts.topicId, priority: 0 });
   const seen = new Set<string>();
   for (const c of candidates) {
     if (seen.has(c.ruleId)) continue;

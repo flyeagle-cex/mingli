@@ -46,11 +46,11 @@ export function registerBaziRuntime(deps: { knowledgeBase?: KnowledgeBase } = {}
         promptVersion: BAZI_INTERPRETATION_VERSION,
       };
     },
-    async interpret({ reading, question, mode }) {
+    async interpret({ reading, question, mode, topic }) {
       const chart = chartOf(reading);
       const features = reading.features as unknown as BaziFeatureSet;
       const evidence = retrieveBaziEvidence(kb, chart, features);
-      const out = await runBaziInterpretation({ chartId: reading.chartId, chart, features, question, mode: mode as 'concise' | 'detailed' | 'learning' }, { knowledgeBase: kb });
+      const out = await runBaziInterpretation({ chartId: reading.chartId, chart, features, question, mode: mode as never, topic: topic as never }, { knowledgeBase: kb });
       const interp = out.interpretation;
       const consistencyOk = !checkBaziConsistency(chart, features, interp).some((i) => i.severity === 'error');
       return {
@@ -65,7 +65,7 @@ export function registerBaziRuntime(deps: { knowledgeBase?: KnowledgeBase } = {}
         promptVersion: BAZI_INTERPRETATION_VERSION,
       };
     },
-    async chat({ reading, question }) {
+    async chat({ reading, question, topic }) {
       const chart = chartOf(reading);
       const features = reading.features as unknown as BaziFeatureSet;
       const sel = retrieveBaziEvidenceByQuery(kb, chart, features, { methodId: 'bazi', featureIds: [], query: question, limit: 6 });
@@ -76,6 +76,7 @@ export function registerBaziRuntime(deps: { knowledgeBase?: KnowledgeBase } = {}
         question,
         conversation: reading.conversation.map((m) => ({ role: m.role, content: m.content })),
         selectedEvidence: sel.items,
+        topic: topic as never,
       }, { knowledgeBase: kb });
       return { message: out.message, evidenceRefs: out.evidenceRefs, featureIds: sel.items.map((i) => i.featureRef) };
     },

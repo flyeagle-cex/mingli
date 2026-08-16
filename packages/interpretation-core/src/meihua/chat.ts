@@ -9,6 +9,9 @@ import { DeepSeekProvider, type LlmProvider } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { loadMeihuaSkill, MEIHUA_SKILL_VERSION, MEIHUA_KNOWLEDGE_VERSION } from './interpretation.js';
 import { classifyDecisionIntent, DECISION_BOUNDARY_POLICY } from '../decision-boundary.js';
+import { isTimingQuestion, timingBoundaryMessage, TOPIC_LABEL_ZH, type TopicId } from '../topic-router.js';
+import { resolveTopic } from '../topic-prompt.js';
+import { buildMeihuaFactContract, factContractBlock } from '../fact-contract.js';
 import { retrieveMeihuaEvidence } from './retrieval.js';
 
 export interface MeihuaChatTurn {
@@ -18,6 +21,8 @@ export interface MeihuaChatTurn {
   question: string;
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
   selectedEvidence?: MeihuaEvidenceItem[];
+  /** Stage 6-K:当前专题上下文(§67/§75) */
+  topic?: TopicId | string;
 }
 
 export interface MeihuaChatResponse {
@@ -31,6 +36,15 @@ export async function runMeihuaChat(
   input: MeihuaChatTurn,
   deps: { provider?: LlmProvider; knowledgeBase?: KnowledgeBase } = {},
 ): Promise<MeihuaChatResponse> {
+  // Stage 6-K,§10/§76:timing 能力边界(timing 未实现 → 确定性回复)
+  if (isTimingQuestion(input.question)) {
+    return {
+      message: timingBoundaryMessage(input.question),
+      evidenceRefs: [],
+      warnings: ['capability_boundary:timing'],
+      metadata: { model: 'none', provider: 'capability-boundary', skillVersion: MEIHUA_SKILL_VERSION, knowledgeVersion: MEIHUA_KNOWLEDGE_VERSION, latencyMs: 0 },
+    };
+  }
   // Stage 6-J,WP-A,§8-11:决策边界短路 —— 现实决策不得由卦象决定(不调用 LLM)
   const boundary = classifyDecisionIntent(input.question);
   if (boundary.bounded) {
@@ -45,6 +59,7 @@ export async function runMeihuaChat(
       },
     };
   }
+  const topic = resolveTopic(input.topic, input.question);
   const provider = deps.provider ?? new DeepSeekProvider();
   loadMeihuaSkill();
   const evidence: MeihuaEvidenceItem[] = input.selectedEvidence ?? retrieveMeihuaEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.state, input.features).items;
@@ -56,6 +71,8 @@ export async function runMeihuaChat(
   parts.push('你是梅花易数文化解读助手,基于当前 divinationId 的同一份卦象(immutable)回答追问。绝不重新起卦;绝不修改上下卦/本卦/动爻/变卦/互卦/体用/divinationId;绝不注入 astrology/bazi/liuren/tarot 证据。');
   parts.push('使用非决定论措辞;不预测具体现实事件;不构成专业建议。');
   parts.push(DECISION_BOUNDARY_POLICY);
+  parts.push('当前专题上下文: ' + TOPIC_LABEL_ZH[topic] + '(' + topic + ');回答保持在该主题框架内。');
+  parts.push(factContractBlock(buildMeihuaFactContract()));
   parts.push('divinationId=' + input.state.divinationId);
   parts.push('divination_facts: ' + facts);
   parts.push('evidence(规则依据,仅 meihua.*): ' + evidenceTxt);
@@ -75,7 +92,7 @@ export async function runMeihuaChat(
     return typeof o.message === 'string' && o.message.length > 0;
   };
   if (!ok(parsed)) {
-    const repair = '上次输出未通过校验。修复:只输出 JSON;不得重新起卦;不得修改卦象/动爻;不得注入其他方法证据。';
+    const repair = '上次输出未通过校验。修复:只输出 JSON;不得重新起卦;不得修改卦象/动爻;不得注入其他方法证据;不得判断具体应期/外应。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 900, timeoutMs: 60000 });
     parsed = parseModelJson(repairResult.text);
   }

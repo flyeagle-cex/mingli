@@ -4,9 +4,11 @@
  * same chart → same features;只读 chart;绝不修改。
  * Feature 层禁止人生结论(§12:成功/喜欢/灾祸/发财 禁止)。
  */
-import type { LiurenChartData, LiurenFeatureSet, LiurenBranch, LiurenElementRelation, LessonType } from '@fate-platform/schemas';
-import { BRANCH_ELEMENT } from './constants.js';
+import type { LiurenChartData, LiurenFeatureSet, LiurenBranch, LiurenElementRelation, LiurenLiuqin, LessonType } from '@fate-platform/schemas';
+import { BRANCH_ELEMENT, STEM_ELEMENT } from './constants.js';
 import { relationOfFiveElements } from '../five-elements.js';
+import { liuqinOfElementPair } from './liuqin.js';
+import { xunkongOfDay } from './xunkong.js';
 
 /** 确定性 Feature 白名单(§13) */
 export function liurenFeatureIds(f: LiurenFeatureSet): string[] {
@@ -26,6 +28,9 @@ export function liurenFeatureIds(f: LiurenFeatureSet): string[] {
     'liuren.hour_ganzhi',
     'liuren.transmission_relations',
     'liuren.lesson_relations',
+    'liuren.transmission_generals',
+    'liuren.liuqin',
+    'liuren.xunkong',
   ];
 }
 
@@ -68,6 +73,42 @@ export function extractLiurenFeatures(chart: LiurenChartData): LiurenFeatureSet 
       return out;
     })(),
     // Stage 6-J,§30:四课上下神关系
+    // Stage 6-K,§30:三传天将(初/中/末)
+    transmissionGenerals: (() => {
+      const t = chart.transmissions;
+      const byBranch = new Map(chart.generals.map((g) => [g.branch, g.general]));
+      return [t.initial, t.middle, t.final].map((branch) => ({ branch, general: byBranch.get(branch) ?? null }));
+    })(),
+    // Stage 6-K,§26-28:六亲(相对日干五行;ADR-016)
+    liuqin: (() => {
+      const t = chart.transmissions;
+      const dayElement = STEM_ELEMENT[chart.dayGanzhi.stem];
+      const forBranch = (b: LiurenBranch): { branch: LiurenBranch; element: LiurenFeatureSet['liuqin']['transmissions'][number]['element']; liuqin: LiurenLiuqin } => {
+        const element = BRANCH_ELEMENT[b];
+        return { branch: b, element, liuqin: liuqinOfElementPair(dayElement, element) };
+      };
+      return {
+        dayStemElement: dayElement,
+        transmissions: [t.initial, t.middle, t.final].map(forBranch),
+        lessons: chart.fourLessons.map((l) => ({
+          order: l.order,
+          upperBranch: l.upperBranch,
+          upperLiuqin: liuqinOfElementPair(dayElement, BRANCH_ELEMENT[l.upperBranch]),
+        })),
+      };
+    })(),
+    // Stage 6-K,§31:旬空(ADR-016)
+    xunkong: (() => {
+      const t = chart.transmissions;
+      const xk = xunkongOfDay(chart.dayGanzhi.stem, chart.dayGanzhi.branch);
+      return {
+        xunStart: xk.xunStart,
+        voidBranches: xk.voidBranches,
+        initialVoid: xk.voidBranches.includes(t.initial),
+        middleVoid: xk.voidBranches.includes(t.middle),
+        finalVoid: xk.voidBranches.includes(t.final),
+      };
+    })(),
     lessonRelations: chart.fourLessons.map((l) => {
       const upperElement = BRANCH_ELEMENT[l.upperBranch];
       const lowerElement = BRANCH_ELEMENT[l.lowerBranch];

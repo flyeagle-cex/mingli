@@ -20,13 +20,14 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   let body: unknown;
   try { body = await req.json(); } catch { body = {}; }
   const record = (body ?? {}) as Record<string, unknown>;
-  const mode = (record.mode === 'detailed' || record.mode === 'learning') ? record.mode : 'concise';
+  const mode = (record.mode === 'standard' || record.mode === 'deep' || record.mode === 'detailed' || record.mode === 'learning') ? record.mode : 'concise';
+  const topic = typeof record.topic === 'string' && record.topic.length > 0 ? record.topic : undefined;
   const question = typeof record.question === 'string' ? record.question : undefined;
   const observer = new PlatformObserver();
   try {
     checkRateLimit(interpretLimiter, req, 'interpret');
     const updated = await withBoundedRetry(
-      () => interpretReading({ reading, repository: meihuaRepo, question, mode, observer, modelTimeoutMs: 60000 }),
+      () => interpretReading({ reading, repository: meihuaRepo, question, mode, topic, observer, modelTimeoutMs: 60000 }),
       { retryable: true, maxRetries: 1 },
     );
     return NextResponse.json({ interpretation: updated.interpretation });

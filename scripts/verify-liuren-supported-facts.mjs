@@ -31,7 +31,7 @@ for (const [term, text] of [
   ['劫财', '干上神申金为日之劫财。'],
   ['印星', '支上神未土为日之印星。'],
   ['十神', '从十神角度看,申为比肩。'],
-  ['六亲', '此课六亲中父母爻当旺。'],
+  ['比肩', '此课申金为比肩(八字术语)。'],
   ['神煞', '此课天德神煞入传,主吉。'],
   ['流年', '结合今年流年来看,午年冲动子水。'],
 ]) {
@@ -41,7 +41,7 @@ for (const [term, text] of [
   });
 }
 await check('否定语境 "未纳入神煞/流年" → 无 UNSUPPORTED error', () => {
-  const text = '本解读未纳入神煞、流年、六亲等未在课盘中计算的内容。';
+  const text = '本解读未纳入神煞、流年等未在课盘中计算的内容。';
   const issues = ic.checkLiurenConsistency(fc.chart, f, liInterp(text));
   assert.ok(!issues.some((i) => i.code === 'UNSUPPORTED_FACT_CLAIM' && i.severity === 'error'), JSON.stringify(issues));
 });

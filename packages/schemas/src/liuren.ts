@@ -19,6 +19,9 @@ export type LiurenBranch =
 /** 五行 */
 export type LiurenElement = 'wood' | 'fire' | 'earth' | 'metal' | 'water';
 
+/** Stage 6-K,§26:大六壬六亲(相对日干五行;ADR-016) */
+export type LiurenLiuqin = '父母' | '兄弟' | '子孙' | '妻财' | '官鬼';
+
 /** Stage 6-J,§26:确定性五行关系(a 相对 b;由 relationOfFiveElements 程序化输出) */
 export type LiurenElementRelation =
   | 'GENERATES'
@@ -171,6 +174,22 @@ export interface LiurenFeatureSet {
     relation: LiurenElementRelation;
     direction: 'upper_generates_lower' | 'lower_generates_upper' | 'upper_controls_lower' | 'lower_controls_upper' | 'same' | 'none';
   }>;
+  /** Stage 6-K,§30:三传天将(初/中/末传所临天将,由 Calculator 布将确定) */
+  transmissionGenerals: Array<{ branch: LiurenBranch; general: HeavenGeneral | null }>;
+  /** Stage 6-K,§26-28:三传/四课六亲(相对日干五行;ADR-016) */
+  liuqin: {
+    dayStemElement: LiurenElement;
+    transmissions: Array<{ branch: LiurenBranch; element: LiurenElement; liuqin: LiurenLiuqin }>;
+    lessons: Array<{ order: number; upperBranch: LiurenBranch; upperLiuqin: LiurenLiuqin }>;
+  };
+  /** Stage 6-K,§31:旬空(ADR-016;初/中/末传是否落空) */
+  xunkong: {
+    xunStart: LiurenBranch;
+    voidBranches: [LiurenBranch, LiurenBranch];
+    initialVoid: boolean;
+    middleVoid: boolean;
+    finalVoid: boolean;
+  };
   /** featureIds 白名单(§13:Interpretation 只能引用) */
   featureIds: string[];
 }
@@ -206,12 +225,14 @@ export interface LiurenCitationRef {
 export interface LiurenInterpretation {
   method: 'liuren';
   chartId: string;
-  mode: 'concise' | 'detailed' | 'learning';
+  mode: 'concise' | 'standard' | 'deep' | 'detailed' | 'learning';
   summary: LiurenInterpretationSection;
   structure: LiurenInterpretationSection[];
   transmissionsSection: LiurenInterpretationSection;
   generalsSection?: LiurenInterpretationSection;
   limitations: string[];
+  /** Stage 6-K,§12/§32/§39:专题小节(按 Topic Contract 的 sections 输出) */
+  topicSections?: LiurenInterpretationSection[];
   warnings: string[];
   sources: LiurenCitationRef[];
   metadata: {

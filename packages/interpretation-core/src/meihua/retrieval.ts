@@ -10,6 +10,7 @@ import { KnowledgeBase as KnowledgeBaseImpl } from '@fate-platform/knowledge-cor
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { MeihuaDivinationState, MeihuaFeatureSet, MeihuaEvidenceItem } from '@fate-platform/schemas';
+import type { TopicId } from '../topic-router.js';
 
 export function createMeihuaKnowledgeBase(): KnowledgeBaseImpl {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'knowledge', 'meihua');
@@ -46,10 +47,12 @@ export function retrieveMeihuaEvidence(
   kb: KnowledgeBase,
   state: MeihuaDivinationState,
   features: MeihuaFeatureSet,
+  opts?: { topicId?: TopicId },
 ): MeihuaEvidenceBundle {
   const items: MeihuaEvidenceItem[] = [];
   const warnings: string[] = [];
   const candidates = featureRuleIds(state, features).sort((a, b) => a.priority - b.priority);
+  if (opts?.topicId) candidates.push({ ref: 'topic', ruleId: 'meihua.topic.' + opts.topicId, priority: 0 });
   const seen = new Set<string>();
   for (const c of candidates) {
     if (seen.has(c.ruleId)) continue;
