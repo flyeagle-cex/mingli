@@ -1,0 +1,30 @@
+{
+  "stage": "6-K",
+  "generatedAt": "2026-08-16T10:28:19.289Z",
+  "bazi": {
+    "deepReading": true,
+    "topicAware": true,
+    "humanReadableEvidence": true,
+    "unsupportedFacts": 0,
+    "evidence": "盘面事实(日主/十神/五行)+ 采用规则 + 参考依据;verify-stage6k-bazi-topics 断言 格局/喜用神/强弱 fail closed"
+  },
+  "liuren": {
+    "deepReading": true,
+    "topicAware": true,
+    "humanReadableEvidence": true,
+    "unsupportedFacts": 0,
+    "evidence": "课盘事实 + 确定性关系(生克/六亲/天将/旬空)+ 采用规则;LIUQIN_CONFLICT/TRANSMISSION_GENERAL_CONFLICT fail closed"
+  },
+  "meihua": {
+    "deepReading": true,
+    "topicAware": true,
+    "humanReadableEvidence": true,
+    "unsupportedFacts": 0,
+    "evidence": "卦象事实(本卦/动爻/变卦/互卦/体用)+ 采用规则 + 参考依据"
+  },
+  "topicRouter": "26 checks PASS(verify-stage6k-topic-router)",
+  "topicSwitchSameReading": "bazi/liuren/meihua 全部 PASS(same readingId,不重新 create)",
+  "capabilityBoundary": "timing → 确定性边界回复 PASS(bazi/liuren chat)",
+  "realDeepSeek": "e2e-stage6k(见 E2E 结果)",
+  "note": "humanReadableEvidence 由 6-J(折叠+为什么这么说)+ 本 Stage topicSections 渲染构成;technical ids 保留于后台/折叠区"
+}

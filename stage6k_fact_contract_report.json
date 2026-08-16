@@ -1,0 +1,90 @@
+{
+  "stage": "6-K",
+  "generatedAt": "2026-08-16T10:28:19.288Z",
+  "methods": {
+    "bazi": {
+      "supportedFacts": [
+        "四柱(年月日时干支)",
+        "日主(日干五行/阴阳)",
+        "十神(年/月/日/时干对日主;deterministic)",
+        "五行分布",
+        "月令与季节",
+        "阴阳分布",
+        "大运(若盘含:方向/起运年龄/序列)"
+      ],
+      "unsupportedFacts": [
+        "格局",
+        "喜用神",
+        "用神/忌神",
+        "日主强弱/身强身弱",
+        "神煞",
+        "具体应期"
+      ],
+      "newDerivedFeatures": [],
+      "newGuards": [
+        "TEN_GOD_CONFLICT",
+        "ELEMENT_RELATION_CONFLICT",
+        "UNSUPPORTED_FACT_CLAIM 升级 error(格局/喜用神/强弱,negation-aware)"
+      ],
+      "regressionCount": "verify-stage6k-bazi-topics 21 checks"
+    },
+    "liuren": {
+      "supportedFacts": [
+        "日干支/时干支",
+        "月将",
+        "天地盘",
+        "四课",
+        "三传与发用",
+        "课体(九宗门)",
+        "贵人/天将",
+        "三传/四课五行生克(transmission_relations/lesson_relations)",
+        "三传六亲(liuqin,ADR-016)",
+        "三传天将(transmissionGenerals)",
+        "旬空(xunkong,ADR-016)"
+      ],
+      "unsupportedFacts": [
+        "具体应期/时间预测",
+        "神煞",
+        "流年/流月",
+        "八字十神术语(比肩/劫财/食神/伤官/偏财/正财/七杀/正官/偏印/正印)"
+      ],
+      "newDerivedFeatures": [
+        "liuqin(日干五行+三传/四课六亲)",
+        "transmissionGenerals(三传天将)",
+        "xunkong(旬首/空亡支/三传落空)"
+      ],
+      "newGuards": [
+        "LIUQIN_CONFLICT",
+        "TRANSMISSION_GENERAL_CONFLICT",
+        "UNSUPPORTED_FACT_CLAIM(应期/八字十神术语)"
+      ],
+      "regressionCount": "verify-stage6k-liuren-features 20 checks",
+      "adr": "ADR-016-liuren-liuqin-xunkong-conventions"
+    },
+    "meihua": {
+      "supportedFacts": [
+        "本卦(上下卦)",
+        "动爻",
+        "变卦",
+        "互卦",
+        "体用(体/用五行与生克)",
+        "起卦方式(number/time)"
+      ],
+      "unsupportedFacts": [
+        "具体应期/时间预测",
+        "外应",
+        "神煞",
+        "万物类象扩展"
+      ],
+      "newDerivedFeatures": [],
+      "newGuards": [],
+      "regressionCount": "verify-stage6k-meihua-topics 11 checks(Truth 不变 + Topic Separation)"
+    }
+  },
+  "shared": {
+    "topicRouter": "routeTopic(GENERAL/STUDY/CAREER/WEALTH/RELATIONSHIP;中文别名;§8)",
+    "capabilityBoundary": "timing 未实现 → 确定性边界回复(不调 LLM);isTimingQuestion/timingBoundaryMessage",
+    "decisionBoundary": "保留 Stage 6-J 四类现实决策短路;文化主题问题允许深入(§62)",
+    "factContract": "factContractBlock(allowed/not_available)注入每次 interpret/chat prompt"
+  }
+}

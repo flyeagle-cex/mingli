@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## 2026-08-16 — Stage 6-K: Eastern Deep Topic Interpretation(Bazi × Liuren × Meihua)
+
+- Topic Router(综合/学业/事业/财运/感情,中文别名)+ Capability Registry(per-method 子能力)+ Fact Contract(allowed/notAvailable 注入 prompt);
+- Bazi:十神 deterministic 审计 + TEN_GOD_CONFLICT/ELEMENT_RELATION_CONFLICT + 格局/喜用神/强弱 fail closed;5 主题契约 + 5 条 Topic Knowledge;
+- Liuren:六亲(官鬼/父母/兄弟/妻财/子孙)、三传天将、旬空 deterministic Features(ADR-016)+ LIUQIN_CONFLICT/TRANSMISSION_GENERAL_CONFLICT;应期与八字十神术语 fail closed;
+- Meihua:5 主题契约 + Topic Knowledge;Truth 不变;Topic Separation;
+- 三种深度:concise(~300-500)/standard(~800-1600)/deep(~1800-3000 字);token 预算按深度;anti-boilerplate;禁止凑字数;
+- Decision Boundary 扩展到 Bazi chat;timing 能力边界(什么时候结婚等 → 确定性边界回复,不调 LLM);
+- UI:专题选择器 + 深度选择器(三结果页);Topic 切换 same readingId 不重新排盘;topicSections 渲染;follow-up 携带 topic 上下文;
+- Guard:fail closed + 有界再生成(1 次,带具体冲突);窗口分隔符修复(、半角逗号跨界);
+- 新 Verify ×5(26+20+21+11+14 checks)+ e2e-stage6k 16 checks(真实 DeepSeek 12+ 次);全量 44 verify PASS;lint/typecheck/build/diff-check PASS;
+- Platform core:additive 2 行(topic 透传);
+- Warnings:格局/喜用神/强弱仍 UNSUPPORTED;Liuren 应期/神煞未实现;Topic Knowledge MVP;deep 模式偶发模型错误由守卫 fail closed + 再生成覆盖;
+- Next stage:Stage 7(账户/持久化 DB/多实例限流/分析)或生产部署准备。
+
 ## 2026-08-16 — Stage 6-J: Meihua + Liuren Interpretation Correctness & China-wide Location
 
 - Decision Boundary(共享,WP-A):everyday/health/legal-emergency/high-risk-financial 现实决策 → 确定性中文回复(不调用 LLM);cultural 追问照常;接入 Meihua/Liuren chat + interpret policy;

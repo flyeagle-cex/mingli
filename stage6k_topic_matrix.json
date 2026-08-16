@@ -1,0 +1,62 @@
+{
+  "stage": "6-K",
+  "generatedAt": "2026-08-16T10:28:19.287Z",
+  "bazi": {
+    "general": true,
+    "study": true,
+    "career": true,
+    "wealth": true,
+    "relationship": true
+  },
+  "liuren": {
+    "general": true,
+    "study": true,
+    "career": true,
+    "wealth": true,
+    "relationship": true
+  },
+  "meihua": {
+    "general": true,
+    "study": true,
+    "career": true,
+    "wealth": true,
+    "relationship": true
+  },
+  "depthModes": {
+    "concise": true,
+    "standard": true,
+    "deep": true
+  },
+  "subcapabilities": {
+    "bazi": {
+      "timing": false,
+      "yingqi": false,
+      "shensha": false,
+      "liuqin": false,
+      "dayun": true,
+      "transit": true,
+      "xunkong": false,
+      "generals": false
+    },
+    "liuren": {
+      "timing": false,
+      "yingqi": false,
+      "shensha": false,
+      "liuqin": true,
+      "dayun": false,
+      "transit": false,
+      "xunkong": true,
+      "generals": true
+    },
+    "meihua": {
+      "timing": false,
+      "yingqi": false,
+      "shensha": false,
+      "liuqin": false,
+      "dayun": false,
+      "transit": false,
+      "xunkong": false,
+      "generals": false
+    }
+  }
+}

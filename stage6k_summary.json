@@ -1,0 +1,79 @@
+{
+  "stage": "6-K",
+  "verdict": "PASS_WITH_WARNINGS",
+  "stage6Engineering": "COMPLETE",
+  "stage6EasternInterpretationProduct": "COMPLETE",
+  "baziDeepTopicInterpretation": "PASS",
+  "liurenDeepTopicInterpretation": "PASS",
+  "meihuaDeepTopicInterpretation": "PASS",
+  "topicRouter": "PASS",
+  "factContract": "PASS",
+  "capabilityBoundary": "PASS",
+  "unsupportedFactGuard": "PASS",
+  "humanReadableEvidence": "PASS",
+  "realDeepSeek": "PASS",
+  "topics": [
+    "general",
+    "study",
+    "career",
+    "wealth",
+    "relationship"
+  ],
+  "depthModes": [
+    "concise",
+    "standard",
+    "deep"
+  ],
+  "baziCapabilities": {
+    "dayun": true,
+    "transit": true,
+    "timing": false,
+    "shensha": false,
+    "liuqin": false
+  },
+  "liurenCapabilities": {
+    "liuqin": true,
+    "generals": true,
+    "xunkong": true,
+    "timing": false,
+    "dayun": false
+  },
+  "meihuaCapabilities": {
+    "timing": false,
+    "shensha": false,
+    "liuqin": false,
+    "dayun": false,
+    "transit": false
+  },
+  "liurenNewFeatures": [
+    "liuqin(ADR-016)",
+    "transmissionGenerals",
+    "xunkong(ADR-016)"
+  ],
+  "newGuards": [
+    "TEN_GOD_CONFLICT(bazi)",
+    "ELEMENT_RELATION_CONFLICT(bazi)",
+    "LIUQIN_CONFLICT(liuren)",
+    "TRANSMISSION_GENERAL_CONFLICT(liuren)",
+    "UNSUPPORTED_FACT_CLAIM 升级(格局/喜用神/强弱/应期/八字十神术语)"
+  ],
+  "topicKnowledgeEntries": 16,
+  "adr": "ADR-016-liuren-liuqin-xunkong-conventions",
+  "baseTag": "stage6j-meihua-liuren-correctness",
+  "baseCommit": "bbfda2b",
+  "finalCommit": "87e27b0",
+  "finalTag": "stage6k-eastern-deep-topics",
+  "verifyScriptsTotal": 44,
+  "verifyScriptsPassed": 44,
+  "e2eCases": "e2e-stage6k:三 Method ×(3 topics standard + 1 deep)真实 DeepSeek + follow-up + timing 边界(≥17 checks)",
+  "platformCoreFilesChanged": 2,
+  "platformCoreNote": "lifecycle.ts + method-registry.ts 各加 1 处可选 topic 透传(additive,无行为变更)",
+  "warnings": [
+    "八字格局/喜用神/强弱仍未支持(UNSUPPORTED fail closed)",
+    "Liuren 神煞未完整/应期未实现(Capability Boundary)",
+    "Meihua 外应未实现",
+    "Topic Knowledge MVP(每 Method 5 条)",
+    "真实模型 deep 模式偶发错误表述(≈1/6):fail closed + 有界再生成 + E2E 重试",
+    "Deep 输出文风可继续优化"
+  ]
+}

@@ -1,10 +1,11 @@
+- 2026-08-16 **Stage 6-K**:东方专题深度解读 — Topic Router + Capability Registry + Fact Contract;三 Method × 5 主题 × 3 深度;Liuren 六亲/旬空/三传天将(ADR-016);Bazi 十神/五行守卫 + 格局/喜用神 fail closed;timing 能力边界;UI 专题/深度选择器(不重新排盘);16 条 Topic Knowledge;44 verify + e2e-stage6k 16 checks(真实 DeepSeek 12+)全 PASS;**PASS_WITH_WARNINGS / READY_FOR_STAGE7**。
 # PROJECT_STATE — 项目状态文件
 
 > 每次 Harness / Codex 工作结束都更新本文件。
 
 ## Current Stage
 
-**Stage 6-J — Meihua + Liuren Interpretation Correctness & China-wide Location(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE7;Meihua Interpretation UX: PASS;Liuren China-wide Location: PASS;Element Relation Correctness: PASS;Unsupported Fact Guard: PASS;Decision Boundary: PASS;Stage 6 Public Product: COMPLETE)**
+**Stage 6-K — Eastern Deep Topic Interpretation(Bazi × Liuren × Meihua)(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE7;Topic Router + Capability + Fact Contract PASS;三 Method 5 主题 × 3 深度 PASS;Liuren 六亲/旬空/三传天将 deterministic(ADR-016);真实 DeepSeek 12+ 次 PASS;Stage 6 Eastern Interpretation Product: COMPLETE)**
 
 
 
@@ -13,6 +14,24 @@
 
 
 
+
+## Stage 6-K 进度
+
+- [x] WP-A Topic Router:GENERAL/STUDY/CAREER/WEALTH/RELATIONSHIP 中文别名路由(§6-8);只决定讨论主题,不判断命理事实
+- [x] WP-B Capability Registry:bazi(dayun/transit)/liuren(liuqin/generals/xunkong)/meihua(无子能力);timing 未实现 → Capability Boundary 确定性回复(§9-10)
+- [x] WP-C Bazi Deep Topics:十神/五行/大运 deterministic 审计;TEN_GOD_CONFLICT + ELEMENT_RELATION_CONFLICT + 格局/喜用神/强弱 fail closed(§12-23)
+- [x] WP-D Liuren Deep Topics:六亲(官鬼/父母/兄弟/妻财/子孙)+ 三传天将 + 旬空 deterministic Features(ADR-016);LIUQIN_CONFLICT/TRANSMISSION_GENERAL_CONFLICT;应期/八字十神术语 fail closed(§24-36)
+- [x] WP-E Meihua Deep Topics:Truth 不变;五主题契约 + Topic Knowledge;Topic Separation(§37-41)
+- [x] WP-F 三种深度:concise/standard/deep(300-500/800-1600/1800-3000 字);token 预算按深度;anti-boilerplate(§42-46)
+- [x] WP-G/H 人类可读 Evidence + Fact Contract(allowed/notAvailable 注入每次 prompt;§47-55)
+- [x] WP-I Guard:Truth/Feature/Unsupported/Wrong-Method/Capability 全覆盖;fail closed + 有界再生成 1 次(§56-60)
+- [x] WP-J Decision Boundary 扩展到 Bazi chat;文化主题允许深入;timing 边界三 Method 生效(§61-63)
+- [x] WP-K UI:专题选择器(综合/学业/事业/财运/感情)+ 深度选择器(简要/标准/深入);Topic 切换 same readingId 不重新排盘;topicSections 渲染(§64-67)
+- [x] WP-L Topic Knowledge:16 条(bazi 5 + liuren 6 + meihua 5,verified,source 可追溯)
+- [x] 新 Verify ×5(26/20/21/11/14 checks)+ e2e-stage6k(16 checks,真实 DeepSeek 12+ 次)
+- [x] 全量回归:44 verify 脚本 PASS;lint/typecheck/build/git diff --check PASS
+- [x] stage6k_summary.json + stage6k_topic_matrix.json + stage6k_fact_contract_report.json + stage6k_interpretation_quality.json + STAGE6K_REPORT.md
+- [x] Platform core 仅 additive 2 行(topic 透传);Meihua/Liuren/Bazi Truth 未改
 
 ## Stage 6-J 进度
 
@@ -431,3 +450,4 @@
 - 2026-08-15 **Stage 6-H**:产品曝光与前端集成验收 — MethodPublicStatus 机制(production/beta/coming-soon/hidden)+ verify-method-exposure 一致性 Gate;修复 Astrology evidence 契约漂移(结果页白屏)、Liuren 四课 pair 格式守卫误报(interpret 500)、Next 15 route 生成类型;五 production 全流程 Browser E2E-01..15(32 checks,真实 DeepSeek interpret/chat)全 PASS;31 verify 脚本全 PASS;platform core 0 修改;**PASS_WITH_WARNINGS / READY_FOR_STAGE7;Stage 6 Product Exposure: COMPLETE**。
 - 2026-08-15 **Stage 6-I**:产品回归修复 — Meihua 全表面复测 RESTORED(用户所见为 6-H 前旧部署;新增 meihua 固定集合四重断言 + 大厅徽标 live 断言 + 文案一致);Liuren 中文城市输入(Chinese Location Resolver 程序化 8 城市,无 LLM,无静默回退;UI 中文优先,移除英文 IANA 框;API 返回 canonical location);同占时多城市盘面 Truth 不变;**33 verify + E2E-01..15(24 checks 真实模型)全 PASS;PASS_WITH_WARNINGS / READY_FOR_STAGE7**。
 - 2026-08-16 **Stage 6-J**:解读正确性与全国地点 — Decision Boundary(现实决策不调 LLM,文化追问照常);Meihua 解读去重 + 技术字段折叠 + 人类可读证据;China-wide Location(31 省 + 335 地级行政区,受控生成数据,无 LLM,零回退);relationOfFiveElements + transmission/lessonRelations deterministic Features + ELEMENT_RELATION_CONFLICT/UNSUPPORTED_FACT_CLAIM fail closed;主视图北京时间 UTC+8(IANA 折叠);39 verify + E2E 17 checks 全 PASS;**PASS_WITH_WARNINGS / READY_FOR_STAGE7**。
+- 2026-08-16 **Stage 6-K**:东方专题深度解读 — Topic Router + Capability Registry + Fact Contract;三 Method × 5 主题 × 3 深度;Liuren 六亲/旬空/三传天将(ADR-016);Bazi 十神/五行守卫 + 格局/喜用神 fail closed;timing 能力边界;UI 专题/深度选择器(不重新排盘);16 条 Topic Knowledge;44 verify + e2e-stage6k 16 checks(真实 DeepSeek 12+)全 PASS;**PASS_WITH_WARNINGS / READY_FOR_STAGE7**。
