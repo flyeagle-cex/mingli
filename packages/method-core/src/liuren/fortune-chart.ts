@@ -15,7 +15,10 @@ export function calculateLiurenFortuneChart(input: unknown): FortuneChart<import
     throw new ValidationError(validation.errors, validation.warnings);
   }
   const normalized = normalizeLiurenInput(input);
-  return buildLiurenFortuneChart(normalized);
+  const fc = buildLiurenFortuneChart(normalized);
+  // Stage 6-I:validation warnings 透出到 API(如"未提供城市或时区…"/"已按城市…解析时区…")
+  fc.warnings = [...(fc.warnings ?? []), ...validation.warnings];
+  return fc;
 }
 
 /** 由规范化输入组装 */

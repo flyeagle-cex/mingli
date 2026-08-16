@@ -6,6 +6,7 @@ export * from './calculator-tool.js';
 export * from './bazi/index.js';
 export * from './astrology/index.js';
 export * from './liuren/index.js';
+export * from './location/index.js';
 export { calculateTarotFortuneChart } from './tarot/fortune-chart.js';
 export { calculateMeihuaFortuneChart } from './meihua/fortune-chart.js';
 export * from './tarot/index.js';

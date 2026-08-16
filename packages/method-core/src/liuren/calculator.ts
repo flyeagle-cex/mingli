@@ -32,8 +32,10 @@ export interface LiurenNormalizedInput {
   date: string;
   /** HH:mm */
   time: string;
-  /** IANA 时区 */
+  /** IANA 时区(城市解析时 = 城市时区;中国大陆 = Asia/Shanghai) */
   timezone: string;
+  /** Stage 6-I:解析后的 canonical 城市(可选;Calculator 不依赖经纬度起课,§24) */
+  location?: import('../location/chinese-cities.js').ResolvedChineseLocation;
   question?: string;
 }
 

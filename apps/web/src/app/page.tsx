@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 /**
  * 首页 / — 产品 Landing Page(Stage 1-B 基础版)
  *
- * 结构:Hero → 东方/西方双入口 → V1 六种探索方式 → 平台工作方式 → 文化探索声明 → Footer
+ * 结构:Hero → 东方/西方双入口 → V1 五种探索方式 → 平台工作方式 → 文化探索声明 → Footer
  *
  * 说明:Stage 1-B 只做产品信息架构与导航,不做真实排盘/LLM;视觉强化留待 Stage 2。
  * Design System 开发预览已迁移至 /dev/design-system。
@@ -60,7 +60,7 @@ export default function HomePage() {
                 观天时 · 察五行 · 推人事
               </p>
               <p className="relative mt-2 text-body-sm text-text-muted">
-                八字、紫微斗数、六爻、奇门遁甲等传统术数。
+                八字、大六壬、梅花易数等传统术数。
               </p>
             </Link>
             <Link
@@ -91,7 +91,7 @@ export default function HomePage() {
         <Container size="lg">
           <SectionHeading
             eyebrow="V1 探索方式"
-            title="六种探索方式"
+            title="五种探索方式"
             description="每个体系都有独立的计算逻辑与解释框架。选择一种方式,开始你的探索。"
           />
           <div className="mt-8">

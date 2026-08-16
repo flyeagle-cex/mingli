@@ -16,6 +16,8 @@ interface ReadingApiShape {
   interpretation?: unknown;
   conversation?: unknown[];
   warnings?: string[];
+  /** Stage 6-I:解析后的城市(中文优先输入) */
+  location?: { cityZh: string; provinceZh: string; timezone: string } | null;
   error?: { code: string; message: string };
 }
 
@@ -26,7 +28,7 @@ export function LiurenReadingPage() {
   const [error, setError] = useState<string | null>(null);
   const [date, setDate] = useState('2026-08-15');
   const [time, setTime] = useState('16:00');
-  const [timezone, setTimezone] = useState('Asia/Shanghai');
+  const [city, setCity] = useState('');
   const [question, setQuestion] = useState('');
   const [result, setResult] = useState<ReadingApiShape | null>(null);
   const [interp, setInterp] = useState<{ summary?: { content?: string }; transmissionsSection?: { content?: string }; structure?: Array<{ title?: string; content?: string }>; limitations?: string[]; sources?: Array<{ ruleId?: string }> } | null>(null);
@@ -41,7 +43,8 @@ export function LiurenReadingPage() {
     setInterp(null);
     setChatMsgs([]);
     try {
-      const body: Record<string, unknown> = { date, time, timezone };
+      const body: Record<string, unknown> = { date, time };
+      if (city.trim()) body.city = city.trim();
       if (question.trim()) body.question = question.trim();
       const res = await fetch('/api/readings/liuren', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = (await res.json()) as ReadingApiShape;
@@ -128,8 +131,9 @@ export function LiurenReadingPage() {
                 <input type="time" value={time} onChange={(e) => setTime(e.target.value)} required className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
               </label>
               <label className="block">
-                <span className="text-label font-medium text-text-primary">时区 (IANA)</span>
-                <input type="text" value={timezone} onChange={(e) => setTimezone(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
+                <span className="text-label font-medium text-text-primary">城市(选填,中文优先)</span>
+                <input type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="请输入城市,例如:南京、北京、昆明" className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
+                <span className="mt-1 block text-body-sm text-text-muted">支持南京、北京、上海、广州、成都、昆明、杭州、西安等;留空默认中国标准时区。</span>
               </label>
             </div>
             <label className="block">
@@ -151,6 +155,9 @@ export function LiurenReadingPage() {
             {/* 01 核心摘要 */}
             <section className="ink-panel mt-6 p-5">
               <h3 className="font-serif text-heading-sm font-semibold text-text-primary">核心摘要</h3>
+              {result.location ? (
+                <p className="mt-2 text-body-sm text-text-muted">起课位置:{result.location.cityZh} · {result.location.provinceZh}({result.location.timezone})</p>
+              ) : null}
               <div className="mt-3 grid gap-3 sm:grid-cols-4">
                 <div className="rounded-lg border border-border bg-surface-raised px-3 py-2 text-center"><div className="text-label text-text-muted">日干支</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{c.dayGanzhi.stem}{c.dayGanzhi.branch}</div></div>
                 <div className="rounded-lg border border-border bg-surface-raised px-3 py-2 text-center"><div className="text-label text-text-muted">月将</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{c.monthGeneral.name}</div><div className="text-label text-text-muted">({c.monthGeneral.branch})</div></div>

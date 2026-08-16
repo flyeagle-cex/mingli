@@ -6,7 +6,7 @@ import { getMethodsBySide } from '@/config/methods';
 export const metadata: Metadata = {
   title: '东方 · 术数',
   description:
-    '从时间、五行、星曜、卦象与空间关系中,探索传统体系如何观察人与世界。八字、紫微斗数、六爻、奇门遁甲。',
+    '从时间、五行、星曜、卦象与空间关系中,探索传统体系如何观察人与世界。八字、大六壬、梅花易数。',
 };
 
 /**

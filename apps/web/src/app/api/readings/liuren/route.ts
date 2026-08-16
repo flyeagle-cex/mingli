@@ -9,6 +9,10 @@ import {
   PlatformObserver,
   PlatformErrorImpl,
 } from '@fate-platform/interpretation-core';
+import {
+  resolveChineseLocation,
+  type ResolvedChineseLocation,
+} from '@fate-platform/method-core';
 import { createLimiter, checkRateLimit } from './_limiter';
 import { liurenRepo } from './_repo';
 
@@ -23,6 +27,24 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const question = typeof record.question === 'string' && record.question.trim() ? record.question.trim().slice(0, 200) : undefined;
   const input = { ...record } as Record<string, unknown>;
   delete input.question;
+  // Stage 6-I:中文城市输入(§15-18)。city 优先解析;未匹配 → 显式报错,绝不静默回退上海(§14)。
+  const cityRaw = typeof record.city === 'string' && record.city.trim() ? record.city.trim() : undefined;
+  let location: ResolvedChineseLocation | null | undefined;
+  if (cityRaw) {
+    location = resolveChineseLocation(cityRaw) ?? undefined;
+    if (!location) {
+      // 复用平台冻结错误码(不扩展 platform core);城市错误 = VALIDATION_ERROR + 中文 message
+      const err = new PlatformErrorImpl({
+        code: 'VALIDATION_ERROR',
+        message: '未找到该城市,请检查名称(如:南京、北京、昆明)',
+        status: 400,
+      });
+      return NextResponse.json({ error: err.toJSON() }, { status: 400 });
+    }
+    // 不覆盖 timezone:冲突场景交由 validateLiurenInput 生成 city 优先 warning
+    // (normalize 内部以 city 解析的 timezone 为准;§26 中国大陆统一 Asia/Shanghai)
+    input.city = cityRaw;
+  }
   const observer = new PlatformObserver();
   try {
     checkRateLimit(createLimiter, req, 'create');
@@ -35,6 +57,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       features: reading.features,
       evidence: reading.verification as Record<string, unknown>,
       interpretation: reading.interpretation,
+      location: location ?? null,
       warnings: reading.warnings,
       versions: { engine: reading.engineVersion, schema: reading.schemaVersion },
     });
@@ -49,7 +72,12 @@ async function errorResponse(e: unknown): Promise<NextResponse> {
   }
   const msg = e instanceof Error ? e.message : '内部错误。';
   if (e instanceof Error && e.name === 'ValidationError') {
-    const err = new PlatformErrorImpl({ code: 'VALIDATION_ERROR', message: '输入校验失败,请检查日期时间。', status: 400 });
+    // Stage 6-I:透出字段级中文校验消息(如"未找到该城市…"/"非法 IANA 时区…")
+    const fields = ((e as { errors?: Array<{ field?: string; code?: string; message?: string }> }).errors ?? []);
+    const message = fields.length > 0
+      ? fields.map((x) => x.message).filter(Boolean).join(';')
+      : '输入校验失败,请检查日期时间。';
+    const err = new PlatformErrorImpl({ code: 'VALIDATION_ERROR', message, status: 400 });
     return NextResponse.json({ error: err.toJSON() }, { status: 400 });
   }
   if (msg.includes('DEEPSEEK_API_KEY')) {

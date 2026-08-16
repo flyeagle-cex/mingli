@@ -1,5 +1,6 @@
 /**
  * verify-method-exposure.mjs — Stage 6-H Method Exposure Consistency Gate(§9/WP-B/§31)
+ * Stage 6-I 强化(§33/§34):meihua 固定集合四重显式断言(防 Meihua 再次消失)。
  * 对每个 publicStatus=production 的方法验证:
  *   1. MethodRuntime 已注册;
  *   2. API create route 文件存在;
@@ -50,6 +51,7 @@ await check('config 解析到 5 个 production 方法', () => {
     assert.ok(config.production.includes(want), 'missing production: ' + want);
   }
 });
+
 
 // 显式注册全部 5 个 MethodRuntime(与 web _repo 模块一致)
 ic.registerAstrologyRuntime();
@@ -116,7 +118,19 @@ await check('每个 production 方法 slug 与 id 一致(§10)', () => {
   }
 });
 
+// Stage 6-I,§33/§34:Meihua 固定集合显式断言 —— 防止 Meihua 再次"消失"
+await check('meihua 固定集合:production + runtime + API route + 页面接线 四重断言', () => {
+  assert.ok(config.production.includes('meihua'), 'meihua 不在 production 集合(§34 固定 MVP 集合)');
+  assert.ok(!config.comingSoon.includes('meihua'), 'meihua 被标记 coming-soon(§33 严重漂移)');
+  const ids = runtimes.map((r) => r.methodId);
+  assert.ok(ids.includes('meihua'), 'meihua runtime 未注册');
+  assert.ok(existsSync(join('apps', 'web', 'src', 'app', 'api', 'readings', 'meihua', 'route.ts')), 'meihua API route 缺失');
+  assert.ok(existsSync(join('apps', 'web', 'src', pageComponentMap.meihua)), 'meihua 页面组件缺失');
+  const wire = readFileSync(join('apps', 'web', 'src', 'app', 'method', '[slug]', 'page.tsx'), 'utf8');
+  assert.ok(wire.includes("slug === 'meihua'"), 'meihua 未接线 /method/[slug]');
+});
+
 console.log('');
 console.log('verify-method-exposure: ' + passed + ' checks PASS');
-if (passed < 8) { console.error('FAIL'); process.exit(1); }
+if (passed < 9) { console.error('FAIL'); process.exit(1); }
 console.log('METHOD EXPOSURE GATE PASS');
