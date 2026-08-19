@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Container, LoadingState, ErrorState, Section } from '@fate-platform/ui';
 import type { LiurenChartData } from '@fate-platform/schemas';
 
@@ -57,7 +57,7 @@ function relationText(r: { from: string; to: string; fromElement: string; toElem
 
 type Flow = 'idle' | 'loading' | 'result' | 'error';
 
-export function LiurenReadingPage() {
+export function LiurenReadingPage({ initialReadingId }: { initialReadingId?: string }) {
   const [flow, setFlow] = useState<Flow>('idle');
   const [error, setError] = useState<string | null>(null);
   const [date, setDate] = useState('2026-08-15');
@@ -69,6 +69,21 @@ export function LiurenReadingPage() {
   const [chatMsgs, setChatMsgs] = useState<Array<{ role: string; content: string }>>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
+  /** Stage 7-D,§12:打开历史 Reading —— 直接加载已保存快照(不重新排盘/起课/起卦,§44 成本保护) */
+  useEffect(() => {
+    if (!initialReadingId) return;
+    (async () => {
+      try {
+        const res = await fetch('/api/readings/' + 'liuren' + '/' + initialReadingId);
+        if (!res.ok) return;
+        const data = (await res.json()) as ReadingApiShape;
+        if (data.readingId) {
+          setResult(data);
+          setFlow('result');
+        }
+      } catch { /* 历史打开失败保持表单态 */ }
+    })();
+  }, [initialReadingId]);
   const [showTech, setShowTech] = useState(false);
   const [topic, setTopic] = useState<string>('general');
   const [depth, setDepth] = useState<string>('standard');

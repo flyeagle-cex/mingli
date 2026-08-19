@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Container, LoadingState, ErrorState, Section } from '@fate-platform/ui';
 import type { BaziChartData } from '@fate-platform/schemas';
 
@@ -22,7 +22,7 @@ interface ReadingApiShape {
 
 type Flow = 'idle' | 'loading' | 'result' | 'error';
 
-export function BaziReadingPage() {
+export function BaziReadingPage({ initialReadingId }: { initialReadingId?: string }) {
   const [flow, setFlow] = useState<Flow>('idle');
   const [error, setError] = useState<string | null>(null);
   const [birthDate, setBirthDate] = useState('2004-03-02');
@@ -35,6 +35,21 @@ export function BaziReadingPage() {
   const [chatMsgs, setChatMsgs] = useState<Array<{ role: string; content: string }>>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
+  /** Stage 7-D,§12:打开历史 Reading —— 直接加载已保存快照(不重新排盘/起课/起卦,§44 成本保护) */
+  useEffect(() => {
+    if (!initialReadingId) return;
+    (async () => {
+      try {
+        const res = await fetch('/api/readings/' + 'bazi' + '/' + initialReadingId);
+        if (!res.ok) return;
+        const data = (await res.json()) as ReadingApiShape;
+        if (data.readingId) {
+          setResult(data);
+          setFlow('result');
+        }
+      } catch { /* 历史打开失败保持表单态 */ }
+    })();
+  }, [initialReadingId]);
   const [topic, setTopic] = useState<string>('general');
   const [depth, setDepth] = useState<string>('standard');
 

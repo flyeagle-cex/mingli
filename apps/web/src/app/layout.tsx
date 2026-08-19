@@ -17,6 +17,11 @@ export const metadata: Metadata = {
   },
   description:
     '从传统术数与星辰体系中,探索另一种理解自己的方式。传统文化、历史思想与互动娱乐探索工具。',
+  openGraph: {
+    title: 'fate-platform — 东方观命 · 西方观星',
+    description: '八字、大六壬、梅花易数、西洋占星与塔罗的传统文化探索平台。',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

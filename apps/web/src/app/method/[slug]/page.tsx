@@ -10,6 +10,7 @@ import { MeihuaReadingPage } from '@/components/meihua/MeihuaReadingPage';
 
 interface MethodPlaceholderPageProps {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ reading?: string }>;
 }
 
 /**
@@ -40,8 +41,10 @@ export async function generateMetadata({
   };
 }
 
-export default async function MethodPage({ params }: MethodPlaceholderPageProps) {
+export default async function MethodPage({ params, searchParams }: MethodPlaceholderPageProps) {
   const { slug } = await params;
+  const sp = (await searchParams) ?? {};
+  const initialReadingId = typeof sp.reading === 'string' && sp.reading.length > 0 ? sp.reading : undefined;
   const method = getProductMethod(slug);
 
   if (!method) {
@@ -50,27 +53,27 @@ export default async function MethodPage({ params }: MethodPlaceholderPageProps)
 
   // 八字 Platform Vertical Slice(Stage 6-D:真实 Calculator + 解读 + 追问)
   if (slug === 'bazi') {
-    return <BaziReadingPage />;
+    return <BaziReadingPage initialReadingId={initialReadingId} />;
   }
 
   // 西方占星 Natal Vertical Slice(Stage 6-B:真实 Calculator + 解读 + 追问)
   if (slug === 'astrology') {
-    return <AstrologyReadingPage />;
+    return <AstrologyReadingPage initialReadingId={initialReadingId} />;
   }
 
   // 大六壬 Vertical Slice(Stage 6-E:确定性起课 + 解读 + 追问)
   if (slug === 'liuren') {
-    return <LiurenReadingPage />;
+    return <LiurenReadingPage initialReadingId={initialReadingId} />;
   }
 
   // 塔罗 Vertical Slice(Stage 6-F:受控抽牌 + 解读 + 追问)
   if (slug === 'tarot') {
-    return <TarotReadingPage />;
+    return <TarotReadingPage initialReadingId={initialReadingId} />;
   }
 
   // 梅花易数 Vertical Slice(Stage 6-G:确定性起卦 + 解读 + 追问)
   if (slug === 'meihua') {
-    return <MeihuaReadingPage />;
+    return <MeihuaReadingPage initialReadingId={initialReadingId} />;
   }
 
   const isActive = method.publicStatus === 'production' || method.publicStatus === 'beta';

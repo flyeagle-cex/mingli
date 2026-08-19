@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Container, LoadingState, ErrorState, Section } from '@fate-platform/ui';
 import type { MeihuaDivinationState } from '@fate-platform/schemas';
 
@@ -78,7 +78,7 @@ interface ReadingApiShape {
 
 type Flow = 'idle' | 'loading' | 'result' | 'error';
 
-export function MeihuaReadingPage() {
+export function MeihuaReadingPage({ initialReadingId }: { initialReadingId?: string }) {
   const [flow, setFlow] = useState<Flow>('idle');
   const [error, setError] = useState<string | null>(null);
   const [modeId, setModeId] = useState<'number' | 'time'>('number');
@@ -92,6 +92,21 @@ export function MeihuaReadingPage() {
   const [chatMsgs, setChatMsgs] = useState<Array<{ role: string; content: string }>>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
+  /** Stage 7-D,§12:打开历史 Reading —— 直接加载已保存快照(不重新排盘/起课/起卦,§44 成本保护) */
+  useEffect(() => {
+    if (!initialReadingId) return;
+    (async () => {
+      try {
+        const res = await fetch('/api/readings/' + 'meihua' + '/' + initialReadingId);
+        if (!res.ok) return;
+        const data = (await res.json()) as ReadingApiShape;
+        if (data.readingId) {
+          setResult(data);
+          setFlow('result');
+        }
+      } catch { /* 历史打开失败保持表单态 */ }
+    })();
+  }, [initialReadingId]);
   const [showTech, setShowTech] = useState(false);
   const [topic, setTopic] = useState<string>('general');
   const [depth, setDepth] = useState<string>('standard');

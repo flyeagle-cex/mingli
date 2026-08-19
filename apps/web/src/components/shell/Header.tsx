@@ -34,7 +34,10 @@ export function Header() {
           </span>
           <span className="font-serif text-body font-semibold text-text-primary">fate-platform</span>
         </Link>
-        <Navigation items={NAV_ITEMS} currentHref={pathname} aria-label="主导航" />
+        <div className="flex items-center gap-3">
+          <Navigation items={NAV_ITEMS} currentHref={pathname} aria-label="主导航" />
+          <Link href="/account" className="rounded-lg px-2 py-1 text-body-sm text-text-secondary hover:text-text-primary">账户</Link>
+        </div>
       </Container>
     </header>
   );

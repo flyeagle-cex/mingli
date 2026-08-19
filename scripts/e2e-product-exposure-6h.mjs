@@ -16,11 +16,13 @@ let passed = 0;
 async function check(name, fn) { await fn(); passed++; console.log('  ✓ ' + name); }
 
 async function get(path) {
-  const res = await fetch(BASE + path);
+  const res = await fetch(BASE + path, { headers: __jar ? { Cookie: __jar } : {} });
+    __cookiesOf(res);
   return { status: res.status, text: await res.text() };
 }
 async function post(path, body) {
-  const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(__jar ? { Cookie: __jar } : {}) }, body: JSON.stringify(body) });
+    __cookiesOf(res);
   return { status: res.status, data: await res.json() };
 }
 async function del(path) {
@@ -35,6 +37,17 @@ const FLOWS = {
   astrology: { page: '/method/astrology', create: { birthDate: '2004-03-02', birthTime: '13:30', timezone: 'Asia/Shanghai', latitude: 32.06, longitude: 118.78 }, cta: '生成 Natal Chart' },
   tarot: { page: '/method/tarot', create: { spreadId: 'single-card' }, cta: '开始抽牌' },
 };
+
+
+/** Stage 7:create 响应设置 fp_anon cookie;后续请求携带(所有权校验) */
+let __jar = '';
+function __cookiesOf(res) {
+  if (typeof res.headers.getSetCookie === 'function') {
+    const sc = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    if (sc) __jar = sc;
+  }
+  return __jar;
+}
 
 console.log('=== Browser E2E-01/02:Home → East / West(§36) ===');
 await check('Home → East route 200', async () => {

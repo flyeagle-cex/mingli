@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Container, Input, LoadingState, ErrorState, Section } from '@fate-platform/ui';
 import type { AstrologyChartData, AstrologyFeatureSet, AstrologyInterpretation, AstrologyEvidenceItem, FortuneChart, ZodiacSign } from '@fate-platform/schemas';
 import { AstrologyWheel } from '@/components/astrology/AstrologyWheel';
@@ -23,6 +23,8 @@ function fmtDMS(deg: number): string {
   return d + '°' + String(m).padStart(2, '0') + '\'';
 }
 
+interface ReadingApiShape extends ReadingResult { error?: { code: string; message: string } }
+
 interface ReadingResult {
   readingId: string;
   chartId: string;
@@ -41,7 +43,7 @@ type Flow = 'idle' | 'loading' | 'result' | 'error';
  * AstrologyReadingPage — Western Astrology 完整 Vertical Slice(Stage 6-B,§28)
  * 表单 → 真实 Calculator → Chart/行星/ASC/MC/宫位/相位 → 解读 → 为什么这么说 → 追问。
  */
-export function AstrologyReadingPage() {
+export function AstrologyReadingPage({ initialReadingId }: { initialReadingId?: string }) {
   const [flow, setFlow] = useState<Flow>('idle');
   const [result, setResult] = useState<ReadingResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +51,21 @@ export function AstrologyReadingPage() {
   const [chatMsgs, setChatMsgs] = useState<ChatMsg[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
+  /** Stage 7-D,§12:打开历史 Reading —— 直接加载已保存快照(不重新排盘/起课/起卦,§44 成本保护) */
+  useEffect(() => {
+    if (!initialReadingId) return;
+    (async () => {
+      try {
+        const res = await fetch('/api/readings/' + 'astrology' + '/' + initialReadingId);
+        if (!res.ok) return;
+        const data = (await res.json()) as ReadingApiShape;
+        if (data.readingId) {
+          setResult(data);
+          setFlow('result');
+        }
+      } catch { /* 历史打开失败保持表单态 */ }
+    })();
+  }, [initialReadingId]);
 
   // form fields
   const [birthDate, setBirthDate] = useState('2004-03-02');

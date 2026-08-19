@@ -17,6 +17,32 @@ const mc = require('../packages/method-core/dist/index.js');
 let passed = 0;
 async function check(name, fn) { await fn(); passed++; console.log('  ✓ ' + name); }
 
+
+/** Stage 7:create 响应会设置 fp_anon cookie;后续 GET/DELETE 必须携带(所有权校验) */
+let __jar = '';
+function __cookiesOf(res) {
+  if (typeof res.headers.getSetCookie === 'function') {
+    const sc = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    if (sc) __jar = sc;
+  }
+  return __jar;
+}
+async function postJ(path, body) {
+  const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(__jar ? { Cookie: __jar } : {}) }, body: JSON.stringify(body) });
+  __cookiesOf(res);
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+}
+async function getJ(path) {
+  const res = await fetch(BASE + path, { headers: __jar ? { Cookie: __jar } : {} });
+  __cookiesOf(res);
+  return { status: res.status, text: await res.text() };
+}
+async function delJ(path) {
+  const res = await fetch(BASE + path, { method: 'DELETE', headers: __jar ? { Cookie: __jar } : {} });
+  __cookiesOf(res);
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+}
+
 console.log('=== §55:Five-Method Registration ===');
 // 显式注册全部 5 个 MethodRuntime(与 web _repo 模块一致)
 ic.registerAstrologyRuntime();

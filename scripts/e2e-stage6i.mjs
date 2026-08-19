@@ -9,12 +9,14 @@ const BASE = 'http://127.0.0.1:3199';
 
 let passed = 0;
 async function check(name, fn) { await fn(); passed++; console.log('  ✓ ' + name); }
-async function get(path) { const res = await fetch(BASE + path); return { status: res.status, text: await res.text() }; }
+async function get(path) { const res = await fetch(BASE + path, { headers: __jar ? { Cookie: __jar } : {} });
+    __cookiesOf(res); return { status: res.status, text: await res.text() }; }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function post(path, body) {
   // 429(30/60s 滑动窗口限流):等待窗口老化后重试(至少 12s/次,最多 6 次)
   for (let attempt = 0; attempt < 6; attempt++) {
-    const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(__jar ? { Cookie: __jar } : {}) }, body: JSON.stringify(body) });
+    __cookiesOf(res);
     const data = await res.json();
     if (res.status === 429 && data.error?.retryAfterMs) {
       await sleep(Math.min(Math.max(data.error.retryAfterMs, 12000) + 1000, 70000));
@@ -35,6 +37,17 @@ async function postModel(path, body) {
     return r;
   }
   return { status: 500, data: { error: { message: 'model retry exhausted' } } };
+}
+
+
+/** Stage 7:create 响应设置 fp_anon cookie;后续请求携带(所有权校验) */
+let __jar = '';
+function __cookiesOf(res) {
+  if (typeof res.headers.getSetCookie === 'function') {
+    const sc = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    if (sc) __jar = sc;
+  }
+  return __jar;
 }
 
 console.log('=== E2E-01:Meihua visible(Home + East) ===');

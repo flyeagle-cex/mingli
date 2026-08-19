@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## 2026-08-16 — Stage 7: Productization(Auth / Persistence / History / Favorites / Sharing / Feedback / Analytics / Operations)
+
+- Auth:注册/登录/登出/me;scrypt + timingSafeEqual;httpOnly cookie 会话;匿名体验保留;登录获得 History/Favorites/Persistent Records;
+- 授权矩阵:Reading GET/DELETE/favorite/share/feedback 全部服务端校验;User A 无法读/删 User B;匿名仅本 anon cookie;Admin=role 服务端校验;
+- Persistence:JsonStore(.data/stage7/;零新依赖)+ JSONL 事件;ReadingMeta 索引(不复制 truth);删除级联(favorites/shares/meta);
+- History:/account/history + /account/favorites;快照重开(历史结果不重新调用 AI,§44);
+- Sharing:/share/[token](32B crypto token,Private by default,revoke 立即失效,不暴露 userId/email/隐私输入);
+- Feedback:5 类型 + rating + comment;只作运营输入,不修改生产规则;
+- Analytics:trackEvent(fire-and-forget,最小字段);/api/analytics/track;北极星=Completed Meaningful Reading;
+- 运维:x-request-id 全链路;结构化错误 JSONL;/admin + /api/admin/overview(服务端 403 保护);login/register/feedback/share 独立限流;
+- SEO/PWA:sitemap/robots/OG/manifest+icon;/account /admin noindex;CSP/nosniff/X-Frame-Options 等安全响应头;.env.example;secrets server-only;
+- 测试:verify-stage7 29/29 + e2e-stage7 14/14(Flow A-E,真实模型 chat)+ 前序 44 verify 全 PASS;lint/typecheck/build/diff-check PASS;
+- ADR-017(零新依赖产品化架构);docs/stage7/*;Warnings:文件存储单实例/进程内限流缓存/CSP inline 妥协/无 service worker;
+- Next stage:Stage 8(付费/会员、更多 Method 或 PostgreSQL 迁移 —— 需下一条明确指令)。
+
 ## 2026-08-16 — Stage 6-K: Eastern Deep Topic Interpretation(Bazi × Liuren × Meihua)
 
 - Topic Router(综合/学业/事业/财运/感情,中文别名)+ Capability Registry(per-method 子能力)+ Fact Contract(allowed/notAvailable 注入 prompt);

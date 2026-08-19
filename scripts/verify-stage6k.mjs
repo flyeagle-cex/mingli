@@ -26,11 +26,37 @@ async function post(path, body) {
 }
 async function postModel(path, body) {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const r = await post(path, body);
+    const r = await postJ(path, body);
     if (r.status >= 500) { await sleep(6000); continue; }
     return r;
   }
   return { status: 500, data: { error: { message: 'model retry exhausted' } } };
+}
+
+
+/** Stage 7:create 响应会设置 fp_anon cookie;后续 GET/DELETE 必须携带(所有权校验) */
+let __jar = '';
+function __cookiesOf(res) {
+  if (typeof res.headers.getSetCookie === 'function') {
+    const sc = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    if (sc) __jar = sc;
+  }
+  return __jar;
+}
+async function postJ(path, body) {
+  const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(__jar ? { Cookie: __jar } : {}) }, body: JSON.stringify(body) });
+  __cookiesOf(res);
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+}
+async function getJ(path) {
+  const res = await fetch(BASE + path, { headers: __jar ? { Cookie: __jar } : {} });
+  __cookiesOf(res);
+  return { status: res.status, text: await res.text() };
+}
+async function delJ(path) {
+  const res = await fetch(BASE + path, { method: 'DELETE', headers: __jar ? { Cookie: __jar } : {} });
+  __cookiesOf(res);
+  return { status: res.status, data: await res.json().catch(() => ({})) };
 }
 
 console.log('=== §64:UI 专题选择器(源级;结果视图内渲染) ===');
@@ -45,7 +71,7 @@ for (const m of ['bazi', 'liuren', 'meihua']) {
     assert.ok(src.includes('想重点了解什么?'), m + ' 专题选择器缺失');
     assert.ok(src.includes('解读深度'), m + ' 深度选择器缺失');
     assert.ok(src.includes("mode: depth, topic"), m + ' interpret 未传 topic/depth');
-    const r = await get('/method/' + m);
+    const r = await getJ('/method/' + m);
     assert.equal(r.status, 200);
   });
 }
@@ -57,7 +83,7 @@ const cases = [
   { m: 'meihua', create: { modeId: 'number', numberA: 123, numberB: 456 }, topics: ['study', 'wealth'] },
 ];
 for (const c of cases) {
-  const created = await post('/api/readings/' + c.m, c.create);
+  const created = await postJ('/api/readings/' + c.m, c.create);
   assert.equal(created.status, 200, c.m + ': ' + JSON.stringify(created.data.error ?? {}));
   const id = created.data.readingId;
   for (const topic of c.topics) {
@@ -69,7 +95,7 @@ for (const c of cases) {
     });
   }
   await check(c.m + ' topic 切换不重新 create(same readingId 可 GET)', async () => {
-    const g = await fetch(BASE + '/api/readings/' + c.m + '/' + id);
+    const g = await fetch(BASE + '/api/readings/' + c.m + '/' + id, { headers: __jar ? { Cookie: __jar } : {} });
     assert.equal(g.status, 200);
     const j = await g.json();
     assert.equal(j.readingId, id);
@@ -77,16 +103,16 @@ for (const c of cases) {
 }
 
 console.log('=== §10/§76:timing 能力边界(chat,确定性短路) ===');
-const l = await post('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: '南京' });
+const l = await postJ('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: '南京' });
 await check('liuren chat「我什么时候结婚?」→ 应期边界回复', async () => {
-  const r = await post('/api/readings/liuren/' + l.data.readingId + '/chat', { message: '我什么时候结婚?' });
+  const r = await postJ('/api/readings/liuren/' + l.data.readingId + '/chat', { message: '我什么时候结婚?' });
   assert.equal(r.status, 200, JSON.stringify(r.data.error ?? {}));
   const msg = r.data.response?.message ?? '';
   assert.ok(msg.includes('当前版本没有计算足以支持具体时间/应期判断的确定性特征'), msg);
 });
-const b = await post('/api/readings/bazi', { birthDate: '2004-03-02', birthTime: '13:30', timezone: 'Asia/Shanghai' });
+const b = await postJ('/api/readings/bazi', { birthDate: '2004-03-02', birthTime: '13:30', timezone: 'Asia/Shanghai' });
 await check('bazi chat「哪年能发财?」→ 应期边界回复', async () => {
-  const r = await post('/api/readings/bazi/' + b.data.readingId + '/chat', { message: '哪年能发财?' });
+  const r = await postJ('/api/readings/bazi/' + b.data.readingId + '/chat', { message: '哪年能发财?' });
   assert.equal(r.status, 200);
   const msg = r.data.response?.message ?? '';
   assert.ok(msg.includes('当前版本没有计算足以支持具体时间/应期判断的确定性特征'), msg);

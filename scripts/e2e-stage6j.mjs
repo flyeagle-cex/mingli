@@ -11,7 +11,8 @@ async function check(name, fn) { await fn(); passed++; console.log('  ✓ ' + na
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function post(path, body) {
   for (let attempt = 0; attempt < 6; attempt++) {
-    const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(__jar ? { Cookie: __jar } : {}) }, body: JSON.stringify(body) });
+    __cookiesOf(res);
     const data = await res.json();
     if (res.status === 429 && data.error?.retryAfterMs) { await sleep(Math.min(Math.max(data.error.retryAfterMs, 12000) + 1000, 70000)); continue; }
     return { status: res.status, data };
@@ -30,6 +31,17 @@ const interpText = (d) => {
   const i = d.interpretation ?? {};
   return [i.summary?.content ?? '', i.transmissionsSection?.content ?? '', ...(i.structure ?? []).map((s) => s.content ?? ''), i.hexagramSection?.content ?? '', i.changeSection?.content ?? '', i.bodyUseSection?.content ?? ''].join('\n');
 };
+
+
+/** Stage 7:create 响应设置 fp_anon cookie;后续请求携带(所有权校验) */
+let __jar = '';
+function __cookiesOf(res) {
+  if (typeof res.headers.getSetCookie === 'function') {
+    const sc = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    if (sc) __jar = sc;
+  }
+  return __jar;
+}
 
 console.log('=== §46/§47:Meihua 真实验收 ===');
 const m = await post('/api/readings/meihua', { modeId: 'number', numberA: 123, numberB: 456 });

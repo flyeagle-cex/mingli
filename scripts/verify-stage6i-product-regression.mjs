@@ -34,9 +34,35 @@ async function post(path, body) {
   return { status: 429, data: { error: { code: 'RATE_LIMITED', message: 'retry exhausted' } } };
 }
 
+
+/** Stage 7:create 响应会设置 fp_anon cookie;后续 GET/DELETE 必须携带(所有权校验) */
+let __jar = '';
+function __cookiesOf(res) {
+  if (typeof res.headers.getSetCookie === 'function') {
+    const sc = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    if (sc) __jar = sc;
+  }
+  return __jar;
+}
+async function postJ(path, body) {
+  const res = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(__jar ? { Cookie: __jar } : {}) }, body: JSON.stringify(body) });
+  __cookiesOf(res);
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+}
+async function getJ(path) {
+  const res = await fetch(BASE + path, { headers: __jar ? { Cookie: __jar } : {} });
+  __cookiesOf(res);
+  return { status: res.status, text: await res.text() };
+}
+async function delJ(path) {
+  const res = await fetch(BASE + path, { method: 'DELETE', headers: __jar ? { Cookie: __jar } : {} });
+  __cookiesOf(res);
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+}
+
 console.log('=== §33/§35:Meihua 恢复断言 ===');
 await check('East 大厅:Meihua 卡片 production 徽标(无 coming-soon)', async () => {
-  const r = await get('/east');
+  const r = await getJ('/east');
   assert.equal(r.status, 200);
   const nameIdx = r.text.indexOf('梅花易数');
   assert.ok(nameIdx !== -1, 'East 大厅无梅花易数卡片');
@@ -47,19 +73,19 @@ await check('East 大厅:Meihua 卡片 production 徽标(无 coming-soon)', asyn
   assert.ok(!seg.includes('功能探索中'), 'Meihua 卡片显示 coming-soon(§56 FAIL)');
 });
 await check('/method/meihua 200 + CTA + 无 coming-soon', async () => {
-  const r = await get('/method/meihua');
+  const r = await getJ('/method/meihua');
   assert.equal(r.status, 200);
   assert.ok(r.text.includes('开始起卦'), 'Meihua CTA 缺失');
   assert.ok(!r.text.includes('功能探索中') && !r.text.includes('正在探索中'), 'Meihua 显示 coming-soon');
   assert.ok(!r.text.includes('Application error'), 'Meihua 页面 fatal');
 });
 await check('Meihua API number create 200', async () => {
-  const r = await post('/api/readings/meihua', { modeId: 'number', numberA: 123, numberB: 456 });
+  const r = await postJ('/api/readings/meihua', { modeId: 'number', numberA: 123, numberB: 456 });
   assert.equal(r.status, 200, JSON.stringify(r.data.error ?? {}));
   assert.ok(r.data.readingId, 'readingId 缺失');
 });
 await check('Meihua API time create 200', async () => {
-  const r = await post('/api/readings/meihua', { modeId: 'time', date: '2026-08-15', time: '16:00' });
+  const r = await postJ('/api/readings/meihua', { modeId: 'time', date: '2026-08-15', time: '16:00' });
   assert.equal(r.status, 200, JSON.stringify(r.data.error ?? {}));
   assert.ok(r.data.readingId, 'readingId 缺失');
 });
@@ -73,7 +99,7 @@ console.log('=== §50:五 production 公开矩阵 ===');
 const FIVE = { bazi: '开始排盘', liuren: '开始起课', meihua: '开始起卦', astrology: '生成 Natal Chart', tarot: '开始抽牌' };
 for (const [id, cta] of Object.entries(FIVE)) {
   await check(id + ':可见 + 可点击 + production(无 coming-soon)', async () => {
-    const r = await get('/method/' + id);
+    const r = await getJ('/method/' + id);
     assert.equal(r.status, 200, id + ' route');
     assert.ok(!r.text.includes('功能探索中') && !r.text.includes('正在探索中'), id + ' coming-soon');
     assert.ok(!r.text.includes('Application error'), id + ' fatal');
@@ -88,7 +114,7 @@ const CITY_MATRIX = [
 ];
 for (const [input, cityZh] of CITY_MATRIX) {
   await check('城市 ' + input + ' → create 200 + location ' + cityZh + ' + Asia/Shanghai', async () => {
-    const r = await post('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: input });
+    const r = await postJ('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: input });
     assert.equal(r.status, 200, input + ' create 失败: ' + JSON.stringify(r.data.error ?? {}));
     assert.ok(r.data.readingId, input + ' readingId 缺失');
     assert.ok(r.data.location, input + ' location 缺失');
@@ -105,7 +131,7 @@ const ALIAS_MATRIX = [
 ];
 for (const [input, cityZh] of ALIAS_MATRIX) {
   await check('别名 ' + input + ' → create 200', async () => {
-    const r = await post('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: input });
+    const r = await postJ('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: input });
     assert.equal(r.status, 200, input + ': ' + JSON.stringify(r.data.error ?? {}));
     assert.equal(r.data.location?.cityZh, cityZh, input + ' cityZh');
   });
@@ -113,34 +139,34 @@ for (const [input, cityZh] of ALIAS_MATRIX) {
 
 console.log('=== §14/§30:无效城市不静默回退上海 ===');
 await check('invalid city → 400 VALIDATION_ERROR 中文结构化错误(不扩展平台错误码)', async () => {
-  const r = await post('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: '测试不存在城市XYZ' });
+  const r = await postJ('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: '测试不存在城市XYZ' });
   assert.equal(r.status, 400, '必须 400,实际 ' + r.status);
   assert.equal(r.data.error?.code, 'VALIDATION_ERROR', JSON.stringify(r.data));
   assert.ok(r.data.error?.message.includes('未找到该城市'), '中文提示缺失: ' + JSON.stringify(r.data));
 });
 await check('invalid city 不产生 reading、不返回上海 location(无回退)', async () => {
-  const r = await post('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: '亚特兰蒂斯' });
+  const r = await postJ('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: '亚特兰蒂斯' });
   assert.equal(r.status, 400);
   assert.ok(!r.data.readingId, '不得创建 reading');
   assert.ok(!r.data.location, '不得返回任何 location(含上海)');
 });
 await check('invalid city + 显式 timezone → 仍然 400(城市校验优先,无静默回退)', async () => {
-  const r = await post('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: '测试不存在城市XYZ', timezone: 'Asia/Shanghai' });
+  const r = await postJ('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: '测试不存在城市XYZ', timezone: 'Asia/Shanghai' });
   assert.equal(r.status, 400, 'city 无效时不得因 timezone 通过');
 });
 await check('无城市字段(旧契约)→ 200 + 默认时区 warning + location null', async () => {
-  const r = await post('/api/readings/liuren', { date: '2026-08-15', time: '16:00' });
+  const r = await postJ('/api/readings/liuren', { date: '2026-08-15', time: '16:00' });
   assert.equal(r.status, 200, JSON.stringify(r.data.error ?? {}));
   assert.equal(r.data.location, null, '无城市时 location 应为 null');
   assert.ok((r.data.warnings ?? []).some((w) => w.includes('中国标准时区')), '默认时区 warning 缺失');
 });
 await check('无城市 + 非法 IANA 时区 → 400 字段级中文提示', async () => {
-  const r = await post('/api/readings/liuren', { date: '2026-08-15', time: '16:00', timezone: 'Asia/Nanjing' });
+  const r = await postJ('/api/readings/liuren', { date: '2026-08-15', time: '16:00', timezone: 'Asia/Nanjing' });
   assert.equal(r.status, 400);
   assert.ok(r.data.error?.message.includes('非法 IANA 时区'), '应提示"非法 IANA 时区(可直接输入中文城市名,如:南京)": ' + JSON.stringify(r.data));
 });
 await check('city + 冲突 timezone → city 优先(南京不为上海时区兜底)', async () => {
-  const r = await post('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: '南京', timezone: 'Asia/Tokyo' });
+  const r = await postJ('/api/readings/liuren', { date: '2026-08-15', time: '16:00', city: '南京', timezone: 'Asia/Tokyo' });
   assert.equal(r.status, 200);
   assert.equal(r.data.location?.timezone, 'Asia/Shanghai');
   assert.ok((r.data.warnings ?? []).some((w) => w.includes('南京市') && w.includes('Asia/Shanghai')), 'city 优先 warning 缺失');
@@ -148,17 +174,17 @@ await check('city + 冲突 timezone → city 优先(南京不为上海时区兜�
 
 console.log('=== §41:跨方法隔离(location 不泄漏) ===');
 await check('tarot create 200 且响应无 location 字段', async () => {
-  const r = await post('/api/readings/tarot', { spreadId: 'single-card' });
+  const r = await postJ('/api/readings/tarot', { spreadId: 'single-card' });
   assert.equal(r.status, 200, JSON.stringify(r.data.error ?? {}));
   assert.ok(!('location' in r.data), 'tarot 响应不应有 location');
 });
 await check('meihua create 响应无 location 字段', async () => {
-  const r = await post('/api/readings/meihua', { modeId: 'number', numberA: 7, numberB: 8 });
+  const r = await postJ('/api/readings/meihua', { modeId: 'number', numberA: 7, numberB: 8 });
   assert.equal(r.status, 200);
   assert.ok(!('location' in r.data), 'meihua 响应不应有 location');
 });
 await check('astrology create 200(回归未破坏)', async () => {
-  const r = await post('/api/readings/astrology', { birthDate: '2004-03-02', birthTime: '13:30', timezone: 'Asia/Shanghai', latitude: 32.06, longitude: 118.78 });
+  const r = await postJ('/api/readings/astrology', { birthDate: '2004-03-02', birthTime: '13:30', timezone: 'Asia/Shanghai', latitude: 32.06, longitude: 118.78 });
   assert.equal(r.status, 200, JSON.stringify(r.data.error ?? {}));
 });
 await check('liuren runtime 已注册且 evidence 完整', async () => {

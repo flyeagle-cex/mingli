@@ -12,6 +12,8 @@ import {
 import { createLimiter, checkRateLimit } from './_limiter';
 import { baziRepo } from './_repo';
 
+import { recordReadingCreated } from '@/server/owner';
+
 export const runtime = 'nodejs';
 
 /** 共享持久化 repository(_repo.ts;create/read 同一实例) */
@@ -28,7 +30,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     checkRateLimit(createLimiter, req, 'create');
     const reading = await createReading({ methodId: 'bazi', input, repository: repo, observer, question });
-    return NextResponse.json({
+        await recordReadingCreated('bazi', reading);
+return NextResponse.json({
       readingId: reading.readingId,
       chartId: reading.chartId,
       method: reading.methodId,

@@ -5,7 +5,7 @@
 
 ## Current Stage
 
-**Stage 6-K — Eastern Deep Topic Interpretation(Bazi × Liuren × Meihua)(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE7;Topic Router + Capability + Fact Contract PASS;三 Method 5 主题 × 3 深度 PASS;Liuren 六亲/旬空/三传天将 deterministic(ADR-016);真实 DeepSeek 12+ 次 PASS;Stage 6 Eastern Interpretation Product: COMPLETE)**
+**Stage 7 — Productization(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8;Auth(注册/登录/会话/匿名体验)+ History/Favorites/Share(revoke)/Feedback + Analytics + RateLimit + x-request-id + Admin 监控 + SEO/PWA + 安全加固;零新依赖(ADR-017);Stage 6 全量回归 PASS)**
 
 
 
@@ -14,6 +14,23 @@
 
 
 
+
+## Stage 7 进度
+
+- [x] 7-A Audit:docs/stage7/STAGE7_AUDIT.md(状态矩阵/风险/选型)
+- [x] 7-B Persistence:JsonStore(.data/stage7/;Users/Sessions/ReadingMeta/Favorites/Shares/Feedback/Analytics/Errors)+ JSONL 事件;原子写;接口与 Stage 8 迁移兼容
+- [x] 7-C Auth:注册/登录/登出/me;scrypt+timingSafeEqual;httpOnly cookie 会话(30d);匿名体验保留
+- [x] 7-D History:/account/history + GET/DELETE /api/account/readings;快照重开(不重新排盘,§44 成本保护)
+- [x] 7-E Favorites+Share:/api/readings/[id]/favorite·share;/share/[token] 公开页;Private by default;32B token;revoke 立即失效
+- [x] 7-F Feedback:/api/readings/[id]/feedback(5 类型+rating+comment;不修改生产规则)
+- [x] 7-G Analytics:trackEvent(fire-and-forget;最小字段);/api/analytics/track;失败不阻断业务
+- [x] 7-H RateLimit:login/register/feedback/share 独立限流(复用 FixedWindowRateLimiter)
+- [x] 7-I 监控:x-request-id(middleware)+ 结构化错误 JSONL + /admin + /api/admin/overview(服务端 role 校验)
+- [x] 7-J SEO/PWA:sitemap/robots/OG/manifest+icon;/account /admin /login /register noindex;公开页 index
+- [x] 7-K 安全:CSP+nosniff+frame-deny 等响应头;secrets server-only;.env.example;授权矩阵(User A≠B;匿名隔离)
+- [x] 7-L 回归:verify-stage7 29/29 + e2e-stage7 14/14(Flow A-E,真实 chat)+ 前序 44 verify 全 PASS;lint/typecheck/build/diff-check PASS
+- [x] docs/stage7/*(AUDIT/ARCHITECTURE/SECURITY/DATA_MODEL/TEST_REPORT/COMPLETION)+ ADR-017
+- [x] 平台边界未破坏:Calculator/Knowledge/Skill/LLM 零修改;产品化能力全部包裹在 Pipeline 外围
 
 ## Stage 6-K 进度
 

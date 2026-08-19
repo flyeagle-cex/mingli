@@ -16,6 +16,8 @@ import {
 import { createLimiter, checkRateLimit } from './_limiter';
 import { liurenRepo } from './_repo';
 
+import { recordReadingCreated } from '@/server/owner';
+
 export const runtime = 'nodejs';
 
 const repo = liurenRepo;
@@ -49,7 +51,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     checkRateLimit(createLimiter, req, 'create');
     const reading = await createReading({ methodId: 'liuren', input, repository: repo, observer, question });
-    return NextResponse.json({
+        await recordReadingCreated('liuren', reading);
+return NextResponse.json({
       readingId: reading.readingId,
       chartId: reading.chartId,
       method: reading.methodId,

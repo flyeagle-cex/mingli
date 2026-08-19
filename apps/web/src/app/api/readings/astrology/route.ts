@@ -14,6 +14,8 @@ import {
 import { createLimiter, checkRateLimit } from './_limiter';
 import { astrologyRepo } from './_repo';
 
+import { recordReadingCreated } from '@/server/owner';
+
 export const runtime = 'nodejs';
 
 /** 共享持久化 repository(_repo.ts;§WP-A:create/read 同一实例,避免跨实例不可见) */
@@ -34,7 +36,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const chartData = (reading.chart as { chart: import('@fate-platform/schemas').AstrologyChartData }).chart;
     const features = reading.features as unknown as import('@fate-platform/schemas').AstrologyFeatureSet;
     const evidenceBundle = retrieveAstrologyEvidence(createAstrologyKnowledgeBase(), chartData, features);
-    return NextResponse.json({
+        await recordReadingCreated('astrology', reading);
+return NextResponse.json({
       readingId: reading.readingId,
       chartId: reading.chartId,
       method: reading.methodId,
