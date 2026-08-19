@@ -28,7 +28,7 @@ export function getServerEnv(): ServerEnv {
   return cached;
 }
 
-/** 启动校验(非阻塞警告;生产缺失时 auth 功能拒绝启动注册/登录) */
+/** 启动校验(非阻塞警告) */
 export function validateServerEnv(): string[] {
   const e = getServerEnv();
   const warnings: string[] = [];
@@ -36,4 +36,24 @@ export function validateServerEnv(): string[] {
   if (e.authSecret.length < 16) warnings.push('AUTH_SECRET 未设置或过短(<16 字符);会话签名将使用进程内随机(重启失效)');
   if (e.adminEmails.length === 0) warnings.push('ADMIN_EMAILS 未设置;无 Admin 账户');
   return warnings;
+}
+
+/**
+ * Stage 8-A.6,§27/§28:生产 fail-fast。
+ * NODE_ENV=production 时关键变量缺失 → 抛错(不静默运行)。
+ */
+/** fail-fast 只校验 env 密钥(凭证文件 ~/.dsh/.credentials.yaml 由 DeepSeekProvider 自行解析;此处不做文件读取以保持 edge 兼容) */
+function deepseekKeyAvailable(): boolean {
+  return Boolean(process.env.DEEPSEEK_API_KEY);
+}
+
+export function assertProductionEnv(): string[] {
+  const e = getServerEnv();
+  const errors: string[] = [];
+  if (process.env.NODE_ENV === 'production') {
+    if (e.authSecret.length < 16) errors.push('生产环境必须设置 AUTH_SECRET(≥16 字符)');
+    if (!deepseekKeyAvailable()) errors.push('生产环境必须设置 DEEPSEEK_API_KEY(或 ~/.dsh/.credentials.yaml)');
+    if (!process.env.APP_URL) errors.push('生产环境必须设置 APP_URL');
+  }
+  return errors;
 }

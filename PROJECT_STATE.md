@@ -1,3 +1,4 @@
+- 2026-08-19 **Stage 8-A**:生产基础设施加固 — SqlDriver/Postgres schema/迁移 dry-run/备份恢复/RateLimit+Cache 接口/nonce CSP/share 真实 404/生产 env fail-fast/health+observability;verify-stage8a 26/26 + 前序 45/45 回归 + lint/typecheck/build/diff-check PASS;PG/Redis 真实集成 BLOCKED_BY_ENVIRONMENT(§70 如实标注);**PASS_WITH_WARNINGS / READY_FOR_STAGE8B**。
 - 2026-08-16 **Stage 6-K**:东方专题深度解读 — Topic Router + Capability Registry + Fact Contract;三 Method × 5 主题 × 3 深度;Liuren 六亲/旬空/三传天将(ADR-016);Bazi 十神/五行守卫 + 格局/喜用神 fail closed;timing 能力边界;UI 专题/深度选择器(不重新排盘);16 条 Topic Knowledge;44 verify + e2e-stage6k 16 checks(真实 DeepSeek 12+)全 PASS;**PASS_WITH_WARNINGS / READY_FOR_STAGE7**。
 # PROJECT_STATE — 项目状态文件
 
@@ -5,6 +6,7 @@
 
 ## Current Stage
 
+**Stage 8-A — Production Infrastructure Hardening(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8B;SqlDriver + PostgreSQL schema + 迁移工具(dry-run 真实执行)+ 备份/恢复(真实往返)+ RateLimit/Cache 接口(Redis adapter contract)+ 生产 env fail-fast + nonce CSP + share 真实 404 + health/observability + 部署文档 + ADR-018/019/020;verify-stage8a 26/26 + 前序 45/45 全回归 + lint/typecheck/build/diff-check PASS;PG/Redis 真实集成 BLOCKED_BY_ENVIRONMENT,§70 如实标注;平台核心零修改;零新依赖)**
 **Stage 7 — Productization(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8;Auth(注册/登录/会话/匿名体验)+ History/Favorites/Share(revoke)/Feedback + Analytics + RateLimit + x-request-id + Admin 监控 + SEO/PWA + 安全加固;零新依赖(ADR-017);Stage 6 全量回归 PASS)**
 
 
@@ -14,6 +16,25 @@
 
 
 
+
+## Stage 8-A 进度
+
+- [x] 8-A.1 Audit:docs/stage8a/STAGE8A_AUDIT.md(状态矩阵;6 警告→子阶段映射)
+- [x] 8-A.2 PostgreSQL:server/db/sql-driver.ts(SqlDriver 参数化接口)+ migrations/001_init.sql(7 表/约束/索引/FK 级联)+ postgres-store.ts + postgres-reading-repository.ts
+- [x] 8-A.3 迁移:scripts/migrate-stage7-to-postgres.mjs(幂等/校验/快照 hash;源只读;dry-run 对真实数据执行;10 孤儿 meta 识别为跳过警告)
+- [x] 8-A.4 Repository 抽象验证:FileSystem == InMemory == PG 同语义;snapshot immutable 实测
+- [x] 8-A.5 分布式限流/缓存:server/infra.ts RateLimitStore + CacheStore 接口 + ProcessLocal 实现 + 版本化 key(禁缓存私有数据);ADR-019
+- [x] 8-A.6 Auth 加固:assertProductionEnv 生产 fail-fast(AUTH_SECRET/DEEPSEEK_API_KEY/APP_URL)+ instrumentation.ts 启动校验
+- [x] 8-A.7 Admin 模型:ADR-020(角色持久化/服务端校验/ADMIN_EMAILS bootstrap 语义/审计)
+- [x] 8-A.8 CSP:middleware nonce CSP 全路由覆盖(script-src nonce;style unsafe-inline 文档化)+ x-request-id
+- [x] 8-A.9 Share 语义:/share/[token] route handler 真实 404(撤销/无效/缺失);不暴露隐私输入
+- [x] 8-A.10 备份/恢复:backup/restore 脚本(manifest;拒绝覆盖非空;往返实测)+ BACKUP_RESTORE.md(pg_dump 流程文档化)
+- [x] 8-A.11 Observability:/api/health(liveness+readiness+storage)+ STAGE8A_OBSERVABILITY.md
+- [x] 8-A.12 部署:DEPLOYMENT.md + .env.example(DATABASE_URL/REDIS_URL/APP_URL)+ .gitignore(.backups)
+- [x] 8-A.13 门禁:verify-stage8a 26/26 + 前序 45/45 回归 + lint/typecheck/build/diff-check/秘密扫描 PASS
+- [x] docs/stage8a/*(11 文档)+ ADR-018/019/020
+- [x] 边界:Calculator/Knowledge/Skill/LLM 零修改;无新依赖;无新 Method/无支付
+- [x] 环境受限如实标注:PG/Redis 真实集成与 vitest = BLOCKED_BY_ENVIRONMENT(§70)
 
 ## Stage 7 进度
 

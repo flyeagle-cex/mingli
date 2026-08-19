@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 2026-08-19 — Stage 8-A: Production Infrastructure Hardening(可部署/可迁移/可扩展/可恢复/可审计)
+
+- PostgreSQL:SqlDriver 参数化接口 + 完整 schema(users/sessions/readings/reading_meta/favorites/shares/feedback;UNIQUE/CHECK/FK ON DELETE CASCADE/索引)+ PostgresJsonStore + PostgresReadingRepository(快照不可变);
+- 迁移:stage7→PG 脚本(幂等 ON CONFLICT DO NOTHING;dry-run/validate/快照 hash;源 JsonStore 只读;孤儿 meta=跳过警告,favorites/shares 悬空=致命)—— dry-run 对真实数据执行;PG 真实执行 BLOCKED_BY_ENVIRONMENT(§70);
+- Repository 抽象验证:FileSystem == InMemory == PG 同语义契约测试;snapshot immutable 实测;
+- 分布式限流/缓存:RateLimitStore + CacheStore 接口 + ProcessLocal 实现(生产可换 Redis;版本化 key;禁缓存私有数据);
+- Auth 加固:assertProductionEnv + instrumentation.ts 生产 fail-fast(缺 AUTH_SECRET≥16/DEEPSEEK_API_KEY/APP_URL 启动即失败);
+- Admin 模型:ADR-020(服务端 role 校验;ADMIN_EMAILS 注册时 bootstrap;变更流程与审计);
+- 安全:CSP 改 nonce(middleware 全路由;script-src nonce;style unsafe-inline 文档化)+ x-request-id 全路由;
+- Share 语义修复:/share/[token] 改 route handler,撤销/无效/缺失 → 真实 404(不再 200+假 404;不暴露隐私);
+- 备份/恢复:manifest 备份 + 恢复(拒绝覆盖非空)+ 往返实测;pg_dump 流程文档化;
+- 可观测:/api/health(liveness+readiness+storage)+ 部署文档 + .env.example(DATABASE_URL/REDIS_URL/APP_URL);
+- 门禁:verify-stage8a 26/26 + 前序 45/45 全回归(零回归)+ lint/typecheck/build/git diff --check/秘密扫描 PASS;vitest 沙箱 BLOCKED;
+- 环境受限如实标注:PG/Redis 真实集成 BLOCKED_BY_ENVIRONMENT(代码/契约/schema/迁移 dry-run 全部真实,绝不虚构 PASS);
+- 边界:Calculator/Knowledge/Skill/LLM 零修改;零新依赖;ADR-018/019/020;docs/stage8a/*(11 文档);
+- Next stage:Stage 8-B(需下一条明确指令;未做支付/新 Method/云账户)。
+
 ## 2026-08-16 — Stage 7: Productization(Auth / Persistence / History / Favorites / Sharing / Feedback / Analytics / Operations)
 
 - Auth:注册/登录/登出/me;scrypt + timingSafeEqual;httpOnly cookie 会话;匿名体验保留;登录获得 History/Favorites/Persistent Records;
