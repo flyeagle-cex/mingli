@@ -46,8 +46,8 @@ async function main() {
   const manifest = {
     createdAt: new Date().toISOString(),
     database: cfg.db,
-    schemaVersion: '001_init.sql(v1)',
-    appVersion: 'stage8b-real-production-services',
+    schemaVersion: '004_payment_operations.sql(v2)',
+    appVersion: 'stage8e-payment-operations',
     dumpCommandCategory: 'pg_dump -Fc --no-owner --no-privileges',
     dumpFile: dumpFile.split(/[\\/]/).pop(),
     sha256: sha,

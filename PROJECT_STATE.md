@@ -1,3 +1,4 @@
+- 2026-08-22 **Stage 8-E**:支付运营层 — PaymentRecoveryService(recoverOrder/recoverStaleOrders,provider 查询强制超时,不可用≠失败)+ 退款状态机(REFUND_REQUESTED/REFUND_PENDING/REFUNDED/REFUND_FAILED/MANUAL_REVIEW)+ 部分退款(sum<=captured 行锁+SUM)+ 会员生命周期(advisory-xact-lock 串行化延期 + 惰性过期)+ 对账 18 项(dry-run 默认,--repair 走 admin recovery API)+ 人工审核队列(manual_reviews + /admin/payments/review UI + action API)+ DB 限流/指标 + payment_operation_audit/payment_recovery_attempts + correlation_id + 日志脱敏 + webhook 加固;verify-stage8e **PASS 44/FAIL 0**(真实 PG + T1-T7 并发实测 + 故障注入;Provider Sandbox BLOCKED_BY_EXTERNAL_CREDENTIAL;Redis/调度器 BLOCKED_BY_ENVIRONMENT;退款政策/SKU 定价 POLICY_CONTENT_REQUIRED 如实);50 脚本全量回归 FAILED_COUNT 0;lint/typecheck/build/diff-check/secret scan PASS;**PASS_WITH_WARNINGS / READY_FOR_STAGE8F**。
 - 2026-08-22 **Stage 8-D**:真实支付与会员购买架构 — 支付宝 Primary(ADR-029);SKU 目录+订单状态机+RSA2 验签 Webhook+事件/支付/履约三层幂等+原子履约(Ledger GRANT/会员激活)+固定期会员(延期/过期推导)+admin-only 退款(补偿条目/MANUAL_REVIEW)+支付对账+/pricing+/account/billing+admin 支付面板;verify-stage8d **PASS 20/FAIL 0**(真实 PG+真实 RSA2 单测;真实网关 BLOCKED_BY_EXTERNAL_CREDENTIAL 如实);全量回归+门禁;**PASS_WITH_WARNINGS / READY_FOR_STAGE8E**。
 - 2026-08-22 **Stage 8-C**:商业化与使用经济 — Plan/Entitlement/免费额度(UTC 日)/整数 Credits/不可变 Ledger(DB trigger)/Usage 状态机+幂等+并发保护/失败补偿退款/DeepSeek 真实 token 成本核算(CONFIG_REQUIRED)/计量接入 interpret+chat(Truth 层仅计量边界 additive 修改)/用户 usage UI/admin 商业看板+审计授信/reconcile/备份恢复含经济表+经济 hash;verify-stage8c **PASS 22/FAIL 0**;全量回归+门禁;ADR-024~028;docs/stage8c/*(10);**PASS_WITH_WARNINGS / READY_FOR_STAGE8D**(Redis 继承 BLOCKED;支付未实现属预期)。
 - 2026-08-21 **Stage 8-B**:真实生产服务集成 — 真实 PostgreSQL 14.23(官方二进制)+ 真实 pg_dump/pg_restore 14.9;真实迁移(817 readings,单事务,悬空 feedback 致命回滚→operator 修复→幂等→817/817 hash);备份/恢复往返+非空拒绝;scram 口令;多客户端双进程共享;生产 fail-fast/fail-closed 实测;verify-stage8b PASS 13/BLOCKED 1(Redis 沙箱无 server)+ 全量回归;ADR-021/022/023;docs/stage8b/*;**PASS_WITH_WARNINGS / READY_FOR_STAGE8C(Redis 真实服务验证待用户本机执行)**。
@@ -9,6 +10,7 @@
 
 ## Current Stage
 
+**Stage 8-E — Payment Operations Layer(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8F;PaymentRecoveryService(Case A-G)+ 退款状态机/部分退款(sum<=captured)+ 会员生命周期(advisory-xact-lock 延期 + 惰性过期)+ 对账 18 项(dry-run 默认,--repair 走 admin recovery)+ 人工审核队列 + DB 限流/指标 + 审计/脱敏/webhook 加固;verify-stage8e 44/0 + T1-T7(真实 PG 并发/故障注入实测);50 脚本全量回归 FAILED_COUNT 0;lint/typecheck/build/diff-check/secret scan PASS;Provider Sandbox BLOCKED_BY_EXTERNAL_CREDENTIAL / Live NOT_RUN / Redis+调度器 BLOCKED_BY_ENVIRONMENT / 退款政策+SKU 定价 POLICY_CONTENT_REQUIRED(如实,不伪造);平台核心零修改;docs/stage8e/*(17)+ADR-031/032/033)**
 **Stage 8-D — Real Payments & Membership Purchase(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8E;支付宝 Primary + SKU 目录/订单状态机/RSA2 验签 Webhook/三层幂等/原子履约/固定期会员/admin 退款/支付对账;verify-stage8d 20/20;46 脚本+8b/8c/8d 全量回归;lint/typecheck/build/diff-check/秘密扫描 PASS;真实支付调用 BLOCKED_BY_EXTERNAL_CREDENTIAL(如实,不伪造);平台核心零修改)**
 **Stage 8-C — Commercialization & Usage Economy(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8D;Plan/Entitlement/免费额度/整数 Credits/不可变 Ledger/Usage 保留协议(幂等+并发+失败退款)/DeepSeek token 成本核算;真实 PG 全链路 verify-stage8c 22/22;46 脚本全量回归;lint/typecheck/build/diff-check/秘密扫描 PASS;平台核心零修改(计量边界 additive 透传除外,文档化);无真实支付/无新 Method)**
 **Stage 8-B — Real Production Services Integration(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8C;真实 PostgreSQL 14.23 + pg_dump/pg_restore 14.9 全部实执行;真实迁移 817 readings(悬空 feedback 致命回滚→operator 修复→幂等→817/817 truth hash);备份/恢复往返+非空拒绝+恢复库 hash 比对;scram-sha-256 口令;多客户端双进程共享持久化;生产运行时 fail-fast/死 Redis fail-closed(429)/degraded health 实测;verify-stage8b PASS 13 / BLOCKED_BY_ENVIRONMENT 1(Redis 真实服务,沙箱无 redis-server)+ Stage 7/8-A/前序全量回归 PASS;lint/typecheck/build/diff-check/秘密扫描 PASS;ADR-021/022/023 + docs/stage8b/*(8 文档)+ docker-compose.stage8b.yml;平台核心零修改)**
@@ -22,6 +24,21 @@
 
 
 
+
+## Stage 8-E 进度
+
+- [x] 8-E.1 Audit:docs/stage8e/ECONOMIC_INVARIANTS.md(E1-E12)+ PAYMENT_FAILURE_MATRIX.md(27 故障场景)
+- [x] 8-E.2 ADR:ADR-031(恢复/对账)/ ADR-032(会员生命周期)/ ADR-033(退款状态机)
+- [x] 8-E.3 迁移 004:correlation_id + MANUAL_REVIEW 状态 + refunds 幂等/部分退款索引 + 5 新表(payment_recovery_attempts/payment_operation_audit/manual_reviews/payment_metrics/payment_rate_limits)
+- [x] 8-E.4 恢复:PaymentRecoveryService(recoverOrder Case A-G / recoverStaleOrders;provider 强制超时;不可用≠失败)
+- [x] 8-E.5 会员:advisory-xact-lock 串行化延期 + 惰性过期(不依赖 cron)+ UNIQUE(source_order_id)
+- [x] 8-E.6 退款:状态机 + 部分退款(行锁+SUM)+ recoverRefund 崩溃恢复 + 幂等
+- [x] 8-E.7 对账:18 项检查(R1-R18),dry-run 默认,--repair 走 admin recovery API
+- [x] 8-E.8 人工审核:manual_reviews 表 + 队列/详情/action API + /admin/payments/review UI
+- [x] 8-E.9 可观测/安全:payment_metrics + payment_rate_limits + log-redaction + webhook 加固 + correlation_id + payment_operation_audit
+- [x] 8-E.10 门禁:verify-stage8e PASS 44/FAIL 0(+T1-T7)+ 8-C 22/22 + 8-D 20/0 回归 + 50 脚本全量回归 FAILED_COUNT 0 + lint/typecheck/build/diff-check/secret scan 全 PASS
+- [x] docs/stage8e/*(16)+ .env.example 支付运营变量
+- [x] 边界:Calculator/Knowledge/Skill 零修改;真实网关 BLOCKED_BY_EXTERNAL_CREDENTIAL;Redis/调度器 BLOCKED_BY_ENVIRONMENT;退款政策/SKU 定价 POLICY_CONTENT_REQUIRED
 
 ## Stage 8-D 进度
 

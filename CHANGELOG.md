@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## 2026-08-22 — Stage 8-E: Payment Operations Layer(支付运营层)
+
+- Recovery:PaymentRecoveryService(recoverOrder Case A-G / recoverStaleOrders);provider 查询强制超时(PAYMENT_PROVIDER_TIMEOUT_MS);不可用≠失败(§28);每次尝试落 payment_recovery_attempts;
+- Refund:状态机 REFUND_REQUESTED→REFUND_PENDING→REFUNDED/REFUND_FAILED/MANUAL_REVIEW;部分退款(每订单多行,订单行锁+事务内 SUM 强制 sum<=captured);recoverRefund 崩溃恢复(补偿恰一次);幂等(idempotency_key + provider_refund_id 唯一);
+- Membership:用户级 pg_advisory_xact_lock 串行化延期;惰性过期(不依赖 cron);UNIQUE(source_order_id) 防重放;role≠plan;
+- Reconciliation:18 项检查(R1-R18);dry-run 默认;分类 AUTO_RECOVERABLE/MANUAL_REVIEW_REQUIRED/INFORMATIONAL;--repair 只走 POST /api/admin/payments/recovery(需 admin 会话);
+- Manual Review:manual_reviews 表 + 队列/详情/action API + /admin/payments/review UI;六动作(REFRESH_PROVIDER_STATUS/RETRY_FULFILLMENT/RETRY_REFUND_STATUS/ISSUE_REFUND/MARK_REVIEWED/ESCALATE)全走 domain service;禁 set-credits/set-balance/set-ends-at/raw-DB-fulfill;
+- Observability:payment_metrics(DB 持久 counter/gauge/ms_sum/ms_count,无 Prometheus)+ admin overview/支付运营面板 + 告警规则文档化(投递未实现);
+- Security:webhook 加固(大小 65536/content-type/软观测/未预期事件拒绝)+ DB 限流(payment_rate_limits)+ 日志脱敏(log-redaction)+ correlation_id 贯穿 + payment_operation_audit + PAYMENT_TEST_HARNESS 门禁 + secret scan;
+- 数据库:004_payment_operations.sql(增量列 + 5 新表 + 幂等唯一索引);备份/恢复含 8-E 表(verify 检查 29:10 表双侧 hash);
+- 验证:verify-stage8e PASS 44/FAIL 0(+T1-T7 真实 PG 并发/故障注入实测);50 脚本全量回归 FAILED_COUNT 0;lint/typecheck/build/diff-check/secret scan 全 PASS;Provider Sandbox BLOCKED_BY_EXTERNAL_CREDENTIAL / Provider Live NOT_RUN / Redis+调度器 BLOCKED_BY_ENVIRONMENT / 退款政策+SKU 定价 POLICY_CONTENT_REQUIRED(如实,不伪造);
+- ADR-031/032/033;docs/stage8e/*(17);.env.example 支付运营变量;
+- 边界:Calculator/Knowledge/Skill 零修改;无真钱支付执行;无新 Method;
+- Next stage:Stage 8-F(需下一条明确指令;不自动开始)。
+
 ## 2026-08-22 — Stage 8-D: Real Payments & Membership Purchase(真实支付与会员购买架构)
 
 - Provider:Alipay Primary(ADR-029;目标市场匹配;Stripe/WeChat 为 interface 预留);RSA2 异步通知验签(官方规范)+ 网关接口位;

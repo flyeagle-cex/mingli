@@ -20,3 +20,13 @@ coverage/
 # Stage 8-B:æœ¬åœ°é›†æˆæµ‹è¯•å·¥å…·ä¸æœåŠ¡äºŒè¿›åˆ¶(ä¸å…¥åº“)
 tools/
 .npm-cache/
+
+# 8-E ±¾µØÁÙÊ±Ä¿Â¼(verify ÖØ¶¨Ïò TEMP / ¿Õ HOME ¹ÊÕÏ×¢Èë)
+.tmp-stage8b/
+.tmp-empty-home/
+
+
+# 8-E ½Å±¾ÁÙÊ±Êä³ö
+.tmp-rec*.txt
+.tmp-secret*.txt
+

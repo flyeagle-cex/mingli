@@ -1,0 +1,12 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const pg = require('pg');
+const c = new pg.Client({ connectionString: 'postgres://fate:fate@127.0.0.1:5432/postgres' });
+await c.connect();
+const t = await c.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND (table_name LIKE 'payment%' OR table_name='manual_reviews') ORDER BY 1");
+console.log('tables:', t.rows.map((r) => r.table_name).join(', '));
+const col = await c.query("SELECT column_name FROM information_schema.columns WHERE table_name='payment_orders' AND column_name='correlation_id'");
+console.log('corr col:', col.rowCount);
+const chk = await c.query("SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname='payment_orders_status_check'");
+console.log('status check:', chk.rows[0]?.def);
+await c.end();

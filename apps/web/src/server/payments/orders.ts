@@ -7,7 +7,7 @@ import { getSqlDriver } from '../db/sql-driver.js';
 import { randomUUID } from 'node:crypto';
 import { getProduct } from './catalog.js';
 
-export type OrderStatus = 'CREATED' | 'PENDING_PAYMENT' | 'PAID' | 'FULFILLING' | 'FULFILLED' | 'CANCELLED' | 'EXPIRED' | 'FAILED' | 'REFUND_PENDING' | 'REFUNDED';
+export type OrderStatus = 'CREATED' | 'PENDING_PAYMENT' | 'PAID' | 'FULFILLING' | 'FULFILLED' | 'CANCELLED' | 'EXPIRED' | 'FAILED' | 'REFUND_PENDING' | 'REFUNDED' | 'MANUAL_REVIEW';
 
 export interface PaymentOrder {
   id: string;
@@ -24,6 +24,7 @@ export interface PaymentOrder {
   providerPaymentId: string | null;
   idempotencyKey: string;
   requestId: string;
+  correlationId: string | null;
   paidAt: string | null;
   fulfilledAt: string | null;
   cancelledAt: string | null;
@@ -43,8 +44,8 @@ export async function createOrder(opts: { userId: string; sku: string; requestId
   if (!product) throw new Error('SKU 不存在: ' + opts.sku);
   const orderId = uuid('po');
   await driver.query(
-    `INSERT INTO payment_orders (id, user_id, sku, product_version, display_name, amount_minor, currency, benefit_snapshot, provider, status, idempotency_key, request_id)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'CREATED',$10,$11)`,
+    `INSERT INTO payment_orders (id, user_id, sku, product_version, display_name, amount_minor, currency, benefit_snapshot, provider, status, idempotency_key, request_id, correlation_id)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'CREATED',$10,$11,$1)`,
     [orderId, opts.userId, product.sku, product.version, product.displayName, product.amountMinor, product.currency,
      JSON.stringify({ credits: product.credits, membershipDays: product.membershipDays, planId: product.membershipPlanId }),
      'alipay', opts.idempotencyKey, opts.requestId],
@@ -117,6 +118,15 @@ export async function markFailed(orderId: string, _reason: string): Promise<void
   );
 }
 
+/** Stage 8-E(§7/§19):无法安全自动处理 → MANUAL_REVIEW(订单级) */
+export async function markManualReview(orderId: string): Promise<PaymentOrder | null> {
+  const rows = await getSqlDriver().query(
+    "UPDATE payment_orders SET status='MANUAL_REVIEW', updated_at=now() WHERE id=$1 AND status IN ('CREATED','PENDING_PAYMENT','PAID','FULFILLING') RETURNING *",
+    [orderId],
+  );
+  return rows.length === 0 ? null : rowToOrder(rows[0] as Record<string, unknown>);
+}
+
 export async function orderCounts(): Promise<Record<string, number>> {
   const rows = await getSqlDriver().query('SELECT status, count(*)::int n FROM payment_orders GROUP BY status');
   const out: Record<string, number> = {};
@@ -133,6 +143,7 @@ function rowToOrder(r: Record<string, unknown>): PaymentOrder {
     providerCheckoutId: r.provider_checkout_id === null ? null : String(r.provider_checkout_id),
     providerPaymentId: r.provider_payment_id === null ? null : String(r.provider_payment_id),
     idempotencyKey: String(r.idempotency_key), requestId: String(r.request_id),
+    correlationId: r.correlation_id === null || r.correlation_id === undefined ? null : String(r.correlation_id),
     paidAt: r.paid_at === null ? null : String(r.paid_at), fulfilledAt: r.fulfilled_at === null ? null : String(r.fulfilled_at),
     cancelledAt: r.cancelled_at === null ? null : String(r.cancelled_at), refundedAt: r.refunded_at === null ? null : String(r.refunded_at),
     createdAt: String(r.created_at), updatedAt: String(r.updated_at),

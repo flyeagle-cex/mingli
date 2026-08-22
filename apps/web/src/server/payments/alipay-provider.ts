@@ -8,7 +8,7 @@
 import { createVerify, createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PaymentProviderUnavailable } from './provider.js';
-import type { CheckoutResult, PaymentProvider, VerifiedPaymentEvent } from './provider.js';
+import type { CheckoutResult, NormalizedPaymentEvent, PaymentProvider, RefundQueryResult, VerifiedPaymentEvent } from './provider.js';
 
 export interface AlipayCredentials {
   appId: string;
@@ -97,9 +97,6 @@ export class AlipayProvider implements PaymentProvider {
     const appId = process.env.ALIPAY_APP_ID ?? '';
     const params = parseFormBody(rawBody);
     const tradeStatus = params.trade_status ?? '';
-    if (!['TRADE_SUCCESS', 'TRADE_FINISHED'].includes(tradeStatus)) {
-      throw new Error('unsupported trade_status: ' + tradeStatus);
-    }
     if (appId && params.app_id !== appId) {
       throw new Error('app_id 与商户不匹配(§84)');
     }
@@ -134,6 +131,33 @@ export class AlipayProvider implements PaymentProvider {
     void _outTradeNo; void _amountMinor; void _reason;
     this.creds();
     throw new PaymentProviderUnavailable('BLOCKED_BY_EXTERNAL_CREDENTIAL', 'alipay.trade.refund 未执行(需要商户凭证);见 PROVIDER_INTEGRATION.md');
+  }
+
+  async queryRefund(_outTradeNo: string): Promise<RefundQueryResult> {
+    void _outTradeNo;
+    this.creds();
+    throw new PaymentProviderUnavailable('BLOCKED_BY_EXTERNAL_CREDENTIAL', 'alipay.trade.fastpay.refund.query 未执行(需要商户凭证);见 PROVIDER_INTEGRATION.md');
+  }
+
+  /** §14:支付宝 trade_status → 领域事件归一化(业务层不依赖原始状态串) */
+  normalizeEvent(rawEventType: string): NormalizedPaymentEvent {
+    switch (rawEventType) {
+      case 'TRADE_SUCCESS':
+      case 'TRADE_FINISHED':
+        return 'PAYMENT_SUCCEEDED';
+      case 'TRADE_CLOSED':
+        return 'PAYMENT_CLOSED';
+      case 'TRADE_PAY_FAILED':
+        return 'PAYMENT_FAILED';
+      case 'REFUND_SUCCESS':
+        return 'REFUND_SUCCEEDED';
+      case 'REFUND_FAIL':
+        return 'REFUND_FAILED';
+      case 'TRADE_REVERSED':
+        return 'PAYMENT_REVERSED';
+      default:
+        return 'UNKNOWN';
+    }
   }
 }
 

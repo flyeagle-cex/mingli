@@ -12,6 +12,24 @@ import { listOrders } from '@/server/payments/orders';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+/** 用户视角状态标签(§55/§56):不暴露内部敏感原因;浏览器关闭后重进页面读到的是服务端真实状态 */
+function statusLabel(status: string): string {
+  switch (status) {
+    case 'CREATED': return '待支付';
+    case 'PENDING_PAYMENT': return '待支付';
+    case 'PAID': return '已支付,处理中';
+    case 'FULFILLING': return '已支付,处理中';
+    case 'FULFILLED': return '已完成';
+    case 'FAILED': return '支付失败';
+    case 'CANCELLED': return '已取消';
+    case 'EXPIRED': return '已过期';
+    case 'REFUND_PENDING': return '退款处理中';
+    case 'REFUNDED': return '已退款';
+    case 'MANUAL_REVIEW': return '人工处理中';
+    default: return status;
+  }
+}
+
 export default async function BillingPage() {
   const user = await currentUser();
   if (!user) redirect('/login');
@@ -43,7 +61,7 @@ export default async function BillingPage() {
             {orders.length === 0 ? <p className="text-body-sm text-text-muted">暂无订单</p> : orders.map((o) => (
               <div key={o.id} className="rounded-lg border border-border bg-surface-raised px-3 py-2 text-body-sm text-text-secondary">
                 <span className="font-medium text-text-primary">{o.displayName}</span>
-                {' '}· ¥{(o.amountMinor / 100).toFixed(2)} {o.currency} · {o.status}
+                {' '}· ¥{(o.amountMinor / 100).toFixed(2)} {o.currency} · {statusLabel(o.status)}
                 {' '}· {new Date(o.createdAt).toLocaleString('zh-CN')}
               </div>
             ))}
