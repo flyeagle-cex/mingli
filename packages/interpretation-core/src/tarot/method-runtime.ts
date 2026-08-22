@@ -62,6 +62,7 @@ export function registerTarotRuntime(deps: { knowledgeBase?: KnowledgeBase } = {
         skillVersion: interp.metadata.skillVersion,
         knowledgeVersion: interp.metadata.knowledgeVersion,
         promptVersion: TAROT_INTERPRETATION_VERSION,
+        usage: out.usage,
       };
     },
     async chat({ reading, question }) {
@@ -76,7 +77,7 @@ export function registerTarotRuntime(deps: { knowledgeBase?: KnowledgeBase } = {
         conversation: reading.conversation.map((m) => ({ role: m.role, content: m.content })),
         selectedEvidence: sel.items,
       }, { knowledgeBase: kb });
-      return { message: out.message, evidenceRefs: out.evidenceRefs, featureIds: sel.items.map((i) => i.featureRef) };
+      return { message: out.message, evidenceRefs: out.evidenceRefs, featureIds: sel.items.map((i) => i.featureRef), usage: out.usage };
     },
   };
   registerMethodRuntime(runtime);

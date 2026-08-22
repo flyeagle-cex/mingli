@@ -19,11 +19,27 @@ export interface ProviderOptions {
   timeoutMs?: number;
 }
 
+export interface ProviderUsage {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+}
+
+/** Stage 8-C 计量边界:跨多次 provider 调用(repair/regen)累计真实用量 */
+export function addProviderUsage(total: ProviderUsage, raw?: { promptTokens?: number; completionTokens?: number; totalTokens?: number }): ProviderUsage {
+  if (!raw) return total;
+  return {
+    promptTokens: total.promptTokens + (raw.promptTokens ?? 0),
+    completionTokens: total.completionTokens + (raw.completionTokens ?? 0),
+    totalTokens: total.totalTokens + (raw.totalTokens ?? 0),
+  };
+}
+
 export interface ProviderResult {
   text: string;
   model: string;
   latencyMs: number;
-  rawUsage?: { promptTokens: number; completionTokens: number; totalTokens: number };
+  rawUsage?: ProviderUsage;
 }
 
 export interface LlmProvider {

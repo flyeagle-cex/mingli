@@ -6,7 +6,7 @@
  */
 import type { KnowledgeBase } from '@fate-platform/knowledge-core';
 import type { AstrologyChartData, AstrologyFeatureSet, AstrologyInterpretation, AstrologyEvidenceItem, AstrologyCitationRef } from '@fate-platform/schemas';
-import { DeepSeekProvider, StubProvider, type LlmProvider } from '../provider.js';
+import { DeepSeekProvider, StubProvider, addProviderUsage, type LlmProvider, type ProviderUsage } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { retrieveAstrologyEvidence, PLANET_ZH, SIGN_ZH } from './retrieval.js';
 import { checkAstrologyConsistency } from './consistency.js';
@@ -120,7 +120,7 @@ const SYSTEM_POLICY = [
 export async function runAstrologyInterpretation(
   input: AstrologyInterpretInput,
   deps: AstrologyInterpretDeps = {},
-): Promise<{ interpretation: AstrologyInterpretation; evidence: AstrologyEvidenceItem[] }> {
+): Promise<{ interpretation: AstrologyInterpretation; evidence: AstrologyEvidenceItem[]; usage?: ProviderUsage }> {
   const provider = deps.provider ?? new DeepSeekProvider();
   const skill = deps.skill ?? loadAstrologySkill();
   const evidence = retrieveAstrologyEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.chart, input.features);
@@ -148,7 +148,9 @@ export async function runAstrologyInterpretation(
     { role: 'user' as const, content: input.question ?? '请解读我的 Natal Chart。' },
   ];
   const started = Date.now();
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 3000, timeoutMs: 60000 });
+    let usage: ProviderUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 3000, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, result.rawUsage);
   let parsed = parseModelJson(result.text);
   if (parsed === null) parsed = parseModelJson(result.text.replace(/^\s*\`\`\`[a-z]*\s*/, '').replace(/\`\`\`\s*$/, ''));
   let issues = validateAstrologyInterpretation(parsed, input);
@@ -157,6 +159,7 @@ export async function runAstrologyInterpretation(
     repairCount = 1;
     const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:featureIds 只能用合法引用;ruleIds 只能从 knowledge_entries 复制;不得与 chart_facts 冲突;只输出 JSON。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 3000, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, repairResult.rawUsage);
     parsed = parseModelJson(repairResult.text);
     issues = validateAstrologyInterpretation(parsed, input);
   }
@@ -177,7 +180,7 @@ export async function runAstrologyInterpretation(
   if (hasError) {
     throw new Error('Astrology consistency 检查失败: ' + consistencyIssues.map((i) => i.code).join(', '));
   }
-  return { interpretation: interp, evidence: evidence.items };
+  return { interpretation: interp, evidence: evidence.items, usage };
 }
 
 function validateAstrologyInterpretation(parsed: unknown, input: AstrologyInterpretInput) {

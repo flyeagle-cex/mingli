@@ -6,7 +6,7 @@
  */
 import type { KnowledgeBase } from '@fate-platform/knowledge-core';
 import type { BaziChartData, BaziFeatureSet, BaziEvidenceItem } from '@fate-platform/schemas';
-import { DeepSeekProvider, type LlmProvider } from '../provider.js';
+import { DeepSeekProvider, addProviderUsage, type LlmProvider, type ProviderUsage } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { loadBaziSkill, BAZI_SKILL_VERSION, BAZI_KNOWLEDGE_VERSION } from './interpretation.js';
 import { retrieveBaziEvidence } from './retrieval.js';
@@ -32,6 +32,8 @@ export interface BaziChatResponse {
   evidenceRefs: string[];
   warnings: string[];
   metadata: { model: string; provider: string; skillVersion: string; knowledgeVersion: string; latencyMs: number };
+  /** Stage 8-C 计量:累计 provider 真实用量(边界短路时缺省) */
+  usage?: ProviderUsage;
 }
 
 export async function runBaziChat(
@@ -83,7 +85,9 @@ export async function runBaziChat(
     { role: 'user' as const, content: input.question },
   ];
   const started = Date.now();
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+    let usage: ProviderUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, result.rawUsage);
   let parsed = parseModelJson(result.text);
   const ok = (p: unknown) => {
     if (!p || typeof p !== 'object') return false;
@@ -93,6 +97,7 @@ export async function runBaziChat(
   if (!ok(parsed)) {
     const repair = '上次输出未通过校验。修复:只输出 JSON;不得与 chart_facts 冲突;不得重新排盘;不得注入 astrology 证据;十神只能照抄 features;不得输出格局/喜用神/身强身弱。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 900, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, repairResult.rawUsage);
     parsed = parseModelJson(repairResult.text);
   }
   if (!ok(parsed)) throw new Error('Bazi chat 校验失败');
@@ -106,5 +111,6 @@ export async function runBaziChat(
       skillVersion: BAZI_SKILL_VERSION, knowledgeVersion: BAZI_KNOWLEDGE_VERSION,
       latencyMs: Date.now() - started,
     },
+    usage,
   };
 }

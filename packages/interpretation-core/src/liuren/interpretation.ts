@@ -6,7 +6,7 @@
  */
 import type { KnowledgeBase } from '@fate-platform/knowledge-core';
 import type { LiurenChartData, LiurenFeatureSet, LiurenInterpretation, LiurenEvidenceItem, LiurenCitationRef, LiurenInterpretationSection } from '@fate-platform/schemas';
-import { DeepSeekProvider, type LlmProvider } from '../provider.js';
+import { DeepSeekProvider, StubProvider, addProviderUsage, type LlmProvider, type ProviderUsage } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { retrieveLiurenEvidence } from './retrieval.js';
 import { checkLiurenConsistency } from './consistency.js';
@@ -155,7 +155,7 @@ function coerceSections(parsed: unknown): unknown {
 export async function runLiurenInterpretation(
   input: LiurenInterpretInput,
   deps: LiurenInterpretDeps = {},
-): Promise<{ interpretation: LiurenInterpretation; evidence: LiurenEvidenceItem[] }> {
+): Promise<{ interpretation: LiurenInterpretation; evidence: LiurenEvidenceItem[]; usage?: ProviderUsage }> {
   const provider = deps.provider ?? new DeepSeekProvider();
   const skill = deps.skill ?? loadLiurenSkill();
   const topic = resolveTopic(input.topic, input.question);
@@ -193,7 +193,9 @@ export async function runLiurenInterpretation(
   const started = Date.now();
   // Stage 6-K:按深度给 token 预算(deep 1800-3000 字需要更大输出空间)
   const maxTokens = mode === 'deep' ? 8000 : mode === 'standard' ? 5000 : 1600;
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+    let usage: ProviderUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+const result = await provider.complete(messages, { temperature: 0.4, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+  usage = addProviderUsage(usage, result.rawUsage);
   let parsed = coerceSections(parseModelJson(result.text));
   if (parsed === null) parsed = parseModelJson(result.text.replace(/^s*```[a-z]*s*/, '').replace(/```s*$/, ''));
   let issues = validateLiurenInterpretation(parsed, input);
@@ -203,6 +205,7 @@ export async function runLiurenInterpretation(
     repairCount = 1;
     const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:featureIds 只能用白名单;ruleIds 只能从 knowledge_entries 复制(仅 liuren.*);不得修改天地盘/四课/三传;不得起课;五行生克只能引用 transmission_relations/lesson_relations;六亲/天将/旬空只能照抄 deterministic Features;不得引入神煞/流年/应期;topicSections 按 TOPIC sections 输出;只输出 JSON。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+  usage = addProviderUsage(usage, repairResult.rawUsage);
     parsed = coerceSections(parseModelJson(repairResult.text));
     issues = validateLiurenInterpretation(parsed, input);
   }
@@ -228,6 +231,7 @@ export async function runLiurenInterpretation(
       regenCount = 1;
       const regenMsg = '上次输出通过 JSON 校验但守卫拒绝(' + consistencyIssues.map((i) => i.code + ':' + i.message).slice(0, 4).join('; ') + ')。请按上述具体冲突修正后重新输出完整 JSON:不得修改天地盘/四课/三传;五行生克/六亲/天将/旬空只能照抄 deterministic features;不得引入神煞/流年/应期;只输出 JSON。';
       const regenResult = await provider.complete([...messages, { role: 'user', content: regenMsg }], { temperature: 0.2, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+  usage = addProviderUsage(usage, regenResult.rawUsage);
       const regenParsed = coerceSections(parseModelJson(regenResult.text));
       const regenIssues = validateLiurenInterpretation(regenParsed, input);
       if (isOk(regenParsed, regenIssues)) {
@@ -246,13 +250,13 @@ export async function runLiurenInterpretation(
             latencyMs: Date.now() - started,
             checks: { consistencyPass: true, citationPass: true },
           };
-          return { interpretation: regenInterp, evidence: evidence.items };
+          return { interpretation: regenInterp, evidence: evidence.items, usage };
         }
       }
     }
     throw new Error('Liuren consistency 检查失败: ' + consistencyIssues.map((i) => i.code).join(', '));
   }
-  return { interpretation: interp, evidence: evidence.items };
+  return { interpretation: interp, evidence: evidence.items, usage };
 }
 
 function validateLiurenInterpretation(parsed: unknown, input: LiurenInterpretInput) {

@@ -6,7 +6,7 @@
  */
 import type { KnowledgeBase } from '@fate-platform/knowledge-core';
 import type { LiurenChartData, LiurenFeatureSet, LiurenEvidenceItem } from '@fate-platform/schemas';
-import { DeepSeekProvider, type LlmProvider } from '../provider.js';
+import { DeepSeekProvider, addProviderUsage, type LlmProvider, type ProviderUsage } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { loadLiurenSkill, LIUREN_SKILL_VERSION, LIUREN_KNOWLEDGE_VERSION } from './interpretation.js';
 import { classifyDecisionIntent, DECISION_BOUNDARY_POLICY } from '../decision-boundary.js';
@@ -31,6 +31,8 @@ export interface LiurenChatResponse {
   evidenceRefs: string[];
   warnings: string[];
   metadata: { model: string; provider: string; skillVersion: string; knowledgeVersion: string; latencyMs: number };
+  /** Stage 8-C 计量:累计 provider 真实用量(边界短路时缺省) */
+  usage?: ProviderUsage;
 }
 
 export async function runLiurenChat(
@@ -85,7 +87,9 @@ export async function runLiurenChat(
     { role: 'user' as const, content: input.question },
   ];
   const started = Date.now();
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+    let usage: ProviderUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, result.rawUsage);
   let parsed = parseModelJson(result.text);
   const ok = (p: unknown) => {
     if (!p || typeof p !== 'object') return false;
@@ -95,6 +99,7 @@ export async function runLiurenChat(
   if (!ok(parsed)) {
     const repair = '上次输出未通过校验。修复:只输出 JSON;不得修改四课/三传;不得重新起课;不得注入 astrology/bazi 证据;五行生克/六亲/天将/旬空只能照抄 deterministic features;不得引入神煞/流年/应期。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 900, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, repairResult.rawUsage);
     parsed = parseModelJson(repairResult.text);
   }
   if (!ok(parsed)) throw new Error('Liuren chat 校验失败');
@@ -108,5 +113,6 @@ export async function runLiurenChat(
       skillVersion: LIUREN_SKILL_VERSION, knowledgeVersion: LIUREN_KNOWLEDGE_VERSION,
       latencyMs: Date.now() - started,
     },
+    usage,
   };
 }

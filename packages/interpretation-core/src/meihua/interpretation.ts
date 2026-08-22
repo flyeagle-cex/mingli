@@ -6,7 +6,7 @@
  */
 import type { KnowledgeBase } from '@fate-platform/knowledge-core';
 import type { MeihuaDivinationState, MeihuaFeatureSet, MeihuaInterpretation, MeihuaEvidenceItem, MeihuaCitationRef, MeihuaInterpretationSection } from '@fate-platform/schemas';
-import { DeepSeekProvider, type LlmProvider } from '../provider.js';
+import { DeepSeekProvider, StubProvider, addProviderUsage, type LlmProvider, type ProviderUsage } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { retrieveMeihuaEvidence } from './retrieval.js';
 import { checkMeihuaConsistency } from './consistency.js';
@@ -122,7 +122,7 @@ function coerceSections(parsed: unknown): unknown {
 export async function runMeihuaInterpretation(
   input: MeihuaInterpretInput,
   deps: MeihuaInterpretDeps = {},
-): Promise<{ interpretation: MeihuaInterpretation; evidence: MeihuaEvidenceItem[] }> {
+): Promise<{ interpretation: MeihuaInterpretation; evidence: MeihuaEvidenceItem[]; usage?: ProviderUsage }> {
   const provider = deps.provider ?? new DeepSeekProvider();
   const skill = deps.skill ?? loadMeihuaSkill();
   const topic = resolveTopic(input.topic, input.question);
@@ -160,7 +160,9 @@ export async function runMeihuaInterpretation(
   const started = Date.now();
   // Stage 6-K:按深度给 token 预算(deep 1800-3000 字需要更大输出空间)
   const maxTokens = mode === 'deep' ? 8000 : mode === 'standard' ? 5000 : 1600;
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+    let usage: ProviderUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+const result = await provider.complete(messages, { temperature: 0.4, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+  usage = addProviderUsage(usage, result.rawUsage);
   let parsed = coerceSections(parseModelJson(result.text));
   if (parsed === null) parsed = parseModelJson(result.text.replace(/^\s*\`\`\`[a-z]*\s*/, '').replace(/\`\`\`\s*$/, ''));
   let issues = validateMeihuaInterpretation(parsed, input);
@@ -170,6 +172,7 @@ export async function runMeihuaInterpretation(
     repairCount = 1;
     const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:divinationId 必须为盘面 divinationId;featureIds 只能用白名单;ruleIds 只能从 knowledge_entries 复制(仅 meihua.*);不得起卦/改卦;summary 不超过 4 句且不得重复各节内容;topicSections 按 TOPIC sections 输出;只输出 JSON。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+  usage = addProviderUsage(usage, repairResult.rawUsage);
     parsed = coerceSections(parseModelJson(repairResult.text));
     issues = validateMeihuaInterpretation(parsed, input);
   }
@@ -196,6 +199,7 @@ export async function runMeihuaInterpretation(
       regenCount = 1;
       const regenMsg = '上次输出通过 JSON 校验但守卫拒绝(' + consistencyIssues.map((i) => i.code + ':' + i.message).slice(0, 4).join('; ') + ')。请按上述具体冲突修正后重新输出完整 JSON:不得起卦/改卦;不得改变本卦/动爻/变卦/互卦/体用;只输出 JSON。';
       const regenResult = await provider.complete([...messages, { role: 'user', content: regenMsg }], { temperature: 0.2, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+  usage = addProviderUsage(usage, regenResult.rawUsage);
       const regenParsed = coerceSections(parseModelJson(regenResult.text));
       const regenIssues = validateMeihuaInterpretation(regenParsed, input);
       if (isOk(regenParsed, regenIssues)) {
@@ -215,13 +219,13 @@ export async function runMeihuaInterpretation(
             latencyMs: Date.now() - started,
             checks: { consistencyPass: true, citationPass: true },
           };
-          return { interpretation: regenInterp, evidence: evidence.items };
+          return { interpretation: regenInterp, evidence: evidence.items, usage };
         }
       }
     }
     throw new Error('Meihua consistency 检查失败: ' + consistencyIssues.map((i) => i.code).join(', '));
   }
-  return { interpretation: interp, evidence: evidence.items };
+  return { interpretation: interp, evidence: evidence.items, usage };
 }
 
 function validateMeihuaInterpretation(parsed: unknown, input: MeihuaInterpretInput) {

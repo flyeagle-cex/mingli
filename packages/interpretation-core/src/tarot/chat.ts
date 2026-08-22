@@ -6,7 +6,7 @@
 import type { KnowledgeBase } from '@fate-platform/knowledge-core';
 import type { TarotDrawState, TarotFeatureSet, TarotEvidenceItem } from '@fate-platform/schemas';
 import { getTarotCard } from '@fate-platform/method-core';
-import { DeepSeekProvider, type LlmProvider } from '../provider.js';
+import { DeepSeekProvider, addProviderUsage, type LlmProvider, type ProviderUsage } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { loadTarotSkill, TAROT_SKILL_VERSION, TAROT_KNOWLEDGE_VERSION } from './interpretation.js';
 import { retrieveTarotEvidence } from './retrieval.js';
@@ -25,6 +25,8 @@ export interface TarotChatResponse {
   evidenceRefs: string[];
   warnings: string[];
   metadata: { model: string; provider: string; skillVersion: string; knowledgeVersion: string; latencyMs: number };
+  /** Stage 8-C 计量:累计 provider 真实用量(边界短路时缺省) */
+  usage?: ProviderUsage;
 }
 
 export async function runTarotChat(
@@ -52,7 +54,9 @@ export async function runTarotChat(
     { role: 'user' as const, content: input.question },
   ];
   const started = Date.now();
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+    let usage: ProviderUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, result.rawUsage);
   let parsed = parseModelJson(result.text);
   const ok = (p: unknown) => {
     if (!p || typeof p !== 'object') return false;
@@ -62,6 +66,7 @@ export async function runTarotChat(
   if (!ok(parsed)) {
     const repair = '上次输出未通过校验。修复:只输出 JSON;不得重新抽牌;不得修改牌面/正逆位/位置;不得注入其他方法证据。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 900, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, repairResult.rawUsage);
     parsed = parseModelJson(repairResult.text);
   }
   if (!ok(parsed)) throw new Error('Tarot chat 校验失败');
@@ -75,5 +80,6 @@ export async function runTarotChat(
       skillVersion: TAROT_SKILL_VERSION, knowledgeVersion: TAROT_KNOWLEDGE_VERSION,
       latencyMs: Date.now() - started,
     },
+    usage,
   };
 }

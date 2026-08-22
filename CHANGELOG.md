@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## 2026-08-22 — Stage 8-C: Commercialization & Usage Economy(商业化与使用经济)
+
+- Plan & Entitlement:plans/user_plans;注册默认 FREE;role ≠ plan(ADMIN 不自动无限);集中 EntitlementService;
+- Free Quota:UTC 自然日周期;先免费额度后 Credits;失败释放不吞额度;匿名=FREE 限免、无钱包;
+- Credit Wallet:整数 credits;credit_accounts(投影)+ credit_ledger(经济真相,DB trigger 禁 UPDATE/DELETE,补偿条目);
+- Usage Protocol:RESERVED→CONFIRMED/RELEASED/FAILED 状态机;(user_id,idempotency_key) UNIQUE;FOR UPDATE 并发;20 并发实测恰好 5 成功/无负余额;幂等重放不二次扣费;AI 失败 RELEASED+REFUND 余额复原(无-key 故障服务器实测);
+- Metering:interpret(READING_STANDARD)+chat(CHAT_FOLLOWUP)计量;create/history/favorite/share 零成本;Idempotency-Key header;
+- Cost Accounting:model_cost_versions(CONFIG_REQUIRED 不猜价);真实 DeepSeek token 透传(计量边界 additive:provider/method-registry/5×interpretation/5×chat/5×runtime/lifecycle);cost_status ACTUAL/UNKNOWN/USAGE_METADATA_UNAVAILABLE;
+- Admin:商业总览/用户经济查询/审计授信(理由必填+actor);/admin 扩展;普通用户/匿名授信 403/4xx 实测;
+- User:/account/usage 页 + usage/ledger API;明确「平台内部额度,暂不支持真钱充值」;
+- 对账:reconcile-usage.mjs(dry-run 默认;stale RESERVED 回收;余额=ledger 投影校验);实测 0 问题;
+- 数据库:002_commercial.sql(7 表+约束+索引+不可变 trigger)+ 002b seed(生产安全);备份/恢复含经济表,经济 hash 两库一致;
+- 验证:verify-stage8c PASS 22/FAIL 0(真实 PG + 真实 HTTP + 真实模型 interpret token 2856/1445);46 脚本全量回归 PASS;lint/typecheck/build/diff-check/秘密扫描 PASS;vitest BLOCKED(沙箱 EPERM,继承);
+- ADR-024(Plan/Entitlement)/ADR-025(Ledger)/ADR-026(Usage 协议)/ADR-027(定价版本)/ADR-028(成本核算);docs/stage8c/*(10)+ STAGE8D_PAYMENT_BOUNDARY;
+- Calculator/Knowledge/Skill/Fact Contract:unchanged(计量边界 additive 透传除外,§107 文档化);无真实支付/无新 Method/无云账户;
+- Warnings:Redis 真实服务验证继承 8-B BLOCKED;模型成本 CONFIG_REQUIRED(未配官方价);test 环境 FREE/MEMBER 额度 ×100(仅测试);
+- Next stage:Stage 8-D — Real Payments & Membership Purchase(需下一条明确指令)。
+
 ## 2026-08-21 — Stage 8-B: Real Production Services Integration(真实 PostgreSQL + Redis 基础设施)
 
 - PostgreSQL 真实集成:官方 14.23 二进制(initdb/postgres.exe 实跑)+ node-postgres PostgresSqlDriver(冻结 SqlDriver 契约/参数化/Pool/事务);scram-sha-256 口令(28P01 实测);schema 7 表/PK/UNIQUE/CHECK/FK/索引 + 负向 + 级联全部实测;

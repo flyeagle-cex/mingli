@@ -4,6 +4,7 @@
  */
 import type { ReadingRepository, PlatformReadingRecord } from './repository.js';
 import type { PlatformObserver } from './observability.js';
+import type { ProviderUsage } from '../provider.js';
 
 /** 方法能力声明(与 Capability Matrix 一致,§74) */
 export interface MethodCapabilities {
@@ -35,9 +36,9 @@ export interface MethodRuntime {
     promptVersion?: string;
   }>;
   /** 解释(读 chart + features;不重排) */
-  interpret(input: { reading: PlatformReadingRecord; question?: string; mode?: string; topic?: string }, observer: PlatformObserver): Promise<{ interpretation: unknown; evidenceRefs: string[]; featureIds: string[]; consistencyResult: boolean; model: string; provider?: string; skillVersion?: string; knowledgeVersion?: string; promptVersion?: string }>;
+  interpret(input: { reading: PlatformReadingRecord; question?: string; mode?: string; topic?: string }, observer: PlatformObserver): Promise<{ interpretation: unknown; evidenceRefs: string[]; featureIds: string[]; consistencyResult: boolean; model: string; provider?: string; skillVersion?: string; knowledgeVersion?: string; promptVersion?: string; usage?: ProviderUsage }>;
   /** 追问(同一 chart;query-aware evidence) */
-  chat(input: { reading: PlatformReadingRecord; question: string; topic?: string }, observer: PlatformObserver): Promise<{ message: string; evidenceRefs: string[]; featureIds: string[] }>;
+  chat(input: { reading: PlatformReadingRecord; question: string; topic?: string }, observer: PlatformObserver): Promise<{ message: string; evidenceRefs: string[]; featureIds: string[]; usage?: ProviderUsage }>;
 }
 
 const registry = new Map<string, MethodRuntime>();

@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { Container, Section } from '@fate-platform/ui';
 import { requireAdmin } from '@/server/auth';
 import { readingMetaStore, feedbackStore, errorStore } from '@/server/stores';
+import { usageSummaryToday, costSummaryToday } from '@/server/economy/usage-service';
+import { getSqlDriver } from '@/server/db/sql-driver';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,6 +17,10 @@ export default async function AdminPage() {
 
   const allMeta = await readingMetaStore.list();
   const readings = allMeta.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 30);
+  const commercial = await usageSummaryToday();
+  const cost = await costSummaryToday();
+  const econTotals = await getSqlDriver().query("SELECT (SELECT count(*)::int FROM users) AS users, (SELECT count(*)::int FROM usage_records) AS usage_total, (SELECT count(*)::int FROM credit_ledger WHERE entry_type='GRANT') AS grants, (SELECT count(*)::int FROM credit_ledger WHERE entry_type='REFUND') AS refunds");
+  const econ = econTotals[0] as Record<string, unknown>;
   const feedback = await feedbackStore.readLines?.(30) ?? [];
   const errors = await errorStore.readLines?.(30) ?? [];
 
@@ -23,6 +29,17 @@ export default async function AdminPage() {
       <Container size="lg">
         <h1 className="font-serif text-display-sm font-semibold text-text-primary">运营监控</h1>
         <p className="mt-2 text-body-sm text-text-muted">仅管理员可见 · 页面禁止索引 · 数据为最小必要展示</p>
+
+        <section className="ink-panel mt-6 p-5">
+          <h3 className="font-serif text-heading-sm font-semibold text-text-primary">商业概览(Stage 8-C)</h3>
+          <div className="mt-3 grid gap-3 sm:grid-cols-4">
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">今日确认解读</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{commercial.reading}</div></div>
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">今日确认追问</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{commercial.chat}</div></div>
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">授信 / 返还</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{Number(econ.grants)} / {Number(econ.refunds)}</div></div>
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">今日 Token(入/出)</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{cost.inputTokens} / {cost.outputTokens}</div></div>
+          </div>
+          <p className="mt-2 text-body-sm text-text-muted">模型成本:CONFIG_REQUIRED(未配置官方价格前不显示虚假成本数字,§31)。无 Revenue/GMV —— 本阶段无真实支付。授信请走 POST /api/admin/commercial/grant(服务端 ADMIN 校验 + ledger 审计)。</p>
+        </section>
 
         <section className="ink-panel mt-6 p-5">
           <h3 className="font-serif text-heading-sm font-semibold text-text-primary">概览</h3>

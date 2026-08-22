@@ -5,7 +5,7 @@
  */
 import type { KnowledgeBase } from '@fate-platform/knowledge-core';
 import type { MeihuaDivinationState, MeihuaFeatureSet, MeihuaEvidenceItem } from '@fate-platform/schemas';
-import { DeepSeekProvider, type LlmProvider } from '../provider.js';
+import { DeepSeekProvider, addProviderUsage, type LlmProvider, type ProviderUsage } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { loadMeihuaSkill, MEIHUA_SKILL_VERSION, MEIHUA_KNOWLEDGE_VERSION } from './interpretation.js';
 import { classifyDecisionIntent, DECISION_BOUNDARY_POLICY } from '../decision-boundary.js';
@@ -30,6 +30,8 @@ export interface MeihuaChatResponse {
   evidenceRefs: string[];
   warnings: string[];
   metadata: { model: string; provider: string; skillVersion: string; knowledgeVersion: string; latencyMs: number };
+  /** Stage 8-C 计量:累计 provider 真实用量(边界短路时缺省) */
+  usage?: ProviderUsage;
 }
 
 export async function runMeihuaChat(
@@ -84,7 +86,9 @@ export async function runMeihuaChat(
     { role: 'user' as const, content: input.question },
   ];
   const started = Date.now();
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+    let usage: ProviderUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, result.rawUsage);
   let parsed = parseModelJson(result.text);
   const ok = (p: unknown) => {
     if (!p || typeof p !== 'object') return false;
@@ -94,6 +98,7 @@ export async function runMeihuaChat(
   if (!ok(parsed)) {
     const repair = '上次输出未通过校验。修复:只输出 JSON;不得重新起卦;不得修改卦象/动爻;不得注入其他方法证据;不得判断具体应期/外应。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 900, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, repairResult.rawUsage);
     parsed = parseModelJson(repairResult.text);
   }
   if (!ok(parsed)) throw new Error('Meihua chat 校验失败');
@@ -107,5 +112,6 @@ export async function runMeihuaChat(
       skillVersion: MEIHUA_SKILL_VERSION, knowledgeVersion: MEIHUA_KNOWLEDGE_VERSION,
       latencyMs: Date.now() - started,
     },
+    usage,
   };
 }

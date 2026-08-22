@@ -1,3 +1,4 @@
+- 2026-08-22 **Stage 8-C**:商业化与使用经济 — Plan/Entitlement/免费额度(UTC 日)/整数 Credits/不可变 Ledger(DB trigger)/Usage 状态机+幂等+并发保护/失败补偿退款/DeepSeek 真实 token 成本核算(CONFIG_REQUIRED)/计量接入 interpret+chat(Truth 层仅计量边界 additive 修改)/用户 usage UI/admin 商业看板+审计授信/reconcile/备份恢复含经济表+经济 hash;verify-stage8c **PASS 22/FAIL 0**;全量回归+门禁;ADR-024~028;docs/stage8c/*(10);**PASS_WITH_WARNINGS / READY_FOR_STAGE8D**(Redis 继承 BLOCKED;支付未实现属预期)。
 - 2026-08-21 **Stage 8-B**:真实生产服务集成 — 真实 PostgreSQL 14.23(官方二进制)+ 真实 pg_dump/pg_restore 14.9;真实迁移(817 readings,单事务,悬空 feedback 致命回滚→operator 修复→幂等→817/817 hash);备份/恢复往返+非空拒绝;scram 口令;多客户端双进程共享;生产 fail-fast/fail-closed 实测;verify-stage8b PASS 13/BLOCKED 1(Redis 沙箱无 server)+ 全量回归;ADR-021/022/023;docs/stage8b/*;**PASS_WITH_WARNINGS / READY_FOR_STAGE8C(Redis 真实服务验证待用户本机执行)**。
 - 2026-08-19 **Stage 8-A**:生产基础设施加固 — SqlDriver/Postgres schema/迁移 dry-run/备份恢复/RateLimit+Cache 接口/nonce CSP/share 真实 404/生产 env fail-fast/health+observability;verify-stage8a 26/26 + 前序 45/45 回归 + lint/typecheck/build/diff-check PASS;PG/Redis 真实集成 BLOCKED_BY_ENVIRONMENT(§70 如实标注);**PASS_WITH_WARNINGS / READY_FOR_STAGE8B**。
 - 2026-08-16 **Stage 6-K**:东方专题深度解读 — Topic Router + Capability Registry + Fact Contract;三 Method × 5 主题 × 3 深度;Liuren 六亲/旬空/三传天将(ADR-016);Bazi 十神/五行守卫 + 格局/喜用神 fail closed;timing 能力边界;UI 专题/深度选择器(不重新排盘);16 条 Topic Knowledge;44 verify + e2e-stage6k 16 checks(真实 DeepSeek 12+)全 PASS;**PASS_WITH_WARNINGS / READY_FOR_STAGE7**。
@@ -7,6 +8,7 @@
 
 ## Current Stage
 
+**Stage 8-C — Commercialization & Usage Economy(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8D;Plan/Entitlement/免费额度/整数 Credits/不可变 Ledger/Usage 保留协议(幂等+并发+失败退款)/DeepSeek token 成本核算;真实 PG 全链路 verify-stage8c 22/22;46 脚本全量回归;lint/typecheck/build/diff-check/秘密扫描 PASS;平台核心零修改(计量边界 additive 透传除外,文档化);无真实支付/无新 Method)**
 **Stage 8-B — Real Production Services Integration(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8C;真实 PostgreSQL 14.23 + pg_dump/pg_restore 14.9 全部实执行;真实迁移 817 readings(悬空 feedback 致命回滚→operator 修复→幂等→817/817 truth hash);备份/恢复往返+非空拒绝+恢复库 hash 比对;scram-sha-256 口令;多客户端双进程共享持久化;生产运行时 fail-fast/死 Redis fail-closed(429)/degraded health 实测;verify-stage8b PASS 13 / BLOCKED_BY_ENVIRONMENT 1(Redis 真实服务,沙箱无 redis-server)+ Stage 7/8-A/前序全量回归 PASS;lint/typecheck/build/diff-check/秘密扫描 PASS;ADR-021/022/023 + docs/stage8b/*(8 文档)+ docker-compose.stage8b.yml;平台核心零修改)**
 **Stage 8-A — Production Infrastructure Hardening(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8B;SqlDriver + PostgreSQL schema + 迁移工具(dry-run 真实执行)+ 备份/恢复(真实往返)+ RateLimit/Cache 接口(Redis adapter contract)+ 生产 env fail-fast + nonce CSP + share 真实 404 + health/observability + 部署文档 + ADR-018/019/020;verify-stage8a 26/26 + 前序 45/45 全回归 + lint/typecheck/build/diff-check PASS;PG/Redis 真实集成 BLOCKED_BY_ENVIRONMENT,§70 如实标注;平台核心零修改;零新依赖)**
 **Stage 7 — Productization(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8;Auth(注册/登录/会话/匿名体验)+ History/Favorites/Share(revoke)/Feedback + Analytics + RateLimit + x-request-id + Admin 监控 + SEO/PWA + 安全加固;零新依赖(ADR-017);Stage 6 全量回归 PASS)**
@@ -18,6 +20,23 @@
 
 
 
+
+## Stage 8-C 进度
+
+- [x] 8-C.1 Audit:docs/stage8c/STAGE8C_AUDIT.md(能力盘点 EXISTS/PARTIAL/MISSING)
+- [x] 8-C.2/8-C.3 Plan/Entitlement/Quota:plans+user_plans;注册默认 FREE;UTC 日额度;test 缩放(文档化)
+- [x] 8-C.4/8-C.5 Credit/ledger:credit_accounts(投影)+credit_ledger(真相;trigger 禁 UPDATE/DELETE;补偿条目)
+- [x] 8-C.6-8-C.10 Usage 协议:RESERVED→CONFIRMED/RELEASED;幂等 UNIQUE;FOR UPDATE 并发;失败补偿退款;reconcile
+- [x] 8-C.7 计量:interpret(READING_STANDARD)+chat(CHAT_FOLLOWUP);create/history/favorite/share 零成本
+- [x] 8-C.8 成本:model_cost_versions(CONFIG_REQUIRED);真实 token usage 透传(计量边界 additive)
+- [x] 8-C.11 滥用保护:并发/幂等/匿名限免/负余额 CHECK;限流(8-B)继续独立生效
+- [x] 8-C.12/8-C.13 UI:/account/usage 页 + /api/account/usage(+ledger);admin 商业总览/用户查询/审计授信 + /admin 扩展
+- [x] 8-C.14 支付边界:STAGE8D_PAYMENT_BOUNDARY.md(仅契约;无 Provider 实现;无假支付路径)
+- [x] 8-C.15 安全:客户端不可信(价格/余额/计划/退款);IDOR/权限实测;经济元数据不含隐私
+- [x] 8-C.16 迁移/seed:002_commercial.sql + 002b seed(生产安全:无假 MEMBER/无 test 额度)+ 历史用户 FREE 回填
+- [x] 8-C.17 门禁:verify-stage8c 22/22;备份/恢复含经济表 + 经济 hash 一致;全量回归;工程门禁
+- [x] docs/stage8c/*(10)+ ADR-024~028
+- [x] 边界:Calculator/Knowledge/Skill 零修改;计量边界 additive 透传文档化(§107)
 
 ## Stage 8-B 进度
 

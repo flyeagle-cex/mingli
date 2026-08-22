@@ -111,7 +111,7 @@ export async function interpretReading(opts: InterpretReadingOptions): Promise<P
   if (!runtime) throw new PlatformErrorImpl({ code: 'METHOD_NOT_FOUND', message: 'Method 未注册', status: 404 });
   observer.emit({ event: PLATFORM_EVENTS.INTERPRET_START, level: 'info', readingId: opts.reading.readingId });
   const timeoutMs = opts.modelTimeoutMs ?? 60000;
-  let result: { interpretation: unknown; evidenceRefs: string[]; featureIds: string[]; consistencyResult: boolean; model: string; provider?: string; skillVersion?: string; knowledgeVersion?: string; promptVersion?: string } | null = null;
+  let result: { interpretation: unknown; evidenceRefs: string[]; featureIds: string[]; consistencyResult: boolean; model: string; provider?: string; skillVersion?: string; knowledgeVersion?: string; promptVersion?: string; usage?: { promptTokens: number; completionTokens: number; totalTokens: number } } | null = null;
   try {
     result = await withTimeout(
       () => runtime.interpret({ reading: opts.reading, question: opts.question, mode: opts.mode, topic: opts.topic }, observer),
@@ -131,7 +131,7 @@ export async function interpretReading(opts: InterpretReadingOptions): Promise<P
       event: PLATFORM_EVENTS.CONSISTENCY_FAIL,
       level: 'error',
       readingId: opts.reading.readingId,
-      data: { consistency: false, evidenceRefs: result.evidenceRefs.length, featureIds: result.featureIds.length },
+      data: { consistency: false, evidenceRefs: result.evidenceRefs.length, featureIds: result.featureIds.length, usage: result.usage ?? null },
     });
     throw new PlatformErrorImpl({ code: 'CONSISTENCY_FAILED', message: '解释与盘面事实冲突,未作为正常解释输出', status: 422 });
   }
@@ -162,7 +162,7 @@ export async function interpretReading(opts: InterpretReadingOptions): Promise<P
     event: PLATFORM_EVENTS.INTERPRET_SUCCESS,
     level: 'info',
     readingId: opts.reading.readingId, interpretationId: interpRecord.interpretationId,
-    data: { consistency: true, evidenceRefs: result.evidenceRefs.length, featureIds: result.featureIds.length },
+    data: { consistency: true, evidenceRefs: result.evidenceRefs.length, featureIds: result.featureIds.length, usage: result.usage ?? null },
   });
   return updated;
 }
@@ -183,7 +183,7 @@ export async function chatWithReading(opts: ChatReadingOptions): Promise<Platfor
   const runtime = getMethodRuntime(opts.reading.methodId);
   if (!runtime) throw new PlatformErrorImpl({ code: 'METHOD_NOT_FOUND', message: 'Method 未注册', status: 404 });
   observer.emit({ event: PLATFORM_EVENTS.CHAT_START, level: 'info', readingId: opts.reading.readingId });
-  let out: { message: string; evidenceRefs: string[]; featureIds: string[] };
+  let out: { message: string; evidenceRefs: string[]; featureIds: string[]; usage?: { promptTokens: number; completionTokens: number; totalTokens: number } };
   try {
     out = await withTimeout(
       () => runtime.chat({ reading: opts.reading, question: opts.question }, observer),
@@ -204,7 +204,7 @@ export async function chatWithReading(opts: ChatReadingOptions): Promise<Platfor
   };
   const updated = await opts.repository.appendChatMessage(opts.reading.readingId, msg);
   if (!updated) throw new PlatformErrorImpl({ code: 'READING_NOT_FOUND', message: 'Reading 不存在', status: 404 });
-  observer.emit({ event: PLATFORM_EVENTS.CHAT_SUCCESS, level: 'info', readingId: opts.reading.readingId, messageId: msg.messageId, data: { evidenceRefs: msg.evidenceRefs.length } });
+  observer.emit({ event: PLATFORM_EVENTS.CHAT_SUCCESS, level: 'info', readingId: opts.reading.readingId, messageId: msg.messageId, data: { evidenceRefs: msg.evidenceRefs.length, usage: out.usage ?? null } });
   return updated;
 }
 

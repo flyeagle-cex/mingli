@@ -7,7 +7,7 @@
  */
 import type { KnowledgeBase } from '@fate-platform/knowledge-core';
 import type { BaziChartData, BaziFeatureSet, BaziInterpretation, BaziEvidenceItem, BaziCitationRef, BaziInterpretationSection } from '@fate-platform/schemas';
-import { DeepSeekProvider, StubProvider, type LlmProvider } from '../provider.js';
+import { DeepSeekProvider, StubProvider, addProviderUsage, type LlmProvider, type ProviderUsage } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { retrieveBaziEvidence } from './retrieval.js';
 import { checkBaziConsistency } from './consistency.js';
@@ -130,7 +130,7 @@ function coerceSections(parsed: unknown): unknown {
 export async function runBaziInterpretation(
   input: BaziInterpretInput,
   deps: BaziInterpretDeps = {},
-): Promise<{ interpretation: BaziInterpretation; evidence: BaziEvidenceItem[] }> {
+): Promise<{ interpretation: BaziInterpretation; evidence: BaziEvidenceItem[]; usage?: ProviderUsage }> {
   const provider = deps.provider ?? new DeepSeekProvider();
   const skill = deps.skill ?? loadBaziSkill();
   const topic = resolveTopic(input.topic, input.question);
@@ -168,7 +168,9 @@ export async function runBaziInterpretation(
   const started = Date.now();
   // Stage 6-K:按深度给 token 预算(deep 1800-3000 字需要更大输出空间)
   const maxTokens = mode === 'deep' ? 8000 : mode === 'standard' ? 5000 : 1600;
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+    let usage: ProviderUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+const result = await provider.complete(messages, { temperature: 0.4, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+  usage = addProviderUsage(usage, result.rawUsage);
   let parsed = coerceSections(parseModelJson(result.text));
   if (parsed === null) parsed = parseModelJson(result.text.replace(/^s*```[a-z]*s*/, '').replace(/```s*$/, ''));
   let issues = validateBaziInterpretation(parsed, input);
@@ -178,6 +180,7 @@ export async function runBaziInterpretation(
     repairCount = 1;
     const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:featureIds 只能用白名单;ruleIds 只能从 knowledge_entries 复制(仅 bazi.*);不得与 chart_facts 冲突;不得修改四柱/日主;十神只能照抄 deterministic ten_gods;不得输出格局/喜用神/身强身弱;topicSections 按 TOPIC sections 输出;只输出 JSON。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+  usage = addProviderUsage(usage, repairResult.rawUsage);
     parsed = coerceSections(parseModelJson(repairResult.text));
     issues = validateBaziInterpretation(parsed, input);
   }
@@ -203,6 +206,7 @@ export async function runBaziInterpretation(
       regenCount = 1;
       const regenMsg = '上次输出通过 JSON 校验但守卫拒绝(' + consistencyIssues.map((i) => i.code + ':' + i.message).slice(0, 4).join('; ') + ')。请按上述具体冲突修正后重新输出完整 JSON:不得修改四柱/日主;十神只能照抄 deterministic ten_gods;不得输出格局/喜用神/身强身弱;只输出 JSON。';
       const regenResult = await provider.complete([...messages, { role: 'user', content: regenMsg }], { temperature: 0.2, maxTokens, timeoutMs: mode === 'deep' ? 90000 : 60000 });
+  usage = addProviderUsage(usage, regenResult.rawUsage);
       const regenParsed = coerceSections(parseModelJson(regenResult.text));
       const regenIssues = validateBaziInterpretation(regenParsed, input);
       if (isOk(regenParsed, regenIssues)) {
@@ -221,13 +225,13 @@ export async function runBaziInterpretation(
             latencyMs: Date.now() - started,
             checks: { consistencyPass: true, citationPass: true },
           };
-          return { interpretation: regenInterp, evidence: evidence.items };
+          return { interpretation: regenInterp, evidence: evidence.items, usage };
         }
       }
     }
     throw new Error('Bazi consistency 检查失败: ' + consistencyIssues.map((i) => i.code).join(', '));
   }
-  return { interpretation: interp, evidence: evidence.items };
+  return { interpretation: interp, evidence: evidence.items, usage };
 }
 
 function validateBaziInterpretation(parsed: unknown, input: BaziInterpretInput) {

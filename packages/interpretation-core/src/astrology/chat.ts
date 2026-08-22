@@ -3,7 +3,7 @@
  */
 import type { KnowledgeBase } from '@fate-platform/knowledge-core';
 import type { AstrologyChartData, AstrologyFeatureSet } from '@fate-platform/schemas';
-import { DeepSeekProvider, type LlmProvider } from '../provider.js';
+import { DeepSeekProvider, addProviderUsage, type LlmProvider, type ProviderUsage } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { loadAstrologySkill, ASTROLOGY_SKILL_VERSION, ASTROLOGY_KNOWLEDGE_VERSION } from './interpretation.js';
 import { retrieveAstrologyEvidence } from './retrieval.js';
@@ -23,6 +23,8 @@ export interface AstrologyChatResponse {
   evidenceRefs: string[];
   warnings: string[];
   metadata: { model: string; provider: string; skillVersion: string; knowledgeVersion: string; latencyMs: number };
+  /** Stage 8-C 计量:累计 provider 真实用量(边界短路时缺省) */
+  usage?: ProviderUsage;
 }
 
 const ASC_ZH: Record<string, string> = { aries: '白羊座', taurus: '金牛座', gemini: '双子座', cancer: '巨蟹座', leo: '狮子座', virgo: '处女座', libra: '天秤座', scorpio: '天蝎座', sagittarius: '射手座', capricorn: '摩羯座', aquarius: '水瓶座', pisces: '双鱼座' };
@@ -53,7 +55,9 @@ export async function runAstrologyChat(
     { role: 'user' as const, content: input.question },
   ];
   const started = Date.now();
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+    let usage: ProviderUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 900, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, result.rawUsage);
   let parsed = parseModelJson(result.text);
   const ok = (p: unknown) => {
     if (!p || typeof p !== 'object') return false;
@@ -64,6 +68,7 @@ export async function runAstrologyChat(
     const guard = chatGuard(parsed, input);
     const repair = '上次输出未通过校验(' + (guard.join(',') || 'INVALID') + ')。修复:只输出 JSON;不得与 chart_facts 冲突;不得重新排盘。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 900, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, repairResult.rawUsage);
     parsed = parseModelJson(repairResult.text);
   }
   if (!ok(parsed)) throw new Error('Astrology chat 校验失败');
@@ -77,6 +82,7 @@ export async function runAstrologyChat(
       skillVersion: ASTROLOGY_SKILL_VERSION, knowledgeVersion: ASTROLOGY_KNOWLEDGE_VERSION,
       latencyMs: Date.now() - started,
     },
+    usage,
   };
 }
 

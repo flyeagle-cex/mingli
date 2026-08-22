@@ -7,6 +7,7 @@ export * from './validate.js';
 export * from './planner.js';
 export * from './prompt.js';
 export * from './provider.js';
+export { DEEPSEEK_DEFAULT_MODEL } from './provider.js';
 export * from './pipeline.js';
 export * from './session.js';
 export * from './chat.js';

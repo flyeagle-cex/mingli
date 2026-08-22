@@ -7,7 +7,7 @@
 import type { KnowledgeBase } from '@fate-platform/knowledge-core';
 import type { TarotDrawState, TarotFeatureSet, TarotInterpretation, TarotEvidenceItem, TarotCitationRef, TarotInterpretationSection } from '@fate-platform/schemas';
 import { getTarotCard } from '@fate-platform/method-core';
-import { DeepSeekProvider, type LlmProvider } from '../provider.js';
+import { DeepSeekProvider, StubProvider, addProviderUsage, type LlmProvider, type ProviderUsage } from '../provider.js';
 import { parseModelJson } from '../validate.js';
 import { retrieveTarotEvidence } from './retrieval.js';
 import { checkTarotConsistency } from './consistency.js';
@@ -97,7 +97,7 @@ const SYSTEM_POLICY = [
 export async function runTarotInterpretation(
   input: TarotInterpretInput,
   deps: TarotInterpretDeps = {},
-): Promise<{ interpretation: TarotInterpretation; evidence: TarotEvidenceItem[] }> {
+): Promise<{ interpretation: TarotInterpretation; evidence: TarotEvidenceItem[]; usage?: ProviderUsage }> {
   const provider = deps.provider ?? new DeepSeekProvider();
   const skill = deps.skill ?? loadTarotSkill();
   const evidence = retrieveTarotEvidence(deps.knowledgeBase ?? ({} as KnowledgeBase), input.draw, input.features);
@@ -125,7 +125,9 @@ export async function runTarotInterpretation(
     { role: 'user' as const, content: input.question ?? '请解读我抽到的牌。' },
   ];
   const started = Date.now();
-  const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 3000, timeoutMs: 60000 });
+    let usage: ProviderUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+const result = await provider.complete(messages, { temperature: 0.4, maxTokens: 3000, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, result.rawUsage);
   let parsed = parseModelJson(result.text);
   if (parsed === null) parsed = parseModelJson(result.text.replace(/^\s*\`\`\`[a-z]*\s*/, '').replace(/\`\`\`\s*$/, ''));
   let issues = validateTarotInterpretation(parsed, input);
@@ -134,6 +136,7 @@ export async function runTarotInterpretation(
     repairCount = 1;
     const repair = '上次输出未通过校验(' + issues.map((i) => i.code).join('; ') + ')。修复:drawId 必须为盘面 drawId;featureIds 只能用白名单;ruleIds 只能从 knowledge_entries 复制(仅 tarot.*);不得抽牌/换牌/改正逆位;只输出 JSON。';
     const repairResult = await provider.complete([...messages, { role: 'user', content: repair }], { temperature: 0.2, maxTokens: 3000, timeoutMs: 60000 });
+  usage = addProviderUsage(usage, repairResult.rawUsage);
     parsed = parseModelJson(repairResult.text);
     issues = validateTarotInterpretation(parsed, input);
   }
@@ -157,7 +160,7 @@ export async function runTarotInterpretation(
   if (hasError) {
     throw new Error('Tarot consistency 检查失败: ' + consistencyIssues.map((i) => i.code).join(', '));
   }
-  return { interpretation: interp, evidence: evidence.items };
+  return { interpretation: interp, evidence: evidence.items, usage };
 }
 
 function validateTarotInterpretation(parsed: unknown, input: TarotInterpretInput) {

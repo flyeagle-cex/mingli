@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { registerUser, createSession } from '@/server/auth';
 import { consumeRateLimit } from '@/server/infra';
+import { assignDefaultPlan } from '@/server/economy/usage-service';
 import { newRequestId } from '@/server/ops';
 
 export const runtime = 'nodejs';
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!user) {
     return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: error ?? '注册失败。' } }, { status: 400, headers: { 'x-request-id': requestId } });
   }
+  await assignDefaultPlan(user.id).catch(() => { /* filesystem 模式无经济层 */ });
   await createSession(user.id);
   return NextResponse.json({ user: { id: user.id, email: user.email, role: user.role } }, { headers: { 'x-request-id': requestId } });
 }
