@@ -18,11 +18,11 @@ function hashPassword(password: string, salt: string): string {
   return scryptSync(password, salt, 64).toString('hex');
 }
 
-export function registerUser(email: string, password: string): { user: User | null; error?: string } {
+export async function registerUser(email: string, password: string): Promise<{ user: User | null; error?: string }> {
   const normalized = email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return { error: '邮箱格式不正确。', user: null };
   if (password.length < 8 || password.length > 128) return { error: '密码长度应为 8-128 位。', user: null };
-  if (userStore.list().some((u) => u.email === normalized)) return { error: '该邮箱已注册。', user: null };
+  if ((await userStore.list()).some((u) => u.email === normalized)) return { error: '该邮箱已注册。', user: null };
   const salt = randomBytes(16).toString('hex');
   const user: User = {
     id: 'user-' + randomUUID(),
@@ -32,13 +32,13 @@ export function registerUser(email: string, password: string): { user: User | nu
     role: getServerEnv().adminEmails.includes(normalized) ? 'admin' : 'user',
     createdAt: new Date().toISOString(),
   };
-  userStore.create(user);
+  await userStore.create(user);
   return { user };
 }
 
-export function loginUser(email: string, password: string): { user: User | null; error?: string } {
+export async function loginUser(email: string, password: string): Promise<{ user: User | null; error?: string }> {
   const normalized = email.trim().toLowerCase();
-  const user = userStore.list().find((u) => u.email === normalized);
+  const user = (await userStore.list()).find((u) => u.email === normalized);
   if (!user) return { user: null, error: '邮箱或密码不正确。' };
   const candidate = hashPassword(password, user.salt);
   if (!timingSafeEqual(Buffer.from(candidate, 'hex'), Buffer.from(user.passwordHash, 'hex'))) {
@@ -56,7 +56,7 @@ export async function createSession(userId: string): Promise<string> {
     createdAt: new Date().toISOString(),
     expiresAt: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
   };
-  sessionStore.create(session);
+  await sessionStore.create(session);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -73,8 +73,8 @@ export async function destroySession(): Promise<void> {
   const token = jar.get(SESSION_COOKIE)?.value;
   if (token) {
     const h = hashToken(token);
-    const s = sessionStore.list().find((x) => x.tokenHash === h);
-    if (s) sessionStore.delete(s.id);
+    const s = (await sessionStore.list()).find((x) => x.tokenHash === h);
+    if (s) await sessionStore.delete(s.id);
     jar.delete(SESSION_COOKIE);
   }
 }
@@ -88,9 +88,9 @@ export async function currentUser(): Promise<AuthUser | null> {
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const h = hashToken(token);
-  const session = sessionStore.list().find((x) => x.tokenHash === h && new Date(x.expiresAt).getTime() > Date.now());
+  const session = (await sessionStore.list()).find((x) => x.tokenHash === h && new Date(x.expiresAt).getTime() > Date.now());
   if (!session) return null;
-  const user = userStore.get(session.userId);
+  const user = await userStore.get(session.userId);
   if (!user) return null;
   return { id: user.id, email: user.email, role: user.role };
 }

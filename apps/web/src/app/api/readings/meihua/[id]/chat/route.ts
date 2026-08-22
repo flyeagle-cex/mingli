@@ -27,7 +27,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     return NextResponse.json({ error: err.toJSON() }, { status: 400 });
   }
   const observer = new PlatformObserver();
-  checkRateLimit(chatLimiter, req, 'chat');
+  if (!(await checkRateLimit(chatLimiter, req, 'chat'))) {
+      return NextResponse.json({ error: { code: 'RATE_LIMITED', message: '请求过于频繁,请稍后重试。', retryable: true } }, { status: 429 });
+    }
   await meihuaRepo.appendChatMessage(reading.readingId, { messageId: 'msg-u-' + Date.now(), role: 'user', content: question, createdAt: new Date().toISOString() });
   try {
     const updated = await withBoundedRetry(

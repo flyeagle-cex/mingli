@@ -1,0 +1,30 @@
+# Stage 8-B 本地开发/验证服务(仅 PostgreSQL + Redis;版本 pinned,禁止 latest,§22)
+# 用法(需 Docker):docker compose -f docker-compose.stage8b.yml up -d
+# 之后:.env 设 DATABASE_URL=postgres://fate:fate@127.0.0.1:5432/postgres REDIS_URL=redis://127.0.0.1:6379
+services:
+  postgres:
+    image: postgres:14.23-alpine
+    environment:
+      POSTGRES_USER: fate
+      POSTGRES_PASSWORD: fate
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - stage8b-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fate"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  stage8b-pg-data:

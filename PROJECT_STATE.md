@@ -1,3 +1,4 @@
+- 2026-08-21 **Stage 8-B**:真实生产服务集成 — 真实 PostgreSQL 14.23(官方二进制)+ 真实 pg_dump/pg_restore 14.9;真实迁移(817 readings,单事务,悬空 feedback 致命回滚→operator 修复→幂等→817/817 hash);备份/恢复往返+非空拒绝;scram 口令;多客户端双进程共享;生产 fail-fast/fail-closed 实测;verify-stage8b PASS 13/BLOCKED 1(Redis 沙箱无 server)+ 全量回归;ADR-021/022/023;docs/stage8b/*;**PASS_WITH_WARNINGS / READY_FOR_STAGE8C(Redis 真实服务验证待用户本机执行)**。
 - 2026-08-19 **Stage 8-A**:生产基础设施加固 — SqlDriver/Postgres schema/迁移 dry-run/备份恢复/RateLimit+Cache 接口/nonce CSP/share 真实 404/生产 env fail-fast/health+observability;verify-stage8a 26/26 + 前序 45/45 回归 + lint/typecheck/build/diff-check PASS;PG/Redis 真实集成 BLOCKED_BY_ENVIRONMENT(§70 如实标注);**PASS_WITH_WARNINGS / READY_FOR_STAGE8B**。
 - 2026-08-16 **Stage 6-K**:东方专题深度解读 — Topic Router + Capability Registry + Fact Contract;三 Method × 5 主题 × 3 深度;Liuren 六亲/旬空/三传天将(ADR-016);Bazi 十神/五行守卫 + 格局/喜用神 fail closed;timing 能力边界;UI 专题/深度选择器(不重新排盘);16 条 Topic Knowledge;44 verify + e2e-stage6k 16 checks(真实 DeepSeek 12+)全 PASS;**PASS_WITH_WARNINGS / READY_FOR_STAGE7**。
 # PROJECT_STATE — 项目状态文件
@@ -6,6 +7,7 @@
 
 ## Current Stage
 
+**Stage 8-B — Real Production Services Integration(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8C;真实 PostgreSQL 14.23 + pg_dump/pg_restore 14.9 全部实执行;真实迁移 817 readings(悬空 feedback 致命回滚→operator 修复→幂等→817/817 truth hash);备份/恢复往返+非空拒绝+恢复库 hash 比对;scram-sha-256 口令;多客户端双进程共享持久化;生产运行时 fail-fast/死 Redis fail-closed(429)/degraded health 实测;verify-stage8b PASS 13 / BLOCKED_BY_ENVIRONMENT 1(Redis 真实服务,沙箱无 redis-server)+ Stage 7/8-A/前序全量回归 PASS;lint/typecheck/build/diff-check/秘密扫描 PASS;ADR-021/022/023 + docs/stage8b/*(8 文档)+ docker-compose.stage8b.yml;平台核心零修改)**
 **Stage 8-A — Production Infrastructure Hardening(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8B;SqlDriver + PostgreSQL schema + 迁移工具(dry-run 真实执行)+ 备份/恢复(真实往返)+ RateLimit/Cache 接口(Redis adapter contract)+ 生产 env fail-fast + nonce CSP + share 真实 404 + health/observability + 部署文档 + ADR-018/019/020;verify-stage8a 26/26 + 前序 45/45 全回归 + lint/typecheck/build/diff-check PASS;PG/Redis 真实集成 BLOCKED_BY_ENVIRONMENT,§70 如实标注;平台核心零修改;零新依赖)**
 **Stage 7 — Productization(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8;Auth(注册/登录/会话/匿名体验)+ History/Favorites/Share(revoke)/Feedback + Analytics + RateLimit + x-request-id + Admin 监控 + SEO/PWA + 安全加固;零新依赖(ADR-017);Stage 6 全量回归 PASS)**
 
@@ -16,6 +18,25 @@
 
 
 
+
+## Stage 8-B 进度
+
+- [x] 8-B.1 环境契约:INFRA_MODE/DATABASE_URL(+SSL/POOL/超时)/REDIS_URL(+超时);生产缺配置 fail-fast;.env.example
+- [x] 8-B.2 PostgresSqlDriver(pg 8.x):冻结 SqlDriver 契约/参数化/Pool/事务/shutdown;serverExternalPackages
+- [x] 8-B.3 Schema 实执行:7 表/PK/UNIQUE/CHECK/FK/索引 + 负向(23505/23514/23503)+ 级联 + scram 认证
+- [x] 8-B.4 Repository/Store 实库语义:PostgresReadingRepository + typed 产品存储;RETURNING delete 修复;接口异步化(ADR-022)
+- [x] 8-B.5 真实迁移:dry-run→execute(817 readings,0.48s 单事务)→幂等重跑→817/817 truth hash;孤儿 meta 15 跳过;feedback 6 悬空致命回滚→operator 修复工具→通过
+- [x] 8-B.6 迁移故障实测:DB 不可达/认证/中途回滚/duplicate/无效 FK/malformed 致命/悬空致命/部分状态幂等
+- [x] 8-B.7/8-B.8 Redis 适配器(代码就绪):RedisCacheStore(TTL/namespace/version/hash key)+ RedisRateLimitStore(Lua 原子);15 限流调用点接线;真实服务 BLOCKED_BY_ENVIRONMENT
+- [x] 8-B.9 多实例:两独立进程/连接共享 PG 持久化(hash 一致);Redis 部分 BLOCKED
+- [x] 8-B.10 生产接线:instrumentation fail-fast(edge-safe)+ initInfrastructure;生产禁回退(缺 REDIS_URL 启动失败实测)
+- [x] 8-B.11 Health/readiness:真实探测;DB down→503;Redis down→200 degraded(ADR-023)
+- [x] 8-B.12/8-B.13 真实 pg_dump 备份(767KB,sha256 manifest)+ pg_restore 往返(55433,7 表行数一致)+ 非空拒绝 + 恢复库 817/817 hash
+- [x] 8-B.14 故障策略:ADR-023;生产运行时死 Redis → 429 fail-closed + degraded 实测
+- [x] 8-B.15 生产构建运行时 smoke:5 Method create/GET、register/share 200→revoke 真实 404、feedback/history;全实体直接 SQL 验证在 PG
+- [x] 8-B.16 回归:verify-stage8b PASS 13/BLOCKED 1;Stage 7/8-A/前序全量;lint/typecheck/build/diff-check/秘密扫描;vitest BLOCKED(EPERM)
+- [x] docs/stage8b/*(8)+ ADR-021/022/023 + docker-compose.stage8b.yml + verify-stage8b-redis.mjs(用户本机 Redis)
+- [x] 边界:Calculator/Knowledge/Skill/LLM 零修改;无新 Method/无支付/无云账户;Redis 真实服务 BLOCKED 如实标注
 
 ## Stage 8-A 进度
 

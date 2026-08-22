@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { readingMetaStore, type ReadingMeta } from './stores.js';
 import type { AuthUser } from './auth.js';
 
-export function recordReadingMeta(meta: Omit<ReadingMeta, 'id'> & { id?: string }): ReadingMeta {
+export async function recordReadingMeta(meta: Omit<ReadingMeta, 'id'> & { id?: string }): Promise<ReadingMeta> {
   const m: ReadingMeta = {
     id: meta.id ?? 'reading-' + randomUUID(),
     ownerUserId: meta.ownerUserId,
@@ -18,11 +18,11 @@ export function recordReadingMeta(meta: Omit<ReadingMeta, 'id'> & { id?: string 
     createdAt: meta.createdAt,
     status: meta.status,
   };
-  readingMetaStore.create(m);
+  await readingMetaStore.create(m);
   return m;
 }
 
-export function getReadingMeta(readingId: string): ReadingMeta | null {
+export async function getReadingMeta(readingId: string): Promise<ReadingMeta | null> {
   return readingMetaStore.get(readingId);
 }
 
@@ -37,8 +37,8 @@ export function canAccessReading(meta: ReadingMeta | null, requester: Requester)
   return false;
 }
 
-export function deleteReadingMeta(readingId: string): void {
-  readingMetaStore.delete(readingId);
+export async function deleteReadingMeta(readingId: string): Promise<void> {
+  await readingMetaStore.delete(readingId);
 }
 
 /**
@@ -47,7 +47,7 @@ export function deleteReadingMeta(readingId: string): void {
  */
 export async function recordReadingCreated(method: string, reading: { readingId: string; createdAt: string; chart?: unknown }): Promise<void> {
   try {
-    recordReadingMeta({
+    await recordReadingMeta({
       id: reading.readingId,
       ownerUserId: (await currentUserSafe())?.id ?? null,
       ownerAnonId: await anonIdSafe(),

@@ -27,9 +27,9 @@ function notFoundHtml(): Response {
 
 export async function GET(_req: Request, ctx: { params: Promise<{ token: string }> }): Promise<Response> {
   const { token } = await ctx.params;
-  const share = shareStore.get(token);
+  const share = await shareStore.get(token);
   if (!share || share.revokedAt) return notFoundHtml();
-  const meta = readingMetaStore.get(share.readingId);
+  const meta = await readingMetaStore.get(share.readingId);
   if (!meta) return notFoundHtml();
   let reading = null;
   for (const repo of allMethodRepos()) {

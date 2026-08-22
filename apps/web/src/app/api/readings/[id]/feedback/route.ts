@@ -9,7 +9,8 @@ import { randomUUID } from 'node:crypto';
 import { currentUser, anonId } from '@/server/auth';
 import { feedbackStore, readingMetaStore, type Feedback } from '@/server/stores';
 import { canAccessReading } from '@/server/owner';
-import { FEEDBACK_LIMITER, newRequestId, trackEvent } from '@/server/ops';
+import { newRequestId, trackEvent } from '@/server/ops';
+import { consumeRateLimit } from '@/server/infra';
 
 export const runtime = 'nodejs';
 
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   const user = await currentUser();
   const anon = await anonId();
-  const meta = readingMetaStore.get(id);
+  const meta = await readingMetaStore.get(id);
   if (!meta) {
     return NextResponse.json({ error: { code: 'NOT_FOUND', message: '记录不存在。' } }, { status: 404, headers: { 'x-request-id': requestId } });
   }
@@ -29,7 +30,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   if (!canAccessReading(meta, { user, anonId: anon })) {
     return NextResponse.json({ error: { code: 'FORBIDDEN', message: '无权反馈该记录。' } }, { status: 403, headers: { 'x-request-id': requestId } });
   }
-  try { FEEDBACK_LIMITER.consume('feedback:' + (user?.id ?? anon)); } catch {
+  const rl = await consumeRateLimit('feedback:' + (user?.id ?? anon), 10, 60_000);
+  if (!rl.allowed) {
     return NextResponse.json({ error: { code: 'RATE_LIMITED', message: '反馈提交过于频繁,请稍后重试。' } }, { status: 429, headers: { 'x-request-id': requestId } });
   }
   let b: Record<string, unknown> = {};
@@ -50,7 +52,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     comment,
     createdAt: new Date().toISOString(),
   };
-  feedbackStore.appendLine(f);
+  await feedbackStore.appendLine?.(f);
   trackEvent({ event: 'feedback_submitted', method: meta.method, userId: user?.id ?? null, anonId: user ? null : anon });
   return NextResponse.json({ ok: true }, { headers: { 'x-request-id': requestId } });
 }

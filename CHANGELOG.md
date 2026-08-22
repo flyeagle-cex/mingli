@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## 2026-08-21 — Stage 8-B: Real Production Services Integration(真实 PostgreSQL + Redis 基础设施)
+
+- PostgreSQL 真实集成:官方 14.23 二进制(initdb/postgres.exe 实跑)+ node-postgres PostgresSqlDriver(冻结 SqlDriver 契约/参数化/Pool/事务);scram-sha-256 口令(28P01 实测);schema 7 表/PK/UNIQUE/CHECK/FK/索引 + 负向 + 级联全部实测;
+- Repository/Store 实库语义:PostgresReadingRepository + typed 产品存储;Stage 8-A 缺陷最小修复(delete RETURNING、接口异步化、timestamptz 归一化)+ 回归;
+- 真实迁移:817 readings 单事务 0.48s;6 条悬空 feedback 致命回滚(§43)→ operator 独立修复工具 → 通过;幂等重跑;817/817 canonical truth hash;
+- 迁移故障实测:DB 不可达/认证/中途回滚/duplicate/无效 FK/malformed 致命/悬空致命/部分状态幂等;
+- Redis 适配器(代码就绪):RedisCacheStore(TTL/namespace/version/SHA-256 key)+ RedisRateLimitStore(Lua 原子 INCR+PEXPIRE);15 个限流调用点接线(限制/窗口/身份键不变);真实服务沙箱 BLOCKED_BY_ENVIRONMENT;
+- 多实例:两独立进程/连接共享 PG 持久化(hash 一致);两实例(5432/55433);
+- 生产接线:instrumentation fail-fast(AUTH_SECRET/KEY/APP_URL/DATABASE_URL/REDIS_URL)+ initInfrastructure;生产禁回退(缺 REDIS_URL 启动失败;死 Redis → 429 fail-closed 实测);
+- Health/readiness:真实探测;DB down→503;Redis down→200 degraded(ADR-023 故障策略);
+- 备份/恢复:真实 pg_dump 14.9(767KB,sha256 manifest,无凭据)+ pg_restore 往返(7 表行数一致)+ 非空拒绝 + 恢复库 817/817 hash;pg_dump 14.9 拒绝 16.14 的官方版本守门实测;
+- 运行时 smoke(生产构建):5 Method create/GET、register/share 200→revoke 真实 404、feedback/history;全部实体直接 SQL 验证持久化于 PostgreSQL;
+- 验证:verify-stage8b PASS 13 / BLOCKED_BY_ENVIRONMENT 1 / FAIL 0;Stage 7/8-A/前序全量回归 PASS;lint/typecheck/build/git diff --check/秘密扫描 PASS;vitest BLOCKED(EPERM);
+- ADR-021(pg 驱动)/ADR-022(Redis 基础设施)/ADR-023(故障策略);docs/stage8b/*(8 文档);docker-compose.stage8b.yml(pinned);.env.example;
+- Calculator/Knowledge/Skill/LLM:unchanged;无新 Method/无支付/无云账户;
+- Warnings:Redis 真实服务验证待用户本机执行(verify-stage8b-redis.mjs + docker compose);测试实例 checkpoint_timeout=3600/fsync=off(仅测试);验证栈 PG 14.23;
+- Next stage:Stage 8-C(需下一条明确指令)。
+
 ## 2026-08-19 — Stage 8-A: Production Infrastructure Hardening(可部署/可迁移/可扩展/可恢复/可审计)
 
 - PostgreSQL:SqlDriver 参数化接口 + 完整 schema(users/sessions/readings/reading_meta/favorites/shares/feedback;UNIQUE/CHECK/FK ON DELETE CASCADE/索引)+ PostgresJsonStore + PostgresReadingRepository(快照不可变);

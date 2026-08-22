@@ -19,7 +19,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     return NextResponse.json({ error: err.toJSON() }, { status: 404 });
   }
   // Stage 7-D,§11:所有权检查(登录用户仅本人;匿名仅本 anon cookie;无 meta 的 legacy 记录放行)
-  const meta = getReadingMeta(id);
+  const meta = await getReadingMeta(id);
   if (meta && !canAccessReading(meta, { user: await currentUser(), anonId: await anonId() })) {
     // 平台错误码冻结(不扩展);授权拒绝用 404 语义(不暴露存在性)
     const err = new PlatformErrorImpl({ code: 'READING_NOT_FOUND', message: 'Reading 不存在或已删除。', status: 404 });

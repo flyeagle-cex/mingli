@@ -28,7 +28,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   delete input.question;
   const observer = new PlatformObserver();
   try {
-    checkRateLimit(createLimiter, req, 'create');
+    if (!(await checkRateLimit(createLimiter, req, 'create'))) {
+      return NextResponse.json({ error: { code: 'RATE_LIMITED', message: '请求过于频繁,请稍后重试。', retryable: true } }, { status: 429 });
+    }
     const reading = await createReading({ methodId: 'bazi', input, repository: repo, observer, question });
         await recordReadingCreated('bazi', reading);
 return NextResponse.json({

@@ -14,12 +14,13 @@ export async function GET(): Promise<NextResponse> {
   if (!admin) {
     return NextResponse.json({ error: { code: 'FORBIDDEN', message: '需要管理员权限。' } }, { status: 403, headers: { 'x-request-id': requestId } });
   }
-  const readings = readingMetaStore.list().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 50);
-  const feedback = feedbackStore.readLines(50);
-  const errors = errorStore.readLines(50);
+  const allMeta = await readingMetaStore.list();
+  const readings = allMeta.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 50);
+  const feedback = await feedbackStore.readLines?.(50) ?? [];
+  const errors = await errorStore.readLines?.(50) ?? [];
   return NextResponse.json({
     stats: {
-      totalReadings: readingMetaStore.list().length,
+      totalReadings: allMeta.length,
       recentReadings: readings.length,
       feedbackCount: feedback.length,
       errorCount: errors.length,

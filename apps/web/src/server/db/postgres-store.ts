@@ -34,7 +34,7 @@ export class PostgresJsonStore<T extends { id: string }> implements SqlStore<T> 
     return item;
   }
   async delete(id: string): Promise<boolean> {
-    const rows = await getSqlDriver().query('DELETE FROM ' + this.table + ' WHERE id = $1', [id]);
+    const rows = await getSqlDriver().query('DELETE FROM ' + this.table + ' WHERE id = $1 RETURNING id', [id]);
     return rows.length > 0;
   }
   async list(): Promise<T[]> {

@@ -16,3 +16,7 @@ coverage/
 
 # Stage 8-A:本地备份产物
 .backups/
+
+# Stage 8-B:本地集成测试工具与服务二进制(不入库)
+tools/
+.npm-cache/

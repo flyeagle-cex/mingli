@@ -13,9 +13,10 @@ export default async function AdminPage() {
   const admin = await requireAdmin();
   if (!admin) redirect('/login');
 
-  const readings = readingMetaStore.list().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 30);
-  const feedback = feedbackStore.readLines(30);
-  const errors = errorStore.readLines(30);
+  const allMeta = await readingMetaStore.list();
+  const readings = allMeta.slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 30);
+  const feedback = await feedbackStore.readLines?.(30) ?? [];
+  const errors = await errorStore.readLines?.(30) ?? [];
 
   return (
     <Section spacing="lg">
@@ -26,9 +27,9 @@ export default async function AdminPage() {
         <section className="ink-panel mt-6 p-5">
           <h3 className="font-serif text-heading-sm font-semibold text-text-primary">概览</h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">历史解读总数</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{readingMetaStore.list().length}</div></div>
-            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">用户反馈</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{feedbackStore.readLines(1000).length}</div></div>
-            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">错误记录</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{errorStore.readLines(1000).length}</div></div>
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">历史解读总数</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{allMeta.length}</div></div>
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">用户反馈</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{feedback.length}</div></div>
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">错误记录</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{errors.length}</div></div>
           </div>
         </section>
 

@@ -30,7 +30,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   delete input.question;
   const observer = new PlatformObserver();
   try {
-    checkRateLimit(createLimiter, req, 'create');
+    if (!(await checkRateLimit(createLimiter, req, 'create'))) {
+      return NextResponse.json({ error: { code: 'RATE_LIMITED', message: '请求过于频繁,请稍后重试。', retryable: true } }, { status: 429 });
+    }
     const reading = await createReading({ methodId: 'astrology', input, repository: repo, observer, question });
     // 客户端"为什么这么说"区块需要真实 evidence 数组(Stage 6-B 契约;6-C 迁移漂移修复)
     const chartData = (reading.chart as { chart: import('@fate-platform/schemas').AstrologyChartData }).chart;

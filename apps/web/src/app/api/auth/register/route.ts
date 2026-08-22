@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { registerUser, createSession } from '@/server/auth';
-import { REGISTER_LIMITER } from '@/server/ops';
+import { consumeRateLimit } from '@/server/infra';
 import { newRequestId } from '@/server/ops';
 
 export const runtime = 'nodejs';
@@ -12,15 +12,14 @@ async function bodyOf(req: NextRequest): Promise<Record<string, unknown>> {
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const requestId = newRequestId();
-  try {
-    REGISTER_LIMITER.consume('register:' + (req.headers.get('x-forwarded-for') ?? 'local'));
-  } catch {
+  const rl = await consumeRateLimit('register:' + (req.headers.get('x-forwarded-for') ?? 'local'), 5, 60_000);
+  if (!rl.allowed) {
     return NextResponse.json({ error: { code: 'RATE_LIMITED', message: '注册请求过于频繁,请稍后重试。' } }, { status: 429, headers: { 'x-request-id': requestId } });
   }
   const b = await bodyOf(req);
   const email = typeof b.email === 'string' ? b.email : '';
   const password = typeof b.password === 'string' ? b.password : '';
-  const { user, error } = registerUser(email, password);
+  const { user, error } = await registerUser(email, password);
   if (!user) {
     return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: error ?? '注册失败。' } }, { status: 400, headers: { 'x-request-id': requestId } });
   }

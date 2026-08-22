@@ -48,7 +48,7 @@ export class PostgresReadingRepository implements ReadingRepository {
     return this.update(reading);
   }
   async delete(id: string): Promise<boolean> {
-    const rows = await getSqlDriver().query('DELETE FROM readings WHERE id = $1', [id]);
+    const rows = await getSqlDriver().query('DELETE FROM readings WHERE id = $1 RETURNING id', [id]);
     return rows.length > 0;
   }
 }

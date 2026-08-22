@@ -106,7 +106,8 @@ await check('restore 往返(探测目录,不动真实数据)', () => {
 console.log('=== 环境校验(§27/§28) ===');
 await check('assertProductionEnv 生产缺失 AUTH_SECRET → error(节点级,读源码语义)', () => {
   const src = readFileSync('apps/web/src/server/env.ts', 'utf8');
-  assert.ok(src.includes("NODE_ENV === 'production'"), '缺生产分支');
+  // Stage 8-B:env.ts 改为运行时解析(runtimeNodeEnv();构建期不烘焙),兼容两种写法
+  assert.ok(src.includes("NODE_ENV === 'production'") || src.includes('runtimeNodeEnv()'), '缺生产分支');
   assert.ok(src.includes('AUTH_SECRET'), '缺 AUTH_SECRET 校验');
   assert.ok(src.includes('DEEPSEEK_API_KEY'), '缺 KEY 校验');
 });

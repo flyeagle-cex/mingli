@@ -8,7 +8,7 @@ import { analyticsStore, errorStore, type AnalyticsEvent, type ErrorRecord } fro
 /** §19/§30:Analytics 与业务解耦;失败绝不阻断业务 */
 export function trackEvent(e: Omit<AnalyticsEvent, 'id' | 'createdAt'>): void {
   try {
-    analyticsStore.appendLine({ ...e, id: 'evt-' + randomUUID(), createdAt: new Date().toISOString() });
+    void analyticsStore.appendLine?.({ ...e, id: 'evt-' + randomUUID(), createdAt: new Date().toISOString() }).catch(() => {});
   } catch {
     /* non-blocking by design */
   }
@@ -16,7 +16,7 @@ export function trackEvent(e: Omit<AnalyticsEvent, 'id' | 'createdAt'>): void {
 
 export function logError(e: Omit<ErrorRecord, 'id' | 'createdAt'>): void {
   try {
-    errorStore.appendLine({ ...e, id: 'err-' + randomUUID(), createdAt: new Date().toISOString() });
+    void errorStore.appendLine?.({ ...e, id: 'err-' + randomUUID(), createdAt: new Date().toISOString() }).catch(() => {});
   } catch {
     /* non-blocking */
   }
