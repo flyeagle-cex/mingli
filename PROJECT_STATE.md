@@ -1,3 +1,4 @@
+- 2026-08-22 **Stage 8-D**:真实支付与会员购买架构 — 支付宝 Primary(ADR-029);SKU 目录+订单状态机+RSA2 验签 Webhook+事件/支付/履约三层幂等+原子履约(Ledger GRANT/会员激活)+固定期会员(延期/过期推导)+admin-only 退款(补偿条目/MANUAL_REVIEW)+支付对账+/pricing+/account/billing+admin 支付面板;verify-stage8d **PASS 20/FAIL 0**(真实 PG+真实 RSA2 单测;真实网关 BLOCKED_BY_EXTERNAL_CREDENTIAL 如实);全量回归+门禁;**PASS_WITH_WARNINGS / READY_FOR_STAGE8E**。
 - 2026-08-22 **Stage 8-C**:商业化与使用经济 — Plan/Entitlement/免费额度(UTC 日)/整数 Credits/不可变 Ledger(DB trigger)/Usage 状态机+幂等+并发保护/失败补偿退款/DeepSeek 真实 token 成本核算(CONFIG_REQUIRED)/计量接入 interpret+chat(Truth 层仅计量边界 additive 修改)/用户 usage UI/admin 商业看板+审计授信/reconcile/备份恢复含经济表+经济 hash;verify-stage8c **PASS 22/FAIL 0**;全量回归+门禁;ADR-024~028;docs/stage8c/*(10);**PASS_WITH_WARNINGS / READY_FOR_STAGE8D**(Redis 继承 BLOCKED;支付未实现属预期)。
 - 2026-08-21 **Stage 8-B**:真实生产服务集成 — 真实 PostgreSQL 14.23(官方二进制)+ 真实 pg_dump/pg_restore 14.9;真实迁移(817 readings,单事务,悬空 feedback 致命回滚→operator 修复→幂等→817/817 hash);备份/恢复往返+非空拒绝;scram 口令;多客户端双进程共享;生产 fail-fast/fail-closed 实测;verify-stage8b PASS 13/BLOCKED 1(Redis 沙箱无 server)+ 全量回归;ADR-021/022/023;docs/stage8b/*;**PASS_WITH_WARNINGS / READY_FOR_STAGE8C(Redis 真实服务验证待用户本机执行)**。
 - 2026-08-19 **Stage 8-A**:生产基础设施加固 — SqlDriver/Postgres schema/迁移 dry-run/备份恢复/RateLimit+Cache 接口/nonce CSP/share 真实 404/生产 env fail-fast/health+observability;verify-stage8a 26/26 + 前序 45/45 回归 + lint/typecheck/build/diff-check PASS;PG/Redis 真实集成 BLOCKED_BY_ENVIRONMENT(§70 如实标注);**PASS_WITH_WARNINGS / READY_FOR_STAGE8B**。
@@ -8,6 +9,7 @@
 
 ## Current Stage
 
+**Stage 8-D — Real Payments & Membership Purchase(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8E;支付宝 Primary + SKU 目录/订单状态机/RSA2 验签 Webhook/三层幂等/原子履约/固定期会员/admin 退款/支付对账;verify-stage8d 20/20;46 脚本+8b/8c/8d 全量回归;lint/typecheck/build/diff-check/秘密扫描 PASS;真实支付调用 BLOCKED_BY_EXTERNAL_CREDENTIAL(如实,不伪造);平台核心零修改)**
 **Stage 8-C — Commercialization & Usage Economy(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8D;Plan/Entitlement/免费额度/整数 Credits/不可变 Ledger/Usage 保留协议(幂等+并发+失败退款)/DeepSeek token 成本核算;真实 PG 全链路 verify-stage8c 22/22;46 脚本全量回归;lint/typecheck/build/diff-check/秘密扫描 PASS;平台核心零修改(计量边界 additive 透传除外,文档化);无真实支付/无新 Method)**
 **Stage 8-B — Real Production Services Integration(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8C;真实 PostgreSQL 14.23 + pg_dump/pg_restore 14.9 全部实执行;真实迁移 817 readings(悬空 feedback 致命回滚→operator 修复→幂等→817/817 truth hash);备份/恢复往返+非空拒绝+恢复库 hash 比对;scram-sha-256 口令;多客户端双进程共享持久化;生产运行时 fail-fast/死 Redis fail-closed(429)/degraded health 实测;verify-stage8b PASS 13 / BLOCKED_BY_ENVIRONMENT 1(Redis 真实服务,沙箱无 redis-server)+ Stage 7/8-A/前序全量回归 PASS;lint/typecheck/build/diff-check/秘密扫描 PASS;ADR-021/022/023 + docs/stage8b/*(8 文档)+ docker-compose.stage8b.yml;平台核心零修改)**
 **Stage 8-A — Production Infrastructure Hardening(已完成;PASS_WITH_WARNINGS / READY_FOR_STAGE8B;SqlDriver + PostgreSQL schema + 迁移工具(dry-run 真实执行)+ 备份/恢复(真实往返)+ RateLimit/Cache 接口(Redis adapter contract)+ 生产 env fail-fast + nonce CSP + share 真实 404 + health/observability + 部署文档 + ADR-018/019/020;verify-stage8a 26/26 + 前序 45/45 全回归 + lint/typecheck/build/diff-check PASS;PG/Redis 真实集成 BLOCKED_BY_ENVIRONMENT,§70 如实标注;平台核心零修改;零新依赖)**
@@ -20,6 +22,24 @@
 
 
 
+
+## Stage 8-D 进度
+
+- [x] 8-D.1/8-D.2:STAGE8D_AUDIT.md + STAGE8D_PROVIDER_DECISION.md + ADR-029(Alipay Primary;官方规范 RSA2 验签)
+- [x] 8-D.3-8-D.5:003_payments.sql(5 表)+ catalog + PaymentProvider 接口 + AlipayAdapter(验签/解析/网关接口位)
+- [x] 8-D.6-8-D.8:checkout API(服务端定价+幂等)+ webhook route(原始 body→验签→事件→校验矩阵→原子履约)
+- [x] 8-D.9-8-D.11:payment_events(UNIQUE 事件+支付双幂等)+ 订单状态机(守卫跳转)+ 事务履约
+- [x] 8-D.12-8-D.14:CREDIT_PACK→8-C Ledger GRANT(idempotency='payment:'+orderId);MEMBERSHIP→会员激活;100 串行+100 并发重放=1 GRANT 实测
+- [x] 8-D.15:admin-only 退款:Provider(阻塞如实)+经济补偿(REFUND 条目);余额不足→MANUAL_REVIEW 实测
+- [x] 8-D.16:reconcile-payments.mjs(dry-run;9 项检查;实测 0 问题)
+- [x] 8-D.17-8-D.19:/pricing+/account/billing+admin 支付概览/订单查询/退款 API(403/审计实测)
+- [x] 8-D.20:伪造 webhook/金额不符/假 success 页/IDOR/客户端价格操纵 实测拒绝
+- [x] 8-D.22:备份/恢复含 19 表;支付/经济 hash 两库一致
+- [x] 8-D.23:失败注入(伪造签名/金额币种不符/未知订单/重放/并发/余额不足退款)
+- [x] 8-D.24:PAYMENT_ENABLED/PAYMENT_MODE 显式;生产 fail-fast 待接入(凭证缺失不伪造)
+- [x] 8-D.25:verify-stage8d 20/20;全量回归;门禁
+- [x] docs/stage8d/*(13)+ ADR-029/030;.env.example 支付变量;PROVIDER_INTEGRATION.md
+- [x] 边界:Calculator/Knowledge/Skill 零修改;无真钱支付执行;无新 Method
 
 ## Stage 8-C 进度
 

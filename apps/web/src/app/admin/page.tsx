@@ -7,6 +7,9 @@ import { requireAdmin } from '@/server/auth';
 import { readingMetaStore, feedbackStore, errorStore } from '@/server/stores';
 import { usageSummaryToday, costSummaryToday } from '@/server/economy/usage-service';
 import { getSqlDriver } from '@/server/db/sql-driver';
+import { orderCounts } from '@/server/payments/orders';
+import { membershipCounts } from '@/server/payments/memberships';
+import { refundCounts } from '@/server/payments/refunds';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,6 +24,9 @@ export default async function AdminPage() {
   const cost = await costSummaryToday();
   const econTotals = await getSqlDriver().query("SELECT (SELECT count(*)::int FROM users) AS users, (SELECT count(*)::int FROM usage_records) AS usage_total, (SELECT count(*)::int FROM credit_ledger WHERE entry_type='GRANT') AS grants, (SELECT count(*)::int FROM credit_ledger WHERE entry_type='REFUND') AS refunds");
   const econ = econTotals[0] as Record<string, unknown>;
+  const payOrders = await orderCounts();
+  const payMemberships = await membershipCounts();
+  const payRefunds = await refundCounts();
   const feedback = await feedbackStore.readLines?.(30) ?? [];
   const errors = await errorStore.readLines?.(30) ?? [];
 
@@ -29,6 +35,17 @@ export default async function AdminPage() {
       <Container size="lg">
         <h1 className="font-serif text-display-sm font-semibold text-text-primary">运营监控</h1>
         <p className="mt-2 text-body-sm text-text-muted">仅管理员可见 · 页面禁止索引 · 数据为最小必要展示</p>
+
+        <section className="ink-panel mt-6 p-5">
+          <h3 className="font-serif text-heading-sm font-semibold text-text-primary">支付概览(Stage 8-D · 沙箱 TEST MODE)</h3>
+          <div className="mt-3 grid gap-3 sm:grid-cols-4">
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">订单(已履约/待支付)</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{payOrders.FULFILLED ?? 0} / {payOrders.PENDING_PAYMENT ?? 0}</div></div>
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">会员(活跃/过期)</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{payMemberships.active} / {payMemberships.expired}</div></div>
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">退款(请求/完成/人工)</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{payRefunds.REFUND_REQUESTED ?? 0} / {payRefunds.REFUNDED ?? 0} / {payRefunds.MANUAL_REVIEW ?? 0}</div></div>
+            <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">支付状态</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">BLOCKED_BY_EXTERNAL_CREDENTIAL</div></div>
+          </div>
+          <p className="mt-2 text-body-sm text-text-muted">无商户凭证 → 真实支付 BLOCKED_BY_EXTERNAL_CREDENTIAL(不伪造 PASS);订单/验签/履约链路经本地签名单测验证(UNIT 级)。退款走 POST /api/admin/payments/refund(ADMIN 校验 + 理由审计)。</p>
+        </section>
 
         <section className="ink-panel mt-6 p-5">
           <h3 className="font-serif text-heading-sm font-semibold text-text-primary">商业概览(Stage 8-C)</h3>

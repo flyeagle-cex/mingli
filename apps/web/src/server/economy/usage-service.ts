@@ -59,6 +59,10 @@ export async function assignDefaultPlan(userId: string): Promise<void> {
 }
 
 export async function getPlanOfUser(userId: string): Promise<string> {
+  // Stage 8-D(§50/§51):活跃会员推导计划(now >= ends_at 即失效,不依赖定时任务);role ≠ plan 保持
+  const { getActiveMembership } = await import('../payments/memberships.js');
+  const membership = await getActiveMembership(userId);
+  if (membership) return membership.planId;
   const rows = await getSqlDriver().query('SELECT plan_id FROM user_plans WHERE user_id = $1', [userId]);
   return rows.length === 0 ? 'FREE' : String((rows[0] as Record<string, unknown>).plan_id);
 }

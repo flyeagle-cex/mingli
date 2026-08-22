@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## 2026-08-22 — Stage 8-D: Real Payments & Membership Purchase(真实支付与会员购买架构)
+
+- Provider:Alipay Primary(ADR-029;目标市场匹配;Stripe/WeChat 为 interface 预留);RSA2 异步通知验签(官方规范)+ 网关接口位;
+- Catalog:SKU 目录(CREDIT_SMALL/MEDIUM + MEMBER_30D/90D,整数分,版本化快照);服务端定价,客户端只提交 SKU(伪造价格实测忽略);
+- Orders:状态机(CREATED→PENDING→PAID→FULFILLING→FULFILLED/终态)+ UNIQUE(idempotency, providerPaymentId);无 paid 布尔;
+- Webhook:POST /api/payments/webhook/alipay(原始 body 验签→事件入账→校验矩阵[订单/金额/币种/商户/支付 ID]→原子履约);验签失败零履约+审计;
+- 幂等三层:providerEventId UNIQUE + providerPaymentId UNIQUE + Ledger GRANT idempotency_key='payment:'+orderId;100 串行+100 并发重放=1 GRANT(实测);
+- Fulfillment:单事务;CREDIT_PACK→8-C Ledger GRANT(不建第二本账);MEMBERSHIP→会员激活(UNIQUE source_order_id);
+- Membership:固定期;延期=max(now, 现有 ends_at)+N 天(30d+30d 实测);过期惰性回落 FREE(不依赖定时任务);role ≠ plan;
+- Refund:admin-only(403 实测);Provider 退款(凭证缺失如实 BLOCKED)+经济补偿(REFUND 条目,旧 GRANT 不修改);余额不足→MANUAL_REVIEW(无负余额实测);
+- Reconciliation:reconcile-payments.mjs(dry-run;9 项检查;实测 0 问题);provider query 流程文档化;
+- UI:/pricing、/account/billing、/admin 支付概览(沙箱 TEST MODE 标注;无虚假 Revenue);
+- 安全:伪造签名/金额不符/假 success 页/IDOR/客户端操纵 全部实测拒绝;密钥仅服务端(PEM 文件支持);秘密扫描 0;
+- 验证:verify-stage8d PASS 20/FAIL 0(真实 PG + 真实 RSA2 单测;真实网关 BLOCKED_BY_EXTERNAL_CREDENTIAL);备份/恢复含 19 表 + 支付/经济 hash 两库一致;全量回归+门禁 PASS;
+- ADR-029(Primary Provider)/ADR-030(支付数据保留);docs/stage8d/*(13);.env.example 支付变量;
+- Calculator/Knowledge/Skill:unchanged;无真钱支付执行;无新 Method;
+- Warnings:真实 Provider 调用 BLOCKED_BY_EXTERNAL_CREDENTIAL(需商户凭证);Redis 继承 8-B BLOCKED;SKU 定价为可配置占位;法律退款政策 POLICY_CONTENT_REQUIRED;
+- Next stage:Stage 8-E(需下一条明确指令;不自动开始)。
+
 ## 2026-08-22 — Stage 8-C: Commercialization & Usage Economy(商业化与使用经济)
 
 - Plan & Entitlement:plans/user_plans;注册默认 FREE;role ≠ plan(ADMIN 不自动无限);集中 EntitlementService;
