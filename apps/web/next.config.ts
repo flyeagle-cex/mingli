@@ -38,7 +38,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/(east|west|about|method/[^/]+|$|share/[^/]+)',
+        // Stage 8-G(§31/§32):公开可索引路径白名单;share 移出(默认 NOINDEX,§104)
+        source: '/(east|west|about|learn|learn/.+|method/[^/]+|privacy|terms)',
+        headers: [{ key: 'X-Robots-Tag', value: 'index' }],
+      },
+      {
+        // 首页根路径单独列白(避免任何 path 匹配歧义,§9 P0)
+        source: '/',
         headers: [{ key: 'X-Robots-Tag', value: 'index' }],
       },
     ];

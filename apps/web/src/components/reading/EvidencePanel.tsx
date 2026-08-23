@@ -1,3 +1,6 @@
+'use client';
+
+import { useRef } from 'react';
 import type { ReactNode } from 'react';
 
 export interface EvidenceCitation {
@@ -20,6 +23,8 @@ export interface EvidencePanelProps {
   sources?: EvidenceCitation[];
   evidence?: EvidenceItem[];
   facts?: string[];
+  /** 所属方法(用于 evidence_opened 漏斗事件;纯事件名,不含用户数据) */
+  method?: string;
   className?: string;
 }
 
@@ -37,10 +42,27 @@ function matchEvidence(sources: EvidenceCitation[], evidence: EvidenceItem[]): E
  * Fact(盘面事实)与 Evidence(规则依据)与 Interpretation(AI 解释)三层可区分;
  * 默认折叠(native details),需要时可深入;纯展示,不触发任何 AI/计算。
  */
-export function EvidencePanel({ sources = [], evidence = [], facts = [], className }: EvidencePanelProps) {
+export function EvidencePanel({ sources = [], evidence = [], facts = [], method, className }: EvidencePanelProps) {
   const matched = matchEvidence(sources, evidence);
+  const firedRef = useRef(false);
+  const onToggle = (open: boolean) => {
+    // Stage 8-G.20(§72):evidence_opened 漏斗事件(每次解读会话最多上报一次;失败绝不阻断)
+    if (!open || firedRef.current || !method) return;
+    firedRef.current = true;
+    try {
+      void fetch('/api/analytics/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 'evidence_opened', method }),
+        keepalive: true,
+      }).catch(() => {});
+    } catch { /* non-blocking */ }
+  };
   return (
-    <details className={'rounded-xl border border-border bg-surface-raised ' + (className ?? '')}>
+    <details
+      className={'rounded-xl border border-border bg-surface-raised ' + (className ?? '')}
+      onToggle={(e) => onToggle((e.target as HTMLDetailsElement).open)}
+    >
       <summary className="flex cursor-pointer select-none items-center gap-2 rounded-xl px-4 py-3 text-body-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus">
         <span aria-hidden="true" className="text-seal">◈</span>
         为什么这么说?(盘面事实 · 解释依据 · 解释说明)

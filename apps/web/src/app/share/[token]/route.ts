@@ -68,7 +68,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
     '<a href="/" style="color:#a74436">返回首页</a> · <a href="/east" style="color:#a74436">探索东方</a> · <a href="/west" style="color:#a74436">探索西方</a></p>';
 
   const html = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>' +
-    '<title>分享的解读 · ' + esc(meta.method) + '</title><meta name="robots" content="index"/></head>' +
+    '<title>分享的解读 · ' + esc(meta.method) + '</title><meta name="robots" content="noindex,nofollow"/></head>' +
     '<body style="' + BASE_STYLE + ';background:#f4f1e8">' + body + '</body></html>';
-  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  // Stage 8-G.12(§32/§104):公开分享默认 NOINDEX(私有内容不成为搜索内容)+ 服务端头双保险
+  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow' } });
 }

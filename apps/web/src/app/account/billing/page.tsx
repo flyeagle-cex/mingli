@@ -13,6 +13,9 @@ import { paymentConfig } from '@/server/payments/alipay-provider';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+// Stage 8-G.12(§31):私有页不进入搜索索引
+export const metadata = { robots: { index: false, follow: false } as const };
+
 /** 用户视角状态标签(§55/§56):不暴露内部敏感原因;浏览器关闭后重进页面读到的是服务端真实状态 */
 function statusLabel(status: string): string {
   switch (status) {

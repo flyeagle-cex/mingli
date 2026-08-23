@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Button, Container, Section } from '@fate-platform/ui';
 import { getProductMethod, ALL_PRODUCT_METHODS } from '@/config/methods';
+import { trackEvent } from '@/server/ops';
 import { BaziReadingPage } from '@/components/bazi/BaziReadingPage';
 import { AstrologyReadingPage } from '@/components/astrology/AstrologyReadingPage';
 import { LiurenReadingPage } from '@/components/liuren/LiurenReadingPage';
@@ -42,12 +43,14 @@ export async function generateMetadata({
     return {
       title: '八字 · 四柱',
       description: method.description,
+      alternates: { canonical: '/method/bazi' },
     };
   }
 
   return {
     title: `${method.name} — ${method.publicStatus === 'production' || method.publicStatus === 'beta' ? '探索' : '探索中'}`,
     description: method.description,
+    alternates: { canonical: '/method/' + slug },
   };
 }
 
@@ -60,6 +63,9 @@ export default async function MethodPage({ params, searchParams }: MethodPlaceho
   if (!method) {
     notFound();
   }
+
+  // Stage 8-G.20(§72):方法选择漏斗事件(非阻塞;仅 method 名)
+  trackEvent({ event: 'method_selected', method: method.id, userId: null, anonId: null });
 
   // 八字 Platform Vertical Slice(Stage 6-D:真实 Calculator + 解读 + 追问)
   if (slug === 'bazi') {

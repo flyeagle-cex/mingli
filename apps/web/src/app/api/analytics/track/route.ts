@@ -11,7 +11,7 @@ export const runtime = 'nodejs';
 const ALLOWED = new Set([
   'landing_view', 'method_selected', 'reading_started', 'form_submitted',
   'calculation_success', 'interpretation_success', 'reading_completed',
-  'evidence_opened', 'chat_followup', 'favorite_added', 'share_created', 'feedback_submitted',
+  'evidence_opened', 'chat_followup', 'favorite_added', 'favorite_removed', 'share_created', 'feedback_submitted',
 ]);
 
 export async function POST(req: NextRequest): Promise<NextResponse> {

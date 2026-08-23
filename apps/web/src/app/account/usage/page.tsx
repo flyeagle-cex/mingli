@@ -11,6 +11,9 @@ import { utcDayStart } from '@/server/economy/types';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+// Stage 8-G.12(§31):私有页不进入搜索索引
+export const metadata = { robots: { index: false, follow: false } as const };
+
 export default async function UsagePage() {
   const user = await currentUser();
   if (!user) redirect('/login');

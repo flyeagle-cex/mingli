@@ -9,6 +9,7 @@ import { baziRepo } from '../../_repo';
 import { interpretLimiter, checkRateLimit } from '../../_limiter';
 import { randomUUID } from 'node:crypto';
 import { currentUser, anonId } from '@/server/auth';
+import { trackEvent } from '@/server/ops';
 import { runMetered } from '@/server/economy/metering';
 import { anonymousIdentity } from '@/server/economy/usage-service';
 
@@ -51,6 +52,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       }
       return NextResponse.json({ error: { code: outcome.economyCode, message: '该次使用正在处理中,请勿重复提交。' } }, { status: 409 });
     }
+    // Stage 8-G.20(§72):解读成功漏斗事件(隐私 payload:仅事件名与方法)
+    trackEvent({ event: 'interpretation_success', method: 'bazi', userId: user?.id ?? null, anonId: user ? null : anon });
     return NextResponse.json({ interpretation: outcome.result.interpretation, usageReplay: outcome.replay });
   } catch (e) {
     if (e instanceof PlatformErrorImpl) return NextResponse.json({ error: e.toJSON() }, { status: e.status });

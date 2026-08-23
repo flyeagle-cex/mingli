@@ -373,6 +373,7 @@ export function LiurenReadingPage({ initialReadingId }: { initialReadingId?: str
                   {/* §52-§58:Fact / Evidence / Interpretation 三层可区分(人类可读依据,非裸 ruleId) */}
                   <h4 className="mt-4 text-label font-medium text-text-primary">为什么这么说?</h4>
                   <EvidencePanel
+                    method="liuren"
                     sources={interp.sources ?? []}
                     evidence={(result.chart as { evidence?: Array<{ rule?: string; source?: string; confidence?: string }> } | undefined)?.evidence ?? []}
                     facts={[

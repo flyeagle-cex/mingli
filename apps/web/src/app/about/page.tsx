@@ -3,6 +3,7 @@ import { Container, Section } from '@fate-platform/ui';
 
 export const metadata: Metadata = {
   title: '关于',
+  alternates: { canonical: '/about' },
   description: '平台说明与使用声明。',
 };
 

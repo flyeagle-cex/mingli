@@ -4,9 +4,13 @@
 import { Container, Section } from '@fate-platform/ui';
 import { listProducts } from '@/server/payments/catalog';
 import { paymentConfig } from '@/server/payments/alipay-provider';
+import { betaConfig } from '@/server/beta';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+// Stage 8-G.12(§31):支付冻结期目录页不进入搜索索引
+export const metadata = { robots: { index: false, follow: false } as const };
 
 export default async function PricingPage() {
   const products = await listProducts();
@@ -21,7 +25,7 @@ export default async function PricingPage() {
         </p>
         {!cfg.enabled ? (
           <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-body-sm text-text-secondary">
-            当前所有用户使用免费体验额度;本页仅展示已配置的产品目录,不提供购买入口。
+            {betaConfig().publicBeta ? '当前处于免费体验阶段:' : ''}所有用户使用免费体验额度;本页仅展示已配置的产品目录,不提供购买入口。
           </p>
         ) : null}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

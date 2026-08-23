@@ -325,6 +325,7 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
                   {interp.topicSections?.map((s, i) => s.content ? (<div key={'t' + i} className="rounded-lg border border-border bg-surface-raised px-3 py-2"><p className="text-body-sm text-text-secondary"><span className="font-medium text-text-primary">{s.title}</span> {s.content}</p></div>) : null)}
                   {/* §52-§58:Fact / Evidence / Interpretation 三层可区分(人类可读依据,非裸 ruleId) */}
                   <EvidencePanel
+                    method="bazi"
                     sources={interp.sources ?? []}
                     evidence={(result.chart as { evidence?: Array<{ ruleId?: string; content?: string; sourceRef?: string; confidence?: string }> } | undefined)?.evidence ?? []}
                     facts={

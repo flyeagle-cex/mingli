@@ -56,6 +56,9 @@ export async function recordReadingCreated(method: string, reading: { readingId:
       createdAt: reading.createdAt,
       status: 'created',
     });
+    // Stage 8-G.20(§72/§74):漏斗事件 —— form_submitted(创建请求到达)+ reading_completed(计算成功);
+    // 隐私:reading 相关事件不落身份(避免出生信息与用户关联)
+    trackEventSafe({ event: 'form_submitted', method, userId: null, anonId: null, success: true });
     trackEventSafe({ event: 'reading_completed', method, userId: null, anonId: null, success: true });
   } catch {
     /* non-blocking */

@@ -5,6 +5,7 @@ import { getMethodsBySide } from '@/config/methods';
 
 export const metadata: Metadata = {
   title: '西方 · 星辰',
+  alternates: { canonical: '/west' },
   description:
     '从星图、行星与象征体系中,探索理解自我与周期的方式。西洋占星、塔罗。',
 };

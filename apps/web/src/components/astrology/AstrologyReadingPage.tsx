@@ -280,6 +280,7 @@ export function AstrologyReadingPage({ initialReadingId }: { initialReadingId?: 
               <div><h4 className="font-medium text-text-primary">{result.interpretation.summary.title}</h4><p className="mt-1 whitespace-pre-line text-body text-text-secondary">{result.interpretation.summary.content}</p></div>
               {result.interpretation.identity.map((s, i) => (<div key={i}><h4 className="font-medium text-text-primary">{s.title}</h4><p className="mt-1 whitespace-pre-line text-body text-text-secondary">{s.content}</p></div>))}
               <EvidencePanel
+                    method="astrology"
                 sources={result.interpretation.sources}
                 evidence={result.evidence}
                 facts={[

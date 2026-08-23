@@ -1,6 +1,7 @@
 /**
- * Stage 8-F(§89-§92)知识索引 —— 只读取仓库内已审校知识条目(knowledge 目录下各方法 entries),
- * 绝不生成新命理内容;不足处由页面标 CONTENT_REQUIRED。
+ * Stage 8-G(§10-§25)知识内容索引 —— 学习中心的数据源。
+ * 只读取仓库内已审校知识条目(knowledge/<method>/entries),绝不生成新命理内容;
+ * 公开教育内容 ≠ 生产 Rule DB(§124):页面只渲染 Summary/Cautions/tags,不渲染 Rules/Professional。
  * 运行环境:服务端(repo checkout);知识目录不在构建产物内。
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -13,10 +14,18 @@ export interface LearnEntry {
   title: string;
   status: string;
   summary: string;
+  cautions: string[];
+  tags: string[];
+  /** URL slug:entries 相对路径去目录('/'→'-'),小写稳定(§29) */
+  slug: string;
   fileName: string;
 }
 
-const METHODS: Array<{ id: string; label: string }> = [
+export interface LearnEntryDetail extends LearnEntry {
+  fullSummary: string;
+}
+
+export const LEARN_METHODS: Array<{ id: string; label: string }> = [
   { id: 'bazi', label: '八字' },
   { id: 'liuren', label: '大六壬' },
   { id: 'meihua', label: '梅花易数' },
@@ -47,18 +56,20 @@ function collectMarkdown(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+function toSlug(entriesDir: string, file: string): string {
+  const rel = file.slice(entriesDir.length + 1).replace(/\.md$/, '');
+  return rel.split(/[\\/]/).map((s) => s.trim().toLowerCase()).filter(Boolean).join('-');
+}
+
 let cached: LearnEntry[] | null = null;
 
-/** 全量知识条目索引(仅 status != draft;reviewed/verified 才展示,§92) */
+/** 全量知识条目索引(仅 status != draft;reviewed/verified 才展示,§95) */
 export function listKnowledgeEntries(): LearnEntry[] {
   if (cached) return cached;
   const base = knowledgeBase();
   const out: LearnEntry[] = [];
-  if (!base) {
-    cached = out;
-    return out;
-  }
-  for (const m of METHODS) {
+  if (!base) { cached = out; return out; }
+  for (const m of LEARN_METHODS) {
     const entriesDir = join(base, m.id, 'entries');
     if (!existsSync(entriesDir)) continue;
     for (const file of collectMarkdown(entriesDir)) {
@@ -75,22 +86,34 @@ export function listKnowledgeEntries(): LearnEntry[] {
           topic: typeof meta.topic === 'string' ? meta.topic : '其他',
           title,
           status: status || 'unknown',
-          summary: sections.summary.slice(0, 220),
+          summary: sections.summary.slice(0, 240),
+          cautions: sections.cautions.slice(0, 4),
+          tags: Array.isArray(meta.tags) ? meta.tags.slice(0, 6) : [],
+          slug: toSlug(entriesDir, file),
           fileName: file.split(/[\\/]/).pop() ?? '',
         });
-      } catch {
-        /* 单条解析失败不影响索引 */
-      }
+      } catch { /* 单条解析失败不影响索引 */ }
     }
   }
   cached = out;
   return out;
 }
 
-export function knowledgeEntryCountByMethod(): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const e of listKnowledgeEntries()) counts[e.method] = (counts[e.method] ?? 0) + 1;
-  return counts;
+export function getKnowledgeEntry(method: string, slug: string): LearnEntry | null {
+  return listKnowledgeEntries().find((e) => e.method === method && e.slug === slug) ?? null;
 }
 
-export { METHODS as LEARN_METHODS };
+export function listEntriesByMethod(method: string): LearnEntry[] {
+  return listKnowledgeEntries().filter((e) => e.method === method);
+}
+
+export function listRelatedEntries(entry: LearnEntry, limit = 4): LearnEntry[] {
+  return listKnowledgeEntries()
+    .filter((e) => e.method === entry.method && e.slug !== entry.slug)
+    .sort((a, b) => (a.topic === entry.topic ? -1 : 1) - (b.topic === entry.topic ? -1 : 1))
+    .slice(0, limit);
+}
+
+export function methodEntryCount(method: string): number {
+  return listKnowledgeEntries().filter((e) => e.method === method).length;
+}

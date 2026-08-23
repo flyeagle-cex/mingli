@@ -250,6 +250,7 @@ export function TarotReadingPage({ initialReadingId }: { initialReadingId?: stri
                   {interp.themeSection?.content ? <div className="rounded-lg border border-border bg-surface-raised px-3 py-2"><p className="text-body-sm text-text-secondary"><span className="font-medium text-text-primary">整体主题</span> {interp.themeSection.content}</p></div> : null}
                   {/* 事实/依据/解释三层可区分(人类可读依据,非裸 ruleId) */}
                   <EvidencePanel
+                    method="tarot"
                     sources={interp.sources ?? []}
                     evidence={[]}
                     facts={[

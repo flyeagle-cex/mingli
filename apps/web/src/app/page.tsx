@@ -5,9 +5,11 @@ import { PageHero } from '@/components/PageHero';
 import { SectionHeading } from '@/components/SectionHeading';
 import { MethodGrid } from '@/components/MethodGrid';
 import { ACTIVE_METHODS, EAST_SIDE_LABEL, WEST_SIDE_LABEL } from '@/config/methods';
+import { trackEvent } from '@/server/ops';
 
 export const metadata: Metadata = {
   title: '东方观命 · 西方观星',
+  alternates: { canonical: '/' },
   description:
     '从传统术数与星辰体系中,探索另一种理解自己的方式。面向年轻人的东方术数与西方占星文化探索平台。',
 };
@@ -21,6 +23,8 @@ export const metadata: Metadata = {
  * Design System 开发预览已迁移至 /dev/design-system。
  */
 export default function HomePage() {
+  // Stage 8-G.20(§72):landing 漏斗事件(非阻塞;无用户数据 payload)
+  trackEvent({ event: 'landing_view', userId: null, anonId: null });
   return (
     <>
       {/* Hero */}

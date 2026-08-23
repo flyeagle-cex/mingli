@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 2026-08-23 — Stage 8-G: Content, SEO & Launch QA(内容/SEO/上线质检)
+
+- 内容:学习中心升级 —— /learn 学习中心 + 5 方法学习中心(/learn/bazi..tarot)+ 256 条概念页(/learn/<method>/<entry>,数据驱动来自仓库已审校 knowledge 条目,只渲染 Summary/Cautions/tags,不渲染 Rules)+ /learn/glossary 术语表;content ≠ tool 边界;不足标 CONTENT_REQUIRED;ADR-038;
+- SEO:metadataBase(APP_URL)+ 每公开页 canonical alternates;sitemap 仅公开页(含概念页,不含 coming-soon/冻结/私有);robots disallow /account /admin /api /share /pricing;X-Robots-Tag 默认 noindex + 显式 index 白名单(/,/east,/west,/about,/learn*,/method/*,/privacy,/terms);share 页 meta+头双重 NOINDEX;ADR-039/042;
+- 结构化数据/OG:根布局 WebSite JSON-LD(安全序列化);OG title/description/type 全公开页;og:image 延迟(文档标注);无 FAQPage(页面无真实 FAQ,不造假 schema);
+- 双语:zh 单语正式(metadata locale zh_CN);en locale 路由与 hreflang DEFERRED(不假实现);ADR-040;
+- 隐私/法律:/privacy 技术性隐私说明(收集什么/用途/分享/删除/当前不做什么)+ /terms 信息性条款(服务性质/使用规范/版权/免费阶段/免责),均 LEGAL_REVIEW_RECOMMENDED;Footer 接入;
+- Analytics 漏斗(§72):landing_view/method_selected(服务端)、form_submitted+reading_completed(owner)、interpretation_success×5、chat_followup×5、evidence_opened(EvidencePanel 客户端,method 属性,会话内一次)、favorite/share/feedback(既有);隐私 payload(事件+方法,reading 事件不带身份);非阻塞;
+- Free Beta: PUBLIC_BETA_ENABLED 显式开关(beta.ts,绝不靠 NODE_ENV);支付独立冻结(PAYMENT_ENABLED=false,基础设施与 admin 运营保留);beta quota=plans 表 FREE 计划(DB 配置);.env.example 清理为真实使用变量;ADR-041;
+- 安全 QA:私有索引保护(meta+头+robots 三层)、分享页 XSS 转义实测、死链 0、JSON-LD 无用户数据、secret scan;
+- 验证:verify-stage8g **PASS 21/FAIL 0**(18 公开路由/256 概念页抽样/6 漏斗事件实测/XSS/死链/支付冻结/嵌套 verify-stage8f 34/0);全量回归见收尾提交;
+- docs/stage8g/*(15)+ ADR-038/039/040/041/042;.env.example 增 PUBLIC_BETA_ENABLED;
+
 ## 2026-08-22 — Stage 8-F: Website Experience & Product Polish(网站体验打磨)
 
 - UX Audit:docs/stage8f/STAGE8F_UX_AUDIT.md(17 路由 × 桌面/移动;P0 仅 1 项:历史「打开」丢失已保存 AI 解读 → 5 方法页全部修复,历史重开不再重新生成/不烧额度);

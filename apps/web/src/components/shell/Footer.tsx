@@ -13,6 +13,15 @@ const FOOTER_COLUMNS = [
     links: [
       { href: '/about', label: '关于平台' },
       { href: '/about#disclaimer', label: '使用声明' },
+      { href: '/privacy', label: '隐私说明' },
+      { href: '/terms', label: '使用条款' },
+    ],
+  },
+  {
+    title: '学习',
+    links: [
+      { href: '/learn', label: '学习中心' },
+      { href: '/learn/glossary', label: '术语表' },
     ],
   },
 ];

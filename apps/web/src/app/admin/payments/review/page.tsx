@@ -11,6 +11,9 @@ import { getSqlDriver } from '@/server/db/sql-driver';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+// Stage 8-G.12(§31):后台不进入搜索索引
+export const metadata = { robots: { index: false, follow: false } as const };
+
 export default async function ReviewQueuePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const admin = await requireAdmin();
   if (!admin) redirect('/login');
