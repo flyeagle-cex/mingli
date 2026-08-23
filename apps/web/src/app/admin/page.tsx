@@ -46,8 +46,16 @@ export default async function AdminPage() {
       <Container size="lg">
         <h1 className="font-serif text-display-sm font-semibold text-text-primary">运营监控</h1>
         <p className="mt-2 text-body-sm text-text-muted">仅管理员可见 · 页面禁止索引 · 数据为最小必要展示</p>
+        <nav aria-label="运营监控分区" className="mt-4 flex flex-wrap gap-2 text-body-sm">
+          <Link href="#pay-overview" className="rounded-full border border-border px-3 py-1 text-text-secondary hover:bg-surface">支付概览</Link>
+          <Link href="#pay-operations" className="rounded-full border border-border px-3 py-1 text-text-secondary hover:bg-surface">支付运营</Link>
+          <Link href="#commercial" className="rounded-full border border-border px-3 py-1 text-text-secondary hover:bg-surface">商业概览</Link>
+          <Link href="#readings" className="rounded-full border border-border px-3 py-1 text-text-secondary hover:bg-surface">最近解读</Link>
+          <Link href="#feedback" className="rounded-full border border-border px-3 py-1 text-text-secondary hover:bg-surface">反馈</Link>
+          <Link href="#errors" className="rounded-full border border-border px-3 py-1 text-text-secondary hover:bg-surface">错误</Link>
+        </nav>
 
-        <section className="ink-panel mt-6 p-5">
+        <section id="pay-overview" className="ink-panel mt-6 p-5">
           <h3 className="font-serif text-heading-sm font-semibold text-text-primary">支付概览(Stage 8-D · 沙箱 TEST MODE)</h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-4">
             <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">订单(已履约/待支付)</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{payOrders.FULFILLED ?? 0} / {payOrders.PENDING_PAYMENT ?? 0}</div></div>
@@ -58,7 +66,7 @@ export default async function AdminPage() {
           <p className="mt-2 text-body-sm text-text-muted">无商户凭证 → 真实支付 BLOCKED_BY_EXTERNAL_CREDENTIAL(不伪造 PASS);订单/验签/履约链路经本地签名单测验证(UNIT 级)。退款走 POST /api/admin/payments/refund(ADMIN 校验 + 理由审计)。</p>
         </section>
 
-        <section className="ink-panel mt-6 p-5">
+        <section id="pay-operations" className="ink-panel mt-6 p-5">
           <h3 className="font-serif text-heading-sm font-semibold text-text-primary">支付运营(Stage 8-E · Payment Operations)</h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-4">
             <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">恢复(成功/尝试)</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{Number(po.rec_ok)} / {Number(po.rec_attempts)}</div></div>
@@ -75,7 +83,7 @@ export default async function AdminPage() {
           <p className="mt-2 text-body-sm text-text-muted">人工审核队列:<Link className="text-ink underline" href="/admin/payments/review">/admin/payments/review</Link>(Refresh/Retry/Issue Refund/Mark Reviewed/Escalate 均走正式 domain service,禁止直接改账)。指标为 PG 持久计数(alert 规则见 docs/stage8e/PAYMENT_OBSERVABILITY.md)。</p>
         </section>
 
-        <section className="ink-panel mt-6 p-5">
+        <section id="commercial" className="ink-panel mt-6 p-5">
           <h3 className="font-serif text-heading-sm font-semibold text-text-primary">商业概览(Stage 8-C)</h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-4">
             <div className="rounded-lg border border-border bg-surface-raised p-3 text-center"><div className="text-label text-text-muted">今日确认解读</div><div className="mt-1 font-serif text-heading font-semibold text-text-primary">{commercial.reading}</div></div>
@@ -95,7 +103,7 @@ export default async function AdminPage() {
           </div>
         </section>
 
-        <section className="ink-panel mt-4 p-5">
+        <section id="readings" className="ink-panel mt-4 p-5">
           <h3 className="font-serif text-heading-sm font-semibold text-text-primary">最近解读(状态 / 方法 / 时间)</h3>
           <div className="mt-3 space-y-2">
             {readings.length === 0 ? <p className="text-body-sm text-text-muted">暂无记录</p> : readings.map((r) => (
@@ -106,7 +114,7 @@ export default async function AdminPage() {
           </div>
         </section>
 
-        <section className="ink-panel mt-4 p-5">
+        <section id="feedback" className="ink-panel mt-4 p-5">
           <h3 className="font-serif text-heading-sm font-semibold text-text-primary">用户反馈(含 safety_issue)</h3>
           <div className="mt-3 space-y-2">
             {feedback.length === 0 ? <p className="text-body-sm text-text-muted">暂无反馈</p> : feedback.map((f) => (
@@ -117,7 +125,7 @@ export default async function AdminPage() {
           </div>
         </section>
 
-        <section className="ink-panel mt-4 p-5">
+        <section id="errors" className="ink-panel mt-4 p-5">
           <h3 className="font-serif text-heading-sm font-semibold text-text-primary">最近错误</h3>
           <div className="mt-3 space-y-2">
             {errors.length === 0 ? <p className="text-body-sm text-text-muted">暂无错误</p> : errors.map((e) => (

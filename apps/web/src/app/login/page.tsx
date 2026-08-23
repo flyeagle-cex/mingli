@@ -37,7 +37,7 @@ export default function LoginPage() {
             <span className="text-label font-medium text-text-primary">密码</span>
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" autoComplete="current-password" />
           </label>
-          {error ? <p className="text-body-sm text-text-danger">{error}</p> : null}
+          {error ? <p role="alert" className="text-body-sm text-danger">{error}</p> : null}
           <Button type="submit" disabled={busy}>{busy ? '登录中…' : '登录'}</Button>
           <p className="text-body-sm text-text-muted">还没有账户?<a href="/register" className="text-seal underline">注册</a></p>
         </form>

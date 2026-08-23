@@ -17,8 +17,13 @@ export default async function PricingPage() {
         <h1 className="font-serif text-display-sm font-semibold text-text-primary">购买</h1>
         <p className="mt-2 text-body-sm text-text-muted">
           Credits 为平台内部使用额度;会员为固定期限计划,<strong>不会自动续费</strong>。
-          {!cfg.enabled ? '支付功能当前未启用(测试环境)。' : cfg.mode === 'sandbox' ? '当前为沙箱(TEST MODE)环境。' : ''}
+          {!cfg.enabled ? '购买功能暂未开放(支付系统已冻结,保留未来启用)。' : cfg.mode === 'sandbox' ? '当前为沙箱(TEST MODE)环境。' : ''}
         </p>
+        {!cfg.enabled ? (
+          <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-body-sm text-text-secondary">
+            当前所有用户使用免费体验额度;本页仅展示已配置的产品目录,不提供购买入口。
+          </p>
+        ) : null}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((p) => (
             <div key={p.sku} className="ink-panel rounded-xl border border-border bg-surface p-5">

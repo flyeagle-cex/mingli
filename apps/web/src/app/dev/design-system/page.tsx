@@ -19,6 +19,7 @@ import {
 export const metadata: Metadata = {
   title: '设计系统预览',
   description: '内部开发预览 — 设计 Token 与基础组件展示。',
+  robots: { index: false, follow: false },
 };
 
 /**

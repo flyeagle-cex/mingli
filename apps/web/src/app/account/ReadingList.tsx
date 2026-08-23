@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button } from '@fate-platform/ui';
+import { Button, EmptyState } from '@fate-platform/ui';
 
 interface ReadingMetaItem {
   id: string; method: string; summary: string; createdAt: string; favorite: boolean; status: string;
@@ -45,7 +45,17 @@ export function ReadingList({ favoritesOnly }: { favoritesOnly: boolean }) {
     );
   }
   if (items.length === 0) {
-    return <p className="mt-6 text-body text-text-muted">{favoritesOnly ? '还没有收藏。去完成一次解读,点击收藏即可出现在这里。' : '还没有历史记录。去完成一次解读吧。'}</p>;
+    return (
+      <div className="mt-6">
+        <EmptyState
+          title={favoritesOnly ? '还没有收藏' : '还没有历史记录'}
+          description={favoritesOnly
+            ? '这里展示你主动保存的重要探索。完成一次解读后,点击「收藏」即可出现在这里。'
+            : '这里展示你登录账户下的全部探索。选择一种方式开始第一次探索吧。'}
+          action={<Button href="/east" size="sm">探索东方</Button>}
+        />
+      </div>
+    );
   }
   return (
     <div className="mt-6 space-y-3">
@@ -58,7 +68,7 @@ export function ReadingList({ favoritesOnly }: { favoritesOnly: boolean }) {
           <div className="flex gap-2">
             <Button size="sm" variant={it.favorite ? 'secondary' : 'ghost'} onClick={() => onToggleFavorite(it.id)}>{it.favorite ? '已收藏' : '收藏'}</Button>
             <Button size="sm" href={'/method/' + (it.method ?? 'bazi') + '?reading=' + it.id}>打开</Button>
-            <button type="button" onClick={() => onDelete(it.id)} className="rounded-lg px-2 py-1 text-body-sm text-text-muted underline decoration-dashed underline-offset-4 hover:text-text-danger">删除</button>
+            <button type="button" onClick={() => onDelete(it.id)} className="rounded-lg px-2 py-1 text-body-sm text-text-muted underline decoration-dashed underline-offset-4 hover:text-danger">删除</button>
           </div>
         </div>
       ))}

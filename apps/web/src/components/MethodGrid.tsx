@@ -41,6 +41,18 @@ export function MethodGrid({ methods, baseHref = '/method', className }: MethodG
                 适合:{method.suitableFor.join(' · ')}
               </p>
             ) : null}
+            {method.inputLabel ? (
+              <p className="text-body-sm text-text-secondary">
+                <span className="font-medium text-text-primary">需要:</span>
+                {' '}{method.inputLabel}
+              </p>
+            ) : null}
+            {method.resultContains && method.resultContains.length > 0 ? (
+              <p className="text-body-sm text-text-muted">
+                <span className="font-medium text-text-secondary">结果包含:</span>
+                {' '}{method.resultContains.join(' · ')}
+              </p>
+            ) : null}
           </MethodCard>
         );
       })}

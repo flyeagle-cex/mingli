@@ -91,7 +91,7 @@ export default function HomePage() {
         <Container size="lg">
           <SectionHeading
             eyebrow="V1 探索方式"
-            title="五种探索方式"
+            title={ACTIVE_METHODS.length + ' 种探索方式'}
             description="每个体系都有独立的计算逻辑与解释框架。选择一种方式,开始你的探索。"
           />
           <div className="mt-8">
@@ -131,7 +131,32 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      {/* 文化探索声明 */}
+      {/* 文化学习入口(§89-§91) */}
+      <Section spacing="md">
+        <Container size="lg">
+          <SectionHeading
+            eyebrow="文化 · 学习"
+            title="理解传统,而不只是测试"
+            description="从术语到结构:平台审校过的知识条目,解释为什么这样排、规则是什么。"
+          />
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            <Link href="/learn" className="group rounded-xl border border-border bg-surface-raised p-5 transition-[box-shadow,transform] duration-base ease-ink hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus">
+              <p className="font-serif text-heading-sm font-semibold text-text-primary">术语与结构</p>
+              <p className="mt-2 text-body-sm text-text-muted">四柱、十神、四课、三传、宫位、相位 —— 已审校条目索引。</p>
+            </Link>
+            <Link href="/method/bazi" className="group rounded-xl border border-border bg-surface-raised p-5 transition-[box-shadow,transform] duration-base ease-ink hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus">
+              <p className="font-serif text-heading-sm font-semibold text-text-primary">学习阅读模式</p>
+              <p className="mt-2 text-body-sm text-text-muted">生成盘面后选择「学习」,解读围绕术语与「为什么这样排」展开。</p>
+            </Link>
+            <Link href="/about" className="group rounded-xl border border-border bg-surface-raised p-5 transition-[box-shadow,transform] duration-base ease-ink hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus">
+              <p className="font-serif text-heading-sm font-semibold text-text-primary">平台原则</p>
+              <p className="mt-2 text-body-sm text-text-muted">确定性排盘 + 审校知识 + AI 解释;内容仅作文化探索参考。</p>
+            </Link>
+          </div>
+        </Container>
+      </Section>
+
+      {/* 文化探索声明(克制,§27) */}
       <Section spacing="md">
         <Container size="md" className="text-center">
           <p className="mx-auto max-w-lg text-body-sm text-text-muted">

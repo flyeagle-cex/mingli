@@ -37,7 +37,7 @@ export default function RegisterPage() {
             <span className="text-label font-medium text-text-primary">密码(8-128 位)</span>
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} maxLength={128} className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" autoComplete="new-password" />
           </label>
-          {error ? <p className="text-body-sm text-text-danger">{error}</p> : null}
+          {error ? <p role="alert" className="text-body-sm text-danger">{error}</p> : null}
           <Button type="submit" disabled={busy}>{busy ? '注册中…' : '注册'}</Button>
           <p className="text-body-sm text-text-muted">已有账户?<a href="/login" className="text-seal underline">登录</a></p>
         </form>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Button, Container, Section } from '@fate-platform/ui';
-import { getProductMethod } from '@/config/methods';
+import { getProductMethod, ALL_PRODUCT_METHODS } from '@/config/methods';
 import { BaziReadingPage } from '@/components/bazi/BaziReadingPage';
 import { AstrologyReadingPage } from '@/components/astrology/AstrologyReadingPage';
 import { LiurenReadingPage } from '@/components/liuren/LiurenReadingPage';
@@ -11,6 +11,16 @@ import { MeihuaReadingPage } from '@/components/meihua/MeihuaReadingPage';
 interface MethodPlaceholderPageProps {
   params: Promise<{ slug: string }>;
   searchParams?: Promise<{ reading?: string }>;
+}
+
+/**
+ * Stage 8-F P0 修复:未知 slug 必须真 404(此前组件内 notFound() 经自定义服务器返回 200)。
+ * dynamicParams=false + 显式枚举全部产品方法 slug → 未枚举 slug 由路由层返回 404。
+ */
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return ALL_PRODUCT_METHODS.map((m) => ({ slug: m.slug }));
 }
 
 /**

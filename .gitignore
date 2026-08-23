@@ -30,3 +30,8 @@ tools/
 .tmp-rec*.txt
 .tmp-secret*.txt
 
+
+# 8-F verify ÁÙÊ±Êä³ö
+.tmp-8f-dep.txt
+.tmp-8f-scan.txt
+

@@ -8,6 +8,7 @@ import { getPlanOfUser } from '@/server/economy/usage-service';
 import { getAccount } from '@/server/economy/credit-service';
 import { getActiveMembership } from '@/server/payments/memberships';
 import { listOrders } from '@/server/payments/orders';
+import { paymentConfig } from '@/server/payments/alipay-provider';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,10 +38,16 @@ export default async function BillingPage() {
   const planId = await getPlanOfUser(user.id);
   const account = await getAccount(user.id);
   const orders = await listOrders(user.id, 30);
+  const cfg = paymentConfig();
   return (
     <Section spacing="lg">
       <Container size="lg">
         <h1 className="font-serif text-display-sm font-semibold text-text-primary">账单与订单</h1>
+        {!cfg.enabled ? (
+          <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-body-sm text-text-secondary">
+            购买功能暂未开放(支付系统已冻结,保留未来启用)。当前所有用户使用免费体验额度;历史订单与余额照常展示。
+          </p>
+        ) : null}
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <div className="rounded-lg border border-border bg-surface-raised p-3 text-center">
             <div className="text-label text-text-muted">当前计划</div>

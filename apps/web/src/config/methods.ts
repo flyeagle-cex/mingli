@@ -47,6 +47,15 @@ export interface ProductMethod {
   schemaSupported?: boolean;
   /** CTA 文案(production/beta 必填;§27) */
   ctaLabel?: string;
+  /**
+   * Stage 8-F 展示元数据(纯 presentation,不改任何计算/知识语义):
+   * - inputLabel:卡片上的输入要求一句话(§31);
+   * - resultContains:结果主要包含什么(§31);
+   * - suggestedQuestions:解读完成后展示的追问模板(§73;只是问题模板,不给结论)。
+   */
+  inputLabel?: string;
+  resultContains?: readonly string[];
+  suggestedQuestions?: readonly string[];
 }
 
 export const EAST_SIDE_LABEL = '东方';
@@ -77,6 +86,9 @@ export const PRODUCTION_METHODS = [
     inputType: 'birth',
     schemaSupported: true,
     ctaLabel: '开始排盘',
+    inputLabel: '出生日期、时间与时区',
+    resultContains: ['四柱干支', '五行分布', '十神关系', '月令与季节', '大运结构'],
+    suggestedQuestions: ['刚才提到的十神是什么意思?', '我的日主在季节中的状态如何?', '能结合大运说说阶段趋势吗?', '为什么你会得出这个结论?'],
   },
   {
     id: 'liuren',
@@ -91,6 +103,9 @@ export const PRODUCTION_METHODS = [
     inputType: 'question',
     schemaSupported: true,
     ctaLabel: '开始起课',
+    inputLabel: '一个想探索的问题(可选)',
+    resultContains: ['天地盘结构', '四课', '三传', '课体', '空亡信息'],
+    suggestedQuestions: ['三传是什么意思?', '课体说明了什么?', '对当前的问题,传统框架会建议观察什么?', '为什么你会得出这个结论?'],
   },
   {
     id: 'meihua',
@@ -105,6 +120,9 @@ export const PRODUCTION_METHODS = [
     inputType: 'question',
     schemaSupported: true,
     ctaLabel: '开始起卦',
+    inputLabel: '一个想探索的问题(可选)',
+    resultContains: ['本卦', '互卦', '变卦', '动爻', '体用关系'],
+    suggestedQuestions: ['本卦、互卦、变卦分别代表什么?', '动爻在这里说明什么?', '体用生克如何理解?', '为什么你会得出这个结论?'],
   },
   {
     id: 'astrology',
@@ -119,6 +137,9 @@ export const PRODUCTION_METHODS = [
     inputType: 'birth',
     schemaSupported: true,
     ctaLabel: '生成星盘',
+    inputLabel: '出生日期、时间与时区',
+    resultContains: ['星盘轮图', '行星落座', '宫位分布', '主要相位', '上升星座'],
+    suggestedQuestions: ['上升星座代表什么?', '我的主要相位说明了什么?', '哪些宫位比较突出?', '为什么你会得出这个结论?'],
   },
   {
     id: 'tarot',
@@ -133,6 +154,9 @@ export const PRODUCTION_METHODS = [
     inputType: 'question',
     schemaSupported: true,
     ctaLabel: '开始抽牌',
+    inputLabel: '一个想探索的问题',
+    resultContains: ['抽出的牌面', '牌位含义', '正逆位(如支持)', '结合问题的解读'],
+    suggestedQuestions: ['这张牌在当前位置代表什么?', '牌与牌之间如何互相影响?', '结合我的问题,牌阵整体想表达什么?', '为什么你会得出这个结论?'],
   },
 ] as const satisfies readonly ProductMethod[];
 

@@ -1,9 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button, Container, Input, LoadingState, ErrorState, Section } from '@fate-platform/ui';
+import { Button, Container, Input, ErrorState, GenerationSteps, Section } from '@fate-platform/ui';
 import type { AstrologyChartData, AstrologyFeatureSet, AstrologyInterpretation, AstrologyEvidenceItem, FortuneChart, ZodiacSign } from '@fate-platform/schemas';
 import { AstrologyWheel } from '@/components/astrology/AstrologyWheel';
+import { TimeZoneSelect } from '../forms/TimeZoneSelect';
+import { SuggestedQuestions } from '../reading/SuggestedQuestions';
+import { EvidencePanel } from '../reading/EvidencePanel';
+import { getProductMethod } from '@/config/methods';
 
 const SIGN_NAMES: Record<ZodiacSign, string> = {
   aries: '白羊座', taurus: '金牛座', gemini: '双子座', cancer: '巨蟹座',
@@ -48,9 +52,13 @@ export function AstrologyReadingPage({ initialReadingId }: { initialReadingId?: 
   const [result, setResult] = useState<ReadingResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [interpLoading, setInterpLoading] = useState(false);
+  const [mode, setMode] = useState<'concise' | 'detailed' | 'learning'>('detailed');
   const [chatMsgs, setChatMsgs] = useState<ChatMsg[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const methodCfg = getProductMethod('astrology');
+  const suggested = methodCfg?.suggestedQuestions ?? [];
   /** Stage 7-D,§12:打开历史 Reading —— 直接加载已保存快照(不重新排盘/起课/起卦,§44 成本保护) */
   useEffect(() => {
     if (!initialReadingId) return;
@@ -61,6 +69,9 @@ export function AstrologyReadingPage({ initialReadingId }: { initialReadingId?: 
         const data = (await res.json()) as ReadingApiShape;
         if (data.readingId) {
           setResult(data);
+          // §44:解释已随 data 一并恢复(本页 interpretation 存于 result,无独立 interp state);重开历史不重新解读、不烧额度。
+          // 同步阅读模式选择器,使其与已保存的解释一致。
+          if (data.interpretation) setMode(data.interpretation.mode);
           setFlow('result');
         }
       } catch { /* 历史打开失败保持表单态 */ }
@@ -104,8 +115,8 @@ export function AstrologyReadingPage({ initialReadingId }: { initialReadingId?: 
     }
   }
 
-  async function generateInterpretation(mode: 'concise' | 'detailed' | 'learning') {
-    if (!result) return;
+  async function generateInterpretation() {
+    if (!result || interpLoading) return;
     setInterpLoading(true);
     try {
       const res = await fetch('/api/readings/astrology/' + result.readingId + '/interpret', {
@@ -125,9 +136,10 @@ export function AstrologyReadingPage({ initialReadingId }: { initialReadingId?: 
   async function sendChat() {
     if (!result || !chatInput.trim() || chatSending) return;
     const q = chatInput.trim();
-    setChatInput('');
-    setChatMsgs((prev) => [...prev, { role: 'user', content: q }]);
     setChatSending(true);
+    setChatError(null);
+    setChatMsgs((prev) => [...prev, { role: 'user', content: q }]);
+    setChatInput('');
     try {
       const res = await fetch('/api/readings/astrology/' + result.readingId + '/chat', {
         method: 'POST',
@@ -138,11 +150,13 @@ export function AstrologyReadingPage({ initialReadingId }: { initialReadingId?: 
       if (!res.ok || !('response' in data)) throw new Error('error' in data ? data.error.message : '追问失败。');
       setChatMsgs((prev) => [...prev, { role: 'assistant', content: data.response.message }]);
     } catch {
-      setChatMsgs((prev) => [...prev, { role: 'assistant', content: '追问暂不可用,请重试。' }]);
+      // §78:失败保留上一轮,允许重试;不把错误伪装成助手回复
+      setChatError('追问暂不可用,请重试;之前的对话仍在。');
     } finally { setChatSending(false); }
   }
   if (flow === 'loading') {
-    return <Container size="md"><LoadingState label="正在计算 Natal Chart…" /></Container>;
+    // §43/§44:阶段化加载(与真实 pipeline 对应:校验 → 计算星盘 → 整理结构;无假百分比)
+    return <Container size="md"><GenerationSteps steps={['正在校验输入', '正在生成星盘', '正在整理结构']} /></Container>;
   }
 
   if (flow === 'error') {
@@ -230,19 +244,55 @@ export function AstrologyReadingPage({ initialReadingId }: { initialReadingId?: 
           {c.aspects.length ? <ul className="mt-3 space-y-1.5">{c.aspects.map((a, i) => (<li key={i} className="rounded-lg border border-border bg-surface-raised px-3 py-2 text-body-sm"><span className="font-medium text-text-primary">{BODY_NAMES[a.bodyA]}</span> <span className="text-text-muted">{ASPECT_NAMES[a.type]}</span> <span className="font-medium text-text-primary">{BODY_NAMES[a.bodyB]}</span> <span className="text-text-muted">夹角 {fmtDMS(a.actualSeparation)} / orb {a.orb.toFixed(1)}°</span></li>))}</ul> : <p className="mt-3 text-body-sm text-text-muted">无 major aspect。</p>}
         </section>
 
-        {/* 06 关键解释 */}
+        {/* 06 关键解释(Stage 8-F 阅读模式:精简/详细/学习;切换只重新生成解读,绝不重新计算星盘) */}
         <section className="ink-panel mt-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-serif text-heading-sm font-semibold text-text-primary">关键解释</h3>
-            <div className="flex gap-2">
-              {(['concise', 'detailed', 'learning'] as const).map((m) => (<Button key={m} size="sm" variant={result.interpretation?.mode === m ? 'primary' : 'ghost'} disabled={interpLoading} onClick={() => void generateInterpretation(m)}>{m === 'concise' ? '精简' : m === 'detailed' ? '详细' : '学习'}</Button>))}
-            </div>
+            {!result.interpretation && !interpLoading && <Button size="sm" variant="ghost" onClick={() => void generateInterpretation()}>生成解读</Button>}
           </div>
-          {interpLoading ? <LoadingState label="正在整理解释…" /> : result.interpretation ? (<div className="mt-3 space-y-4">
-            <div><h4 className="font-medium text-text-primary">{result.interpretation.summary.title}</h4><p className="mt-1 whitespace-pre-line text-body text-text-secondary">{result.interpretation.summary.content}</p></div>
-            {result.interpretation.identity.map((s, i) => (<div key={i}><h4 className="font-medium text-text-primary">{s.title}</h4><p className="mt-1 whitespace-pre-line text-body text-text-secondary">{s.content}</p></div>))}
-            <p className="text-caption text-text-muted">{result.interpretation.limitations.join('; ')}</p>
-          </div>) : <p className="mt-3 text-body-sm text-text-muted">盘面已生成。点击上方按钮生成 AI 辅助解释(仅文化探索)。</p>}
+          <div className="mt-3 space-y-3">
+            <div>
+              <p className="text-label font-medium text-text-primary">阅读模式(切换只重新生成解读,绝不重新计算星盘)</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(['concise', 'detailed', 'learning'] as const).map((m) => (
+                  <button key={m} type="button" onClick={() => setMode(m)}
+                    className={mode === m ? 'rounded-full bg-seal px-3 py-1 text-label font-medium text-paper' : 'rounded-full border border-border bg-surface-raised px-3 py-1 text-label text-text-secondary hover:bg-surface'}>
+                    {m === 'concise' ? '精简' : m === 'detailed' ? '详细' : '学习'}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1 text-label text-text-muted">精简=要点速览;详细=完整分节;学习=术语解释+「为什么这样」。</p>
+            </div>
+            {result.interpretation ? (
+              <div className="flex items-center gap-3 rounded-lg border border-dashed border-border-strong bg-surface px-3 py-2">
+                <p className="text-label text-text-muted">切换模式后点「重新生成解读」会使用一次额度(基于同一星盘,不重新计算)。</p>
+                <Button size="sm" onClick={() => void generateInterpretation()} disabled={interpLoading}>
+                  {interpLoading ? '生成中…' : '重新生成解读'}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+          {interpLoading ? (
+            <GenerationSteps steps={['正在检索解释依据', '正在生成解读', '正在整理结果']} className="py-6" />
+          ) : null}
+          {result.interpretation ? (
+            <div className="mt-3 space-y-4">
+              <div><h4 className="font-medium text-text-primary">{result.interpretation.summary.title}</h4><p className="mt-1 whitespace-pre-line text-body text-text-secondary">{result.interpretation.summary.content}</p></div>
+              {result.interpretation.identity.map((s, i) => (<div key={i}><h4 className="font-medium text-text-primary">{s.title}</h4><p className="mt-1 whitespace-pre-line text-body text-text-secondary">{s.content}</p></div>))}
+              <EvidencePanel
+                sources={result.interpretation.sources}
+                evidence={result.evidence}
+                facts={[
+                  `太阳 ${SIGN_NAMES[f.sunSign]} · 月亮 ${SIGN_NAMES[f.moonSign]} · 上升 ${SIGN_NAMES[f.ascSign]} · 天顶 ${SIGN_NAMES[f.mcSign]}`,
+                  `${c.planets.length} 颗行星已计算落座与宫位(如 ${c.planets.slice(0, 3).map((p) => (BODY_NAMES[p.body] ?? p.body) + ' ' + SIGN_NAMES[p.sign]).join('、')})`,
+                  `主要相位 ${c.aspects.length} 个${c.aspects.length ? ':' + c.aspects.slice(0, 4).map((a) => (BODY_NAMES[a.bodyA] ?? a.bodyA) + ' ' + (ASPECT_NAMES[a.type] ?? a.type) + ' ' + (BODY_NAMES[a.bodyB] ?? a.bodyB)).join('、') : ''}`,
+                ].filter(Boolean)}
+              />
+              <p className="text-caption text-text-muted">{result.interpretation.limitations.join('; ')}</p>
+            </div>
+          ) : (
+            !interpLoading ? <p className="mt-3 text-body-sm text-text-muted">盘面已生成。点击「生成解读」获得基于盘面事实与文化知识的解释(不重新计算)。</p> : null
+          )}
         </section>
 
         {/* 07 为什么这么说 */}
@@ -253,14 +303,22 @@ export function AstrologyReadingPage({ initialReadingId }: { initialReadingId?: 
           </ul>
         </section>
 
-        {/* 08 追问 */}
+        {/* 08 追问(Stage 8-F §72-§78) */}
         <section className="ink-panel mt-4 p-5">
           <h3 className="font-serif text-heading-sm font-semibold text-text-primary">AI 追问(同一 chartId)</h3>
-          <div className="mt-3 space-y-2">
+          <p className="mt-1 text-body-sm text-text-muted">正在基于本次星盘继续解释,不会重新计算;可追问术语、依据或具体领域。</p>
+          <div className="mt-3 space-y-2" aria-live="polite">
             {chatMsgs.map((m, i) => (<p key={i} className={"rounded-lg px-3 py-2 text-body-sm " + (m.role === 'user' ? 'bg-surface-raised border border-border text-text-primary' : 'text-text-secondary')}>{m.content}</p>))}
+            {chatSending ? <p className="text-body-sm text-text-muted">正在基于本次星盘组织回答…</p> : null}
+            {chatError ? (
+              <p role="alert" className="rounded-lg border border-danger/30 bg-surface px-3 py-2 text-body-sm text-text-primary">
+                {chatError}
+              </p>
+            ) : null}
           </div>
+          <SuggestedQuestions questions={suggested} onPick={setChatInput} disabled={chatSending} className="mt-3" />
           <div className="mt-3 flex gap-2">
-            <input className="flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-body-sm text-text-primary" value={chatInput} onChange={(e) => setChatInput(e.target.value)} placeholder="追问,如:我的月亮落在这里是什么意思?" onKeyDown={(e) => { if (e.key === 'Enter') void sendChat(); }} />
+            <input className="flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-body-sm text-text-primary" value={chatInput} onChange={(e) => setChatInput(e.target.value)} placeholder="基于本次星盘,输入你的问题…" onKeyDown={(e) => { if (e.key === 'Enter') void sendChat(); }} />
             <Button size="sm" disabled={chatSending} onClick={() => void sendChat()}>发送</Button>
           </div>
         </section>
@@ -285,7 +343,7 @@ export function AstrologyReadingPage({ initialReadingId }: { initialReadingId?: 
             <div className="mt-4">
               <button type="button" onClick={() => setAdvanced(!advanced)} className="text-label font-medium text-text-secondary underline underline-offset-2">{advanced ? '收起' : '展开'}开发者坐标与时区(Advanced)</button>
               {advanced ? (<div className="mt-3 grid gap-4 sm:grid-cols-3">
-                <Input id="ast-tz" label="IANA 时区" value={timezone} onChange={(e) => setTimezone(e.target.value)} required />
+                <TimeZoneSelect id="ast-tz" value={timezone} onChange={setTimezone} helperText="出生地点决定当地时间;不确定请保持默认时区。" />
                 <Input id="ast-lat" label="纬度(北正)" value={latitude} onChange={(e) => setLatitude(e.target.value)} required />
                 <Input id="ast-lon" label="经度(东正)" value={longitude} onChange={(e) => setLongitude(e.target.value)} required />
               </div>) : null}

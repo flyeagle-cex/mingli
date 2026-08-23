@@ -1,8 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button, Container, LoadingState, ErrorState, Section } from '@fate-platform/ui';
+import { Button, Container, ErrorState, GenerationSteps, Section } from '@fate-platform/ui';
 import type { BaziChartData } from '@fate-platform/schemas';
+import { TimeZoneSelect } from '../forms/TimeZoneSelect';
+import { SuggestedQuestions } from '../reading/SuggestedQuestions';
+import { EvidencePanel } from '../reading/EvidencePanel';
+import { getProductMethod } from '@/config/methods';
 
 const STEM_ELEMENT_ZH: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
 const ELEMENT_ZH: Record<string, string> = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
@@ -35,6 +39,10 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
   const [chatMsgs, setChatMsgs] = useState<Array<{ role: string; content: string }>>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [interpLoading, setInterpLoading] = useState(false);
+  const methodCfg = getProductMethod('bazi');
+  const suggested = methodCfg?.suggestedQuestions ?? [];
   /** Stage 7-D,§12:打开历史 Reading —— 直接加载已保存快照(不重新排盘/起课/起卦,§44 成本保护) */
   useEffect(() => {
     if (!initialReadingId) return;
@@ -45,6 +53,8 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
         const data = (await res.json()) as ReadingApiShape;
         if (data.readingId) {
           setResult(data);
+          // Stage 8-F P0 修复:恢复已保存的 AI 解读,历史重开不重新生成(不烧额度,§111)
+          if (data.interpretation) setInterp(data.interpretation as typeof interp);
           setFlow('result');
         }
       } catch { /* 历史打开失败保持表单态 */ }
@@ -79,7 +89,8 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
   }
 
   async function onInterpret() {
-    if (!result?.readingId) return;
+    if (!result?.readingId || interpLoading) return;
+    setInterpLoading(true);
     try {
       const res = await fetch('/api/readings/bazi/' + result.readingId + '/interpret', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: depth, topic }),
@@ -94,6 +105,8 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
       setInterp(interpData);
     } catch {
       setInterp({ summary: { content: '解读暂不可用,盘面与依据仍可查看。' }, limitations: [] });
+    } finally {
+      setInterpLoading(false);
     }
   }
 
@@ -101,6 +114,7 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
     const q = chatInput.trim();
     if (!q || !result?.readingId || chatSending) return;
     setChatSending(true);
+    setChatError(null);
     setChatMsgs((prev) => [...prev, { role: 'user', content: q }]);
     setChatInput('');
     try {
@@ -111,7 +125,8 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
       if (!res.ok || !data.response) throw new Error(data.error?.message ?? '追问失败。');
       setChatMsgs((prev) => [...prev, { role: 'assistant', content: data.response!.message }]);
     } catch {
-      setChatMsgs((prev) => [...prev, { role: 'assistant', content: '追问暂不可用,请重试。' }]);
+      // §78:失败保留上一轮,允许重试;不把错误伪装成助手回复
+      setChatError('追问暂不可用,请重试;之前的对话仍在。');
     } finally {
       setChatSending(false);
     }
@@ -120,7 +135,8 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
   const c = result?.chart?.chart;
 
   if (flow === 'loading') {
-    return <Container size="md"><LoadingState label="正在排盘…" /></Container>;
+    // §43/§44:阶段化加载(与真实 pipeline 对应:校验 → 计算盘面 → 整理结构;无假百分比)
+    return <Container size="md"><GenerationSteps steps={['正在校验输入', '正在生成盘面', '正在整理结构']} /></Container>;
   }
 
   if (flow === 'error') {
@@ -150,10 +166,14 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
                 <span className="text-label font-medium text-text-primary">出生时间</span>
                 <input type="time" value={birthTime} onChange={(e) => setBirthTime(e.target.value)} required className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
               </label>
-              <label className="block">
-                <span className="text-label font-medium text-text-primary">时区 (IANA)</span>
-                <input type="text" value={timezone} onChange={(e) => setTimezone(e.target.value)} className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
-              </label>
+              <div>
+                <TimeZoneSelect
+                  id="bazi-timezone"
+                  value={timezone}
+                  onChange={setTimezone}
+                  helperText="出生地点决定当地时间;不确定请保持北京时间。"
+                />
+              </div>
               <label className="block">
                 <span className="text-label font-medium text-text-primary">性别(可选;用于大运)</span>
                 <select value={gender} onChange={(e) => setGender(e.target.value as 'male' | 'female' | '')} className="mt-1 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary">
@@ -255,37 +275,47 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
               </div>
             </section>
 
-            {/* 07 AI 解读(Stage 6-K:专题 + 深度选择) */}
+            {/* 07 AI 解读(Stage 6-K 专题 + Stage 8-F 阅读模式:简要/标准/深入/学习) */}
             <section className="ink-panel mt-4 p-5">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif text-heading-sm font-semibold text-text-primary">AI 解读</h3>
-                {!interp && <Button size="sm" variant="ghost" onClick={onInterpret}>生成解读</Button>}
+                {!interp && !interpLoading && <Button size="sm" variant="ghost" onClick={onInterpret}>生成解读</Button>}
               </div>
-              {!interp ? (
-                <div className="mt-3 space-y-3">
-                  <div>
-                    <p className="text-label font-medium text-text-primary">想重点了解什么?</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {[{ id: 'general', label: '综合' }, { id: 'study', label: '学业' }, { id: 'career', label: '事业' }, { id: 'wealth', label: '财运' }, { id: 'relationship', label: '感情' }].map((t) => (
-                        <button key={t.id} type="button" onClick={() => setTopic(t.id)}
-                          className={topic === t.id ? 'rounded-full bg-seal px-3 py-1 text-label font-medium text-paper' : 'rounded-full border border-border bg-surface-raised px-3 py-1 text-label text-text-secondary hover:bg-surface'}>
-                          {t.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-label font-medium text-text-primary">解读深度</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {[{ id: 'concise', label: '简要' }, { id: 'standard', label: '标准' }, { id: 'deep', label: '深入' }].map((d) => (
-                        <button key={d.id} type="button" onClick={() => setDepth(d.id)}
-                          className={depth === d.id ? 'rounded-full bg-seal px-3 py-1 text-label font-medium text-paper' : 'rounded-full border border-border bg-surface-raised px-3 py-1 text-label text-text-secondary hover:bg-surface'}>
-                          {d.label}
-                        </button>
-                      ))}
-                    </div>
+              <div className="mt-3 space-y-3">
+                <div>
+                  <p className="text-label font-medium text-text-primary">想重点了解什么?</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {[{ id: 'general', label: '综合' }, { id: 'study', label: '学业' }, { id: 'career', label: '事业' }, { id: 'wealth', label: '财运' }, { id: 'relationship', label: '感情' }].map((t) => (
+                      <button key={t.id} type="button" onClick={() => setTopic(t.id)}
+                        className={topic === t.id ? 'rounded-full bg-seal px-3 py-1 text-label font-medium text-paper' : 'rounded-full border border-border bg-surface-raised px-3 py-1 text-label text-text-secondary hover:bg-surface'}>
+                        {t.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
+                <div>
+                  <p className="text-label font-medium text-text-primary">解读深度 · 阅读模式(切换只重新生成解读,绝不重新排盘)</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {[{ id: 'concise', label: '简洁' }, { id: 'standard', label: '标准' }, { id: 'deep', label: '深度' }, { id: 'learning', label: '学习' }].map((d) => (
+                      <button key={d.id} type="button" onClick={() => setDepth(d.id)}
+                        className={depth === d.id ? 'rounded-full bg-seal px-3 py-1 text-label font-medium text-paper' : 'rounded-full border border-border bg-surface-raised px-3 py-1 text-label text-text-secondary hover:bg-surface'}>
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-label text-text-muted">简洁=要点速览;标准=平衡解释;深度=完整分节+依据;学习=术语解释+「为什么这样排」。</p>
+                </div>
+                {interp ? (
+                  <div className="flex items-center gap-3 rounded-lg border border-dashed border-border-strong bg-surface px-3 py-2">
+                    <p className="text-label text-text-muted">切换模式后点「重新生成解读」会使用一次额度(基于同一盘面,不重新排盘)。</p>
+                    <Button size="sm" onClick={onInterpret} disabled={interpLoading}>
+                      {interpLoading ? '生成中…' : '重新生成解读'}
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+              {interpLoading ? (
+                <GenerationSteps steps={['正在检索解释依据', '正在生成解读', '正在整理结果']} className="py-6" />
               ) : null}
               {interp ? (
                 <div className="mt-3 space-y-3">
@@ -293,30 +323,45 @@ export function BaziReadingPage({ initialReadingId }: { initialReadingId?: strin
                   {interp.dayMasterSection ? <p className="text-body text-text-secondary">{interp.dayMasterSection.content}</p> : null}
                   {interp.pillars?.map((p, i) => p.content ? (<div key={i} className="rounded-lg border border-border bg-surface-raised px-3 py-2"><p className="text-body-sm text-text-secondary"><span className="font-medium text-text-primary">{p.title}</span> {p.content}</p></div>) : null)}
                   {interp.topicSections?.map((s, i) => s.content ? (<div key={'t' + i} className="rounded-lg border border-border bg-surface-raised px-3 py-2"><p className="text-body-sm text-text-secondary"><span className="font-medium text-text-primary">{s.title}</span> {s.content}</p></div>) : null)}
-                  {interp.sources && interp.sources.length > 0 ? (
-                    <div className="rounded-lg border border-border bg-surface-raised px-3 py-2">
-                      <p className="text-label text-text-muted">依据: {interp.sources.map((s) => s.ruleId).slice(0, 6).join(' · ')}</p>
-                    </div>
-                  ) : null}
+                  {/* §52-§58:Fact / Evidence / Interpretation 三层可区分(人类可读依据,非裸 ruleId) */}
+                  <EvidencePanel
+                    sources={interp.sources ?? []}
+                    evidence={(result.chart as { evidence?: Array<{ ruleId?: string; content?: string; sourceRef?: string; confidence?: string }> } | undefined)?.evidence ?? []}
+                    facts={
+                      [
+                        c ? Object.values(c.fourPillars).map((p) => '四柱 ' + p.stem + p.branch).join(' / ') : '',
+                        result.features?.dayMaster ? '日主 ' + result.features.dayMaster.stem + '(' + (ELEMENT_ZH[result.features.dayMaster.element] ?? '') + (result.features.dayMaster.yinYang === 'yang' ? '阳' : '阴') + ')' : '',
+                        result.features?.monthBranch ? '月令 ' + result.features.monthBranch + (SEASON_ZH[result.features.season ?? ''] ? ' · ' + SEASON_ZH[result.features.season ?? ''] + '季' : '') : '',
+                      ].filter(Boolean)
+                    }
+                  />
                   {interp.limitations?.length ? <p className="text-body-sm text-text-muted">{interp.limitations.join(' ')}</p> : null}
                 </div>
               ) : (
-                <p className="mt-3 text-body-sm text-text-muted">点击「生成解读」获得基于盘面事实与文化知识的解释(不重新排盘)。</p>
+                !interpLoading ? <p className="mt-3 text-body-sm text-text-muted">点击「生成解读」获得基于盘面事实与文化知识的解释(不重新排盘)。</p> : null
               )}
             </section>
 
-            {/* 08 继续追问 */}
+            {/* 08 继续追问(§72-§78) */}
             <section className="ink-panel mt-4 p-5">
               <h3 className="font-serif text-heading-sm font-semibold text-text-primary">继续追问</h3>
-              <div className="mt-3 space-y-2">
+              <p className="mt-1 text-body-sm text-text-muted">正在基于本次盘面继续解释,不会重新排盘;可追问术语、依据或具体领域。</p>
+              <div className="mt-3 space-y-2" aria-live="polite">
                 {chatMsgs.map((m, i) => (
                   <div key={i} className={m.role === 'user' ? 'text-right text-body-sm text-text-primary' : 'rounded-lg border border-border bg-surface-raised px-3 py-2 text-body-sm text-text-secondary'}>
                     {m.role === 'user' ? '你: ' + m.content : m.content}
                   </div>
                 ))}
+                {chatSending ? <p className="text-body-sm text-text-muted">正在基于本次盘面组织回答…</p> : null}
+                {chatError ? (
+                  <p role="alert" className="rounded-lg border border-danger/30 bg-surface px-3 py-2 text-body-sm text-text-primary">
+                    {chatError}
+                  </p>
+                ) : null}
               </div>
+              <SuggestedQuestions questions={suggested} onPick={setChatInput} disabled={chatSending} className="mt-3" />
               <div className="mt-3 flex gap-2">
-                <input type="text" value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && onChat()} placeholder="例如:我的日主是什么?" className="flex-1 rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
+                <input type="text" value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && onChat()} placeholder="基于本次盘面,输入你的问题…" className="flex-1 rounded-lg border border-border bg-surface-raised px-3 py-2 text-body text-text-primary" />
                 <Button size="sm" onClick={onChat} disabled={chatSending}>追问</Button>
               </div>
             </section>

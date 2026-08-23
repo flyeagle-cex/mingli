@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: '/', label: '首页' },
   { href: '/east', label: '东方' },
   { href: '/west', label: '西方' },
+  { href: '/learn', label: '文化' },
   { href: '/about', label: '关于' },
 ];
 

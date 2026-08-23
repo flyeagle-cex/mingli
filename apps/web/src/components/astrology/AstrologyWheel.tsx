@@ -56,18 +56,18 @@ export function AstrologyWheel({ chart }: { chart: AstrologyChartData }) {
       {/* 12 sign sectors */}
       {signOrder.map((sign, i) => {
         const mid = lonToXY(i * 30 + 15, (R_OUTER + R_INNER) / 2);
-        return (<g key={sign}><path d={signSector(i)} fill={i % 2 === 0 ? 'rgba(94,53,177,0.06)' : 'rgba(94,53,177,0.02)'} stroke="#d8c9a3" strokeWidth="0.5" /><text x={mid.x} y={mid.y} textAnchor="middle" dominantBaseline="middle" fontSize="10" fill="#6b5b3e">{SIGN_NAMES[sign]}</text></g>);
+        return (<g key={sign}><path d={signSector(i)} fill="var(--color-midnight)" fillOpacity={i % 2 === 0 ? 0.06 : 0.02} stroke="var(--color-muted-gold)" strokeWidth="0.5" /><text x={mid.x} y={mid.y} textAnchor="middle" dominantBaseline="middle" fontSize="10" fill="var(--color-muted-gold)">{SIGN_NAMES[sign]}</text></g>);
       })}
       {/* house cusp lines + numbers */}
       {cusps.map((c) => {
         const outer = lonToXY(chart.houses.find((h) => h.houseNumber === c.n)!.absoluteLongitude, R_OUTER);
-        return (<g key={c.n}><line x1={outer.x} y1={outer.y} x2={c.pos.x} y2={c.pos.y} stroke="#b8a47a" strokeWidth="0.5" /><text x={(outer.x + c.pos.x) / 2 + 8} y={(outer.y + c.pos.y) / 2} fontSize="9" fill="#8a7654">{c.n}</text></g>);
+        return (<g key={c.n}><line x1={outer.x} y1={outer.y} x2={c.pos.x} y2={c.pos.y} stroke="var(--color-muted-gold)" strokeWidth="0.5" /><text x={(outer.x + c.pos.x) / 2 + 8} y={(outer.y + c.pos.y) / 2} fontSize="9" fill="var(--color-muted-gold)">{c.n}</text></g>);
       })}
-      {/* ASC / MC markers */}
-      <text x={asc.x} y={asc.y - 10} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#c0392b">ASC</text>
-      <text x={mc.x} y={mc.y - 10} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#2c3e50">MC</text>
+      {/* ASC / MC markers(随主题 variant 取 seal/midnight,§16) */}
+      <text x={asc.x} y={asc.y - 10} textAnchor="middle" fontSize="11" fontWeight="bold" fill="var(--color-seal)">ASC</text>
+      <text x={mc.x} y={mc.y - 10} textAnchor="middle" fontSize="11" fontWeight="bold" fill="var(--color-midnight)">MC</text>
       {/* planets */}
-      {planets.map((p) => (<g key={p.body}><circle cx={p.x} cy={p.y} r={7} fill="#fdf6e3" stroke="#94a3b8" strokeWidth="1" /><text x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#1e293b">{BODY_LABELS[p.body] ?? p.body[0]}{p.retro ? 'R' : ''}</text></g>))}
+      {planets.map((p) => (<g key={p.body}><circle cx={p.x} cy={p.y} r={7} fill="var(--color-surface-raised)" stroke="var(--color-star-silver)" strokeWidth="1" /><text x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central" fontSize="10" fill="var(--color-text-primary)">{BODY_LABELS[p.body] ?? p.body[0]}{p.retro ? 'R' : ''}</text></g>))}
     </svg>
   );
 }

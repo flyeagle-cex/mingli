@@ -73,7 +73,7 @@ export default function ReviewDetailPage() {
         </div>
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="理由(reason,必填用于退款/升级)" className="rounded-lg border border-border bg-surface px-3 py-2 text-body-sm" />
-          <button disabled={!!busy} className="rounded-lg border border-ink bg-ink px-3 py-2 text-body-sm text-white disabled:opacity-40" onClick={() => act('ISSUE_REFUND', { reason })}>Issue Refund</button>
+          <button disabled={!!busy} className="rounded-lg border border-ink bg-ink px-3 py-2 text-body-sm text-text-on-accent disabled:opacity-40" onClick={() => act('ISSUE_REFUND', { reason })}>Issue Refund</button>
         </div>
         {busy ? <p className="mt-2 text-body-sm text-text-muted">执行中:{busy}…</p> : null}
         <p className="mt-2 text-label text-text-muted">本页面不提供 Set credits / Set ends_at / 直接改库履约入口(§20);Issue Refund 需要 reason。</p>

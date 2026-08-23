@@ -65,6 +65,9 @@ export type { MethodCardProps } from './components/MethodCard';
 export { LoadingState } from './components/LoadingState';
 export type { LoadingStateProps } from './components/LoadingState';
 
+export { GenerationSteps } from './components/GenerationSteps';
+export type { GenerationStepsProps } from './components/GenerationSteps';
+
 export { EmptyState } from './components/EmptyState';
 export type { EmptyStateProps } from './components/EmptyState';
 

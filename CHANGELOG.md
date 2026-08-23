@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 2026-08-22 — Stage 8-F: Website Experience & Product Polish(网站体验打磨)
+
+- UX Audit:docs/stage8f/STAGE8F_UX_AUDIT.md(17 路由 × 桌面/移动;P0 仅 1 项:历史「打开」丢失已保存 AI 解读 → 5 方法页全部修复,历史重开不再重新生成/不烧额度);
+- Design System:硬编码色清零(AstrologyWheel SVG → CSS 变量 token;分享页/审核按钮 → token 同值);Button 圆角统一 rounded-lg;零新依赖(package.json 未动);ADR-034;
+- 导航与首页:Header 增「文化」入口;首页动态方法计数 + 文化学习 3 卡 + 克制免责;未知方法 slug 真 404(dynamicParams=false + generateStaticParams);
+- 方法发现:MethodGrid 卡片增「需要:/结果包含:」(methods.ts inputLabel/resultContains);coming-soon aria-disabled 不可误触;
+- 5 方法页统一体验(仅展示层,API/计量语义零变化):TimeZoneSelect(常见时区+高级)、GenerationSteps 阶段加载(无假百分比)、阅读模式 简洁/标准(深度)/学习(切换不重排盘,重生成走 8-C 计量)、EvidencePanel(Fact/Evidence/Interpretation 三层,人类可读依据)、SuggestedQuestions(点击只填充不发送)、interpLoading 防双击、chat 错误保留重试 + aria-live;塔罗 CSS 牌面卡(零图片);ADR-035;
+- 结果体验:历史重开恢复解读;证据面板/建议追问/失败兜底文案;反馈入口保持;
+- 用户中心:/account 改 SSR「我的探索空间」(最近探索/免费额度/收藏计数);ReadingList 空态 EmptyState;孤儿页 usage 从账户中心可达;
+- 支付冻结(ADR-036):PAYMENT_ENABLED=false;普通用户无购买 CTA;/pricing 与 /account/billing 显示「购买功能暂未开放」;结账 API 明确 PAYMENT_DISABLED;支付/订单/退款/会员/对账/admin 运营全部保留,授权 403 基线不变;
+- 文化学习:/learn 数据驱动索引(服务端扫描 knowledge 条目,仅 reviewed/verified,零编造;缺失方向 CONTENT_REQUIRED);
+- Admin:分区快速导航(§96);支付状态区 TEST MODE 标注保持;ADR-037;
+- 移动/无障碍/性能:无 ≥1000px 固定宽度(扫描 0);prefers-reduced-motion 保持;表单 label/aria-live/role=alert 补齐;分享页品牌对齐 + 返回链接;server-first 保持;无重复 AI 调用实测(重复 GET/历史重开 usage 计数不变);
+- 验证:verify-stage8f **PASS 34/FAIL 0**(E2E Flow A-E;真实 DeepSeek interpret+chat 各 1 次);全量回归/门禁见收尾提交;
+- docs/stage8f/*(10)+ ADR-034/035/036/037;
+
 ## 2026-08-22 — Stage 8-E: Payment Operations Layer(支付运营层)
 
 - Recovery:PaymentRecoveryService(recoverOrder Case A-G / recoverStaleOrders);provider 查询强制超时(PAYMENT_PROVIDER_TIMEOUT_MS);不可用≠失败(§28);每次尝试落 payment_recovery_attempts;
